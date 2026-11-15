@@ -290,6 +290,26 @@ def _backfill_quality(data: dict) -> None:
         pass
 
 
+def _backfill_roles(data: dict) -> None:
+    """Recount stats.roles in place on load (B25), keeping any build-time plan.
+
+    Always recounted, not only when missing: the counts come from collection_pool.classify,
+    which improves (2026-11-15: +93 wipes it could not read), and a stored count would keep
+    reporting a wipe the deck has as missing. Read-only on disk, like _backfill_quality.
+    """
+    stats = data.get("stats")
+    if not isinstance(stats, dict) or data.get("mode") == "single_card":
+        return
+    try:
+        import role_coverage
+        from api.cards import _stored_card_to_raw     # api.cards imports this module
+        raw = [_stored_card_to_raw(c) for c in data.get("deck") or [] if c.get("original_name")]
+        if raw:
+            stats["roles"] = role_coverage.report(raw, role_coverage.record_from_stats(stats))
+    except Exception:      # noqa: BLE001 — advisory; a bad stored deck must still load
+        pass
+
+
 def _stored_for_legality(d: dict) -> dict:
     """A stored deck.json card in the raw shape deck_legality reads. In deck.json `colors`
     holds the colour IDENTITY and `type_line` may be the themed reskin, so map both back."""
@@ -411,6 +431,7 @@ def _load_deck_from_disk(job_id: str) -> Optional[dict]:
             # into that write, which contradicts this function's read-only promise.
             _backfill_quality(data)
             _backfill_legality(data)
+            _backfill_roles(data)
             # "cancelled" is left as-is so the frontend can show the correct state.
 
             # Backfill has_render flags: deck.json is written BEFORE art gen

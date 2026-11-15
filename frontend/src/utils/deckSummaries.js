@@ -1,3 +1,4 @@
+import { roleSummary } from './roleCoverage'
 // One-line summaries for the collapsed sections of the Analyze tab. Pure: each takes the data the
 // page already holds and returns a short string, or null when there is nothing honest to say yet.
 
@@ -41,5 +42,7 @@ export function statsSummary(stats) {
   const bits = []
   if (typeof avg === 'number') bits.push(`Avg MV ${avg.toFixed(1)}`)
   if (typeof lands === 'number') bits.push(`${lands} land${lands === 1 ? '' : 's'}`)
+  const short = roleSummary(stats.roles)
+  if (short) bits.push(short)
   return bits.length ? bits.join(' · ') : null
 }

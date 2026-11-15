@@ -24,6 +24,7 @@ import { searchCards } from '../utils/searchCards'
 import { GROUP_BYS, GROUP_BY_LABELS, TYPE_ORDER, groupCards, nameKey, primaryType } from '../utils/deckGrouping'
 import { BRACKET_TERMS } from '../glossary'
 import LegalityBlock from './LegalityBlock'
+import RoleCoverage from './RoleCoverage'
 import DeckPrice from './DeckPrice'
 import SampleHandPanel from './SampleHandPanel'
 import AddCardBar from './AddCardBar'
@@ -958,6 +959,7 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
                 ))}
               </>
             )}
+            {!single && <RoleCoverage roles={stats.roles} />}
             {/* Off-meta read — how far this list sits from the typical deck under this
                 commander (EDHREC lift). A DIFFERENT axis from bracket/strength: a precon
                 and a wild brew can rate the same bracket. Advisory; lift_stats measures

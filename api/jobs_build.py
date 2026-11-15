@@ -40,6 +40,7 @@ from card_renderer import render_card, render_deck_thumbnails
 from collection import load_owned_names, owned_count
 from commander_analysis import build_commander_profile
 import bracket_repair
+import role_coverage
 from deck_builder import (
     SOURCE_COLLECTION,
     SOURCE_SCRYFALL,
@@ -89,7 +90,8 @@ def _run_build(job_id: str, req: BuildRequest):
                     card = ov
             partners = [c for n in (src.get("partners") or [])
                         if (c := _scryfall.get_card_by_name(n, fuzzy=True))]
-            stats = compute_stats(card, deck, partners=partners)
+            stats = compute_stats(card, deck, partners=partners,
+                                  role_record=role_coverage.record_from_stats(src.get("stats")))
             if src.get("imported"):
                 import_meta = {
                     "source":       src.get("import_source", ""),
@@ -117,7 +119,11 @@ def _run_build(job_id: str, req: BuildRequest):
             # calls) see the SAME command-zone identity instead of falling back to the
             # lead card alone.
             partners = _resolve_partners(card, req.partner_names)
-            stats = compute_stats(card, deck, partners=partners)
+            # Phase 1's role plan rides back with the list (B25): DeckBuilder does not
+            # run here, so without it the report would lose planned-vs-got.
+            stats = compute_stats(card, deck, partners=partners,
+                                  role_record=role_coverage.record_from_stats(
+                                      {"roles": req.prebuilt_roles or {}}))
             _push(job_id, "progress", json.dumps({"step": "deck", "msg":
                 f"Using pre-generated deck — {stats['total_cards']} cards, commander {card['name']}"}))
         elif req.deck_url or req.deck_list:
@@ -233,7 +239,8 @@ def _run_build(job_id: str, req: BuildRequest):
             # 0 G sources" / colors.ok:False. Found live 2026-08-25 building Tymna the
             # Weaver + Thrasios, Triton Hero — the deck actually holds an Island, 3
             # Forests and six 5-colour fixers.
-            stats = compute_stats(card, deck, partners=partners)
+            stats = compute_stats(card, deck, partners=partners,
+                                  role_record=builder.role_record)
             # Gate on the RESOLVED source, not the legacy boolean: a request carrying
             # only card_source="collection" built strictly but reported no collection
             # stats at all, so deck.json lost the block and StepDeck's owned badge

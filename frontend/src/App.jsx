@@ -123,6 +123,7 @@ export default function App() {
   // Two-phase flow: decklist generated on the Commander step, plus the deck's
   // creature tribes and the user's per-tribe replacement choices.
   const [generatedDeck, setGeneratedDeck]   = useState(null)
+  const [generatedRoles, setGeneratedRoles] = useState(null)   // phase 1's stats.roles (B25)
   const [deckTribes, setDeckTribes]         = useState([])
   const [tribalOverrides, setTribalOverrides] = useState({})
   // "Auto-theme creature types" checkbox: auto-generate one theme-fitting
@@ -364,6 +365,7 @@ export default function App() {
         frame_style:       frameStyle || "builtin",
         commander_tribe:   commanderTribe || "",
         prebuilt_deck:     generatedDeck || null,
+        prebuilt_roles:    generatedDeck ? (generatedRoles || null) : null,
         tribal_overrides:  tribalOverrides || {},
         auto_theme_tribes: autoThemeTribes,
         use_collection:    useCollection,
@@ -624,7 +626,7 @@ export default function App() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ commander_name: cmd.original_name, playstyle: psKey, bracket: d.bracket || 3 }),
         }).then(r => r.ok ? r.json() : null)
-        if (gl) { setGeneratedDeck(gl.deck); setDeckTribes(gl.tribes || []) }
+        if (gl) { setGeneratedDeck(gl.deck); setGeneratedRoles(gl.stats?.roles || null); setDeckTribes(gl.tribes || []) }
       } catch {}
     }
   }
@@ -734,6 +736,7 @@ export default function App() {
                   // Generated decks carry the pre-built list + tribes from phase 1.
                   const g = card && card._generated
                   setGeneratedDeck(g ? g.deck : null)
+                  setGeneratedRoles(g ? (g.stats?.roles || null) : null)
                   setDeckTribes(g ? (g.tribes || []) : [])
                   setTribalOverrides({})
                   // Import flow carries whether it's a Commander deck + the card list

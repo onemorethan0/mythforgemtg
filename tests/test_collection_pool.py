@@ -229,3 +229,100 @@ def test_colourless_commander_takes_only_colourless_cards():
             card("Black", "Draw two cards.", ci=["B"])]
     names = [c["name"] for c in cp.build_pool(commander, pool).flex]
     assert names == ["Colourless"]
+
+
+# 2026-11-15 (B25): the role coverage report showed every build at "0 wipes" while holding
+# four, and the follow-up read of "exile target" found graveyard hate counted as removal.
+# Measured over the 35,284-card oracle store before landing: wipes +93 / -3 (the three are
+# temporary or self-only exile), removal +49 / -224 (graveyard hate and own-permanent
+# flicker); every changed card read by hand. Oracle text below is verbatim from the store.
+WIPE_AND_EXILE_CASES = [
+    (card('Cyclonic Rift', 'Return target nonland permanent you don\'t control to its owner\'s hand.\nOverload {6}{U} (You may cast this spell for its overload cost. If you do, change "target" in its text to "each.")',
+          'Instant'),
+     ['removal', 'wipe'], []),
+    (card('Mizzium Mortars', 'Mizzium Mortars deals 4 damage to target creature you don\'t control.\nOverload {3}{R}{R}{R} (You may cast this spell for its overload cost. If you do, change "target" in its text to "each.")',
+          'Sorcery'),
+     ['removal', 'wipe'], []),
+    (card('Evacuation', "Return all creatures to their owners' hands.",
+          'Instant'),
+     ['wipe'], []),
+    (card("River's Rebuke", "Return all nonland permanents target player controls to their owner's hand.",
+          'Sorcery'),
+     ['wipe'], []),
+    (card('All Is Dust', 'Each player sacrifices all permanents they control that are one or more colors.',
+          'Kindred Sorcery — Eldrazi'),
+     ['wipe'], []),
+    (card('Living Death', 'Each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield.',
+          'Sorcery'),
+     ['wipe'], []),
+    (card('Delayed Blast Fireball', 'Delayed Blast Fireball deals 2 damage to each opponent and each creature they control. If this spell was cast from exile, it deals 5 damage to each opponent and each creature they control instead.\nForetell {4}{R}{R} (During your turn, you may pay {2} and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)',
+          'Instant'),
+     ['wipe'], []),
+    (card('Massacre Wurm', 'When this creature enters, creatures your opponents control get -2/-2 until end of turn.\nWhenever a creature an opponent controls dies, that player loses 2 life.',
+          'Creature — Phyrexian Wurm'),
+     ['wipe'], []),
+    (card('Zealous Persecution', 'Until end of turn, creatures you control get +1/+1 and creatures your opponents control get -1/-1.',
+          'Instant'),
+     ['wipe'], []),
+    (card('Desolation Giant', 'Kicker {W}{W} (You may pay an additional {W}{W} as you cast this spell.)\nWhen this creature enters, destroy all other creatures you control. If it was kicked, destroy all other creatures instead.',
+          'Creature — Giant'),
+     ['wipe'], []),
+    (card('Liliana of the Veil', '+1: Each player discards a card.\n−2: Target player sacrifices a creature.\n−6: Separate all permanents target player controls into two piles. That player sacrifices all permanents in the pile of their choice.',
+          'Legendary Planeswalker — Liliana'),
+     [], ['wipe']),
+    (card('Break the Ice', 'Destroy target land that is snow or could produce {C}.\nOverload {4}{B}{B} (You may cast this spell for its overload cost. If you do, change "target" in its text to "each.")',
+          'Sorcery'),
+     [], ['wipe']),
+    (card("Mizzix's Mastery", 'Exile target card that\'s an instant or sorcery from your graveyard. For each card exiled this way, copy it, and you may cast the copy without paying its mana cost. Exile Mizzix\'s Mastery.\nOverload {5}{R}{R}{R} (You may cast this spell for its overload cost. If you do, change "target" in its text to "each.")',
+          'Sorcery'),
+     [], ['removal', 'wipe']),
+    (card('Counterflux', 'This spell can\'t be countered.\nCounter target spell you don\'t control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change "target" in its text to "each.")',
+          'Instant'),
+     [], ['wipe']),
+    (card('Sudden Disappearance', "Exile all nonland permanents target player controls. Return the exiled cards to the battlefield under their owner's control at the beginning of the next end step.",
+          'Sorcery'),
+     [], ['wipe']),
+    (card('Planar Guide', "{3}{W}, Exile this creature: Exile all creatures. At the beginning of the next end step, return those cards to the battlefield under their owners' control.",
+          'Creature — Human Cleric'),
+     [], ['wipe']),
+    (card('Aetherize', "Return all attacking creatures to their owner's hand.",
+          'Instant'),
+     [], ['wipe']),
+    (card('Swords to Plowshares', 'Exile target creature. Its controller gains life equal to its power.',
+          'Instant'),
+     ['removal'], []),
+    (card('Oblivion Ring', "When this enchantment enters, exile another target nonland permanent.\nWhen this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control.",
+          'Enchantment'),
+     ['removal'], []),
+    (card('Lay Down Arms', 'Exile target creature with mana value less than or equal to the number of Plains you control. Its controller gains 3 life.',
+          'Sorcery'),
+     ['removal'], []),
+    (card('Soul Snare', "{W}, Sacrifice this enchantment: Exile target creature that's attacking you or a planeswalker you control.",
+          'Enchantment'),
+     ['removal'], []),
+    (card('Settle Beyond Reality', "Choose one or both —\n• Exile target creature you don't control.\n• Exile target creature you control, then return it to the battlefield under its owner's control.",
+          'Sorcery'),
+     ['removal'], []),
+    (card('Spell Queller', "Flash\nFlying\nWhen this creature enters, exile target spell with mana value 4 or less.\nWhen this creature leaves the battlefield, the exiled card's owner may cast that card without paying its mana cost.",
+          'Creature — Spirit'),
+     ['removal'], []),
+    (card('Scavenging Ooze', '{G}: Exile target card from a graveyard. If it was a creature card, put a +1/+1 counter on this creature and you gain 1 life.',
+          'Creature — Ooze'),
+     [], ['removal']),
+    (card('Cloudshift', 'Exile target creature you control, then return that card to the battlefield under your control.',
+          'Instant'),
+     [], ['removal']),
+    (card('Otherworldly Journey', "Exile target creature. At the beginning of the next end step, return that card to the battlefield under its owner's control with a +1/+1 counter on it.",
+          'Instant — Arcane'),
+     [], ['removal']),
+    (card('Astral Slide', "Whenever a player cycles a card, you may exile target creature. If you do, return that card to the battlefield under its owner's control at the beginning of the next end step.",
+          'Enchantment'),
+     [], ['removal']),
+]
+
+
+def test_wipe_and_exile_gold_set():
+    for c, must, mustnot in WIPE_AND_EXILE_CASES:
+        got = cp.classify(c)
+        assert set(must) <= got, (c["name"], got)
+        assert not (set(mustnot) & got), (c["name"], got)

@@ -859,8 +859,10 @@ def _recompute_stats(job: dict, cards: list[dict]) -> dict:
         raw = [_stored_card_to_raw(c) for c in cards if c.get("original_name")]
         zone = {n.casefold() for n in (job.get("partners") or []) if n}
         partners = [c for c in raw if (c.get("name") or "").casefold() in zone]
-        fresh = compute_stats(_stored_card_to_raw(cmd), raw, partners=partners or None)
         old = job.get("stats") or {}
+        import role_coverage
+        fresh = compute_stats(_stored_card_to_raw(cmd), raw, partners=partners or None,
+                              role_record=role_coverage.record_from_stats(old))
         for key in ("collection",):          # build-time facts compute_stats can't rederive
             if key in old and key not in fresh:
                 fresh[key] = old[key]

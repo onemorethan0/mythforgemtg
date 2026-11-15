@@ -120,6 +120,7 @@ class BuildRequest(BaseModel):
     # exact list. tribal_overrides = user-chosen {OriginalType: Replacement} from
     # the theme step's per-tribe fields (multi-tribe reskin; wins over auto-detect).
     prebuilt_deck:     Optional[list] = None
+    prebuilt_roles:    Optional[dict] = None   # phase 1's stats.roles (B25 planned vs got)
     tribal_overrides:  Optional[dict] = None
     # "Auto-theme creature types" checkbox: auto-generate ONE theme-fitting
     # replacement for EVERY deck creature type (not just the commander's) and

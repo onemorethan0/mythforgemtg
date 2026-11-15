@@ -28,6 +28,7 @@ import edhrec_lift
 import lift_stats
 import deck_themes
 import deck_quality
+import role_coverage
 import theme_match
 
 # ── Color → basic land name ───────────────────────────────────────────────────
@@ -343,6 +344,7 @@ class DeckBuilder:
         self._owned_cards: list[dict] = []  # resolved, CI/legal-eligible owned cards (C4)
         self._card_source: str = SOURCE_SCRYFALL
         self._pool = None               # collection_pool.CardPool in strict mode
+        self.role_record: dict | None = None   # B25: planned roles + what each role step drafted
         self.shortfall: dict[str, int] = {}   # strict mode: roles the collection can't fill
         self._curve_target: dict[int, int] = {}   # MV histogram the fills aim at
         self.source_fallback: str = ""   # set when strict mode reverts to Scryfall
@@ -1323,9 +1325,19 @@ class DeckBuilder:
         print(f"  Commander MV   : {int(profile.mana_value)}")
         print(f"  Land target    : {plan['lands']}\n")
 
+        # B25: remember which cards each ROLE step added, so the finished list can be
+        # checked against the plan (role_coverage). Recorded only, never acted on here.
+        role_steps = {"Ramp": "ramp", "Card draw": "card_draw", "Removal": "removal",
+                      "Board wipes": "board_wipe", "Protection": "protection",
+                      "Finishers": "finisher"}
+        picks: dict[str, list[str]] = {}
         for label, fn in steps:
+            before = len(self._deck)
             n = fn()
+            if label in role_steps:
+                picks[role_steps[label]] = [c.get("name", "") for c in self._deck[before:]]
             print(f"  [{label:<18}] {n:>2} cards   (running total: {len(self._deck)})")
+        self.role_record = role_coverage.plan_record(plan, picks)
 
         # ── Guarantee exactly library_size cards ─────────────────────────────
         # Scryfall can under-deliver — a transient rate-limit beyond the client's
@@ -1365,7 +1377,13 @@ class DeckBuilder:
         except Exception as exc:      # noqa: BLE001 - a cosmetic land swap must never
             print(f"  [basics] rebalance skipped: {exc}")   # cost anyone a built deck
 
-        return self._deck[:library_size]
+        deck_out = self._deck[:library_size]
+        try:
+            for line in role_coverage.log_lines(role_coverage.report(deck_out, self.role_record)):
+                print(line)
+        except Exception as exc:      # noqa: BLE001 - a report must never cost a deck
+            print(f"  [roles] coverage report skipped: {exc}")
+        return deck_out
 
 
 # ── Deck stats ────────────────────────────────────────────────────────────────
@@ -1401,7 +1419,8 @@ def _command_zone_card(commander: dict, partners: list[dict] | None) -> dict:
 
 
 def compute_stats(commander: dict, deck: list[dict],
-                  partners: list[dict] | None = None) -> dict:
+                  partners: list[dict] | None = None,
+                  role_record: dict | None = None) -> dict:
     """Deck statistics. `partners` is the rest of the COMMAND ZONE, if any.
 
     Partner cards are already folded into `deck` by the import path (so their pips and
@@ -1474,6 +1493,10 @@ def compute_stats(commander: dict, deck: list[dict],
         # identity, ban list, commander/pairing)? Same one-place contract as `quality`.
         # Uses the UNWIDENED commander so a pairing is judged on the real cards.
         "legality": _legality_block(raw_commander, deck, partners),
+        # Role coverage (B25): the classifier's role counts always; planned vs got and
+        # the drafted-but-not-read names when the builder's plan is known (`role_record`,
+        # from DeckBuilder.role_record or role_coverage.record_from_stats on a recompute).
+        "roles": _roles_block(deck, role_record),
         # "How off-meta is this deck" — a different axis from bracket/strength, and the one
         # a casual pod asks first. Same one-place contract as `quality`: every path (build,
         # rebuild, retheme, import/Analyze) gets it here. `{}` whenever EDHREC has nothing
@@ -1486,6 +1509,16 @@ def compute_stats(commander: dict, deck: list[dict],
             detected=detected_themes if themes_detected_ok else None,
             counts=deck_theme_counts if themes_detected_ok else None),
     }
+
+
+def _roles_block(deck: list[dict], role_record: dict | None) -> dict:
+    """role_coverage.report, never allowed to fail a build (advisory, like `quality`)."""
+    if not deck:
+        return {}
+    try:
+        return role_coverage.report(deck, role_record)
+    except Exception:      # noqa: BLE001 - a report must never cost anyone a deck
+        return {}
 
 
 def _legality_block(commander: dict, deck: list[dict],

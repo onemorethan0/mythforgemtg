@@ -119,7 +119,7 @@ def generate_list(req: GenerateListRequest):
     for p in partners:
         pc = dict(p); pc.setdefault("quantity", 1); deck.append(pc)
     deck  = aggregate_duplicates(deck)
-    stats = compute_stats(card, deck, partners=partners)
+    stats = compute_stats(card, deck, partners=partners, role_record=builder.role_record)
     collection_stats = None
     if source != SOURCE_SCRYFALL:
         _spells = [card] + [c for c in deck
