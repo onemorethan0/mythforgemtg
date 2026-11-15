@@ -45,6 +45,8 @@ def test_planned_vs_got_and_off_role():
     # The classifier reads Greaves (granted shroud) as protection, not a bare counterspell:
     # the disagreement is NAMED, not hidden.
     assert block["off_role"] == {"protection": ["Counterspell"]}
+    # ...and says what it IS read as (this vocabulary files a counterspell under removal).
+    assert block["read_as"] == {"Counterspell": ["removal"]}
 
 
 def test_a_drafted_card_that_left_the_deck_is_not_reported():
@@ -66,7 +68,7 @@ def test_log_lines_flag_short_roles():
     lines = role_coverage.log_lines(role_coverage.report([SOL_RING, COUNTERSPELL], record))
     assert len(lines) == 2
     assert "SHORT" not in lines[0] and "ramp" in lines[0]
-    assert "SHORT" in lines[1] and "Counterspell" in lines[1]
+    assert "SHORT" in lines[1] and "Counterspell (removal)" in lines[1]
 
 
 def test_slot_map_matches_the_builders():

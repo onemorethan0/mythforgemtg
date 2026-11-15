@@ -282,11 +282,22 @@ _REMOVAL_PATTERNS = [
     # object word straight after "target", so Go for the Throat ("nonartifact creature"),
     # Doom Blade ("nonblack"), Snuff Out, Shriekmaw ("nonartifact, nonblack") and Royal
     # Assassin ("tapped") were not removal (2026-11-07 role audit).
-    r"destroy target (?:[\w-]+,? ){0,3}?(?:creature|permanent|artifact|enchantment"
-    r"|planeswalker|land|nonland|battle)",
-    # "exile target ..." is read by _exile_removal below, not a bare pattern.
+    # "destroy / exile target ..." are read by _target_removal below, not a bare pattern.
     r"return target .{0,40} to its owner['’]s hand",
-    rf"deals? {_NUM} damage to (?:target|any target)",
+    # Not a player alone ("deals 3 damage to target opponent" is burn, not removal), but
+    # "target player or planeswalker" can hit a planeswalker and stays.
+    # No "deals" required: the second clause of "deals 2 damage to target opponent and 2
+    # damage to up to one target creature" (Rakdos Firewheeler) has none. A player choice
+    # that lists a creature too ("target opponent, creature an opponent controls, or
+    # planeswalker": Nicol Bolas, God-Pharaoh) stays.
+    rf"\b{_NUM} damage to (?:any (?:other )?target|(?:up to (?:one|two|three) |another )?target "
+    r"(?!(?:player|opponent)\b(?! or\b|,)))",
+    # Damage scaled by power: Terror of the Peaks, Bite effects ("deals damage equal to its
+    # power to target creature you don't control").
+    r"deals? damage equal to [^.]{0,80}? to (?:any (?:other )?target|(?:up to one |another )?"
+    r"target (?:[\w-]+ ){0,3}?(?:creature|planeswalker|permanent|battle))",
+    # Fight is removal: Brash Taunter, Prey Upon, Ram Through. Not a fight with your own.
+    r"fights? (?:up to one |another )?target (?:[\w-]+,? ){0,3}?creature(?! you control)",
     r"target creature (?:gets? -|phases out)",
     r"each opponent sacrifices",
     r"counter target spell",
@@ -294,30 +305,31 @@ _REMOVAL_PATTERNS = [
     r"owner of target permanent shuffles",
 ]
 
-# Gated on a battlefield OBJECT (2026-11-15): the bare "exile target" this replaces read
-# graveyard hate ("exile target card from a graveyard": Scavenging Ooze, Deathrite Shaman,
-# Mizzix's Mastery) as removal, and missed "exile another target" / "up to one target"
-# (Oblivion Ring, Skyclave Apparition, Grasp of Fate).
-# "spell" is here because this vocabulary counts a counterspell as removal ("counter target
-# spell" below), and "exile target spell" (Spell Queller) is the same answer.
-_EXILE_TARGET = re.compile(
-    r"exile (?:up to (?:one|two|three|x) |another )?target (?:[\w-]+,? ){0,3}?"
-    r"(?:creature|permanent|artifact|enchantment|planeswalker|land|nonland|battle|spell)s?\b"
-    r"(?! cards?\b)([^.]*)(?=\.?([^.]*))")
+# "destroy / exile [up to N | N | another] target <object>" (2026-11-15). The object is NOT
+# a fixed type list: a creature TYPE is still a creature (Aim for the Head "exile target
+# Zombie", Undead Slayer), and so are subtypes like Aura and Equipment. What is rejected is
+# what isn't a permanent on the battlefield: a CARD (graveyard hate: Scavenging Ooze,
+# Deathrite Shaman, Mizzix's Mastery), a PLAYER ("target player's graveyard"), plus your own
+# permanent and a flicker that hands it back. "exile target spell" stays: this vocabulary
+# counts a counterspell as removal and Spell Queller is the same answer.
+_TARGET_REMOVAL = re.compile(
+    r"\b(?:exile|destroy) (?:up to (?:one|two|three|four|x|\d+) |(?:one|two|three|four|x|\d+) "
+    r"|another )?targets? ([^.]*)(?=\.?([^.]*))")
+_PLAYER_OBJECT = re.compile(r"\s*(?:player|opponent)(?:['’]s|s['’]?)?\b")
 # The OBJECT is yours: "target creature you control", "target creature or enchantment you
 # control". Bound to the words right after the object, so "...the number of Plains you
 # control" (Lay Down Arms) and "attacking you or a planeswalker you control" (Soul Snare)
 # are not read as your own.
 _OWN_OBJECT = re.compile(r"\s*(?:[\w'-]+,? ){0,3}?you (?:own or control|control|own)\b")
-_CARD_OBJECT = re.compile(r"\s*(?:[\w'-]+,? ){0,3}?cards?\b")
+_CARD_OBJECT = re.compile(r"\s*(?:[\w'-]+,? ){0,5}?cards?\b")
 # The next sentence hands it back at end of turn (Otherworldly Journey, Voyager Staff).
 _END_STEP_RETURN = re.compile(
-    r"\s*(?:if you do, |at the beginning of the next end step, )?return (?:the exiled card|that card|"
+    r"\s*(?:if you do, |at the beginning of the next end step, )?return (?:the exiled cards?|that card|"
     r"it|them|those cards)\b")
 
 
-def _exile_removal(low: str) -> bool:
-    """An "exile target <permanent>" that removes an opponent's permanent.
+def _target_removal(low: str) -> bool:
+    """A "destroy / exile target <permanent>" that removes an opponent's permanent.
 
     Not your own (Displacer Kitten, Charming Prince) and not a flicker that hands it
     straight back: "..., then return it" in the same sentence (Cloudshift, Eldrazi
@@ -326,14 +338,19 @@ def _exile_removal(low: str) -> bool:
     Each match is judged on its own sentence, so one mode's flicker does not cancel
     another mode's removal (Settle Beyond Reality).
     """
-    for m in _EXILE_TARGET.finditer(low):
+    for m in _TARGET_REMOVAL.finditer(low):
         clause, after = m.group(1), m.group(2) or ""
-        if _OWN_OBJECT.match(clause):
+        if _OWN_OBJECT.match(clause) or _PLAYER_OBJECT.match(clause):
             continue
         # A card, not a permanent: "target creature or Equipment card ... from your
-        # graveyard" (Nahiri, the Unforgiving).
-        if _CARD_OBJECT.match(clause) or re.search(r"\bfrom (?:a|your|their|an opponent's) graveyard",
-                                                   clause):
+        # graveyard" (Nahiri, the Unforgiving). Judged on THIS target's phrase only, up to
+        # the first "and" / "then": "destroy target permanent and return target ... card from
+        # your graveyard" (Ragnarok), "exile target nonland permanent and the top card of your
+        # library" (Suspend Aggression) and "destroy target attacking creature, then put this
+        # card on top of your library" (Vengeful Pharaoh) are still removal.
+        obj = re.split(r"\band\b|\bthen\b", clause, maxsplit=1)[0]
+        if _CARD_OBJECT.match(obj) or re.search(r"\bfrom (?:a|your|their|an opponent's) graveyard",
+                                                obj):
             continue
         if re.search(r"\bthen return\b", clause):
             continue
@@ -356,8 +373,8 @@ _WIPE_PATTERNS = [
     # B25 (2026-11-15): the builder drafts wipes from Scryfall's otag:board-wipe, which
     # includes the classes below, and this reader saw none of them, so every build read
     # "0 wipes" while holding four. Each gates the OBJECT (the opponents' board, not your
-    # own) and leaves out combat-triggered ones (Balefire Dragon, Steel Hellkite) as an
-    # honest under-count.
+    # own). A trigger condition does not change what the effect is: Balefire Dragon and
+    # Steel Hellkite wipe a board when they connect, and count.
     # Not "destroy all other creatures you control" (Desolation Giant's unkicked half).
     r"(?:destroy|exile) all other (?:creatures|nonland permanents)(?! you control)",
     r"exile all nonland permanents",
@@ -370,7 +387,21 @@ _WIPE_PATTERNS = [
     # "they control" is required: Liliana of the Veil's -6 sacrifices one PILE, not a board.
     r"\bsacrifices all (?:other )?(?:nontoken )?(?:creatures|permanents|nonland permanents)\b"
     r"[^.]{0,40}? they control",
+    # Damage scaled by power to every other creature: Chandra's Ignition ("deals damage equal
+    # to its power to each other creature and each opponent").
+    r"damage equal to [^.]{0,60}? to each (?:other )?creature\b(?! you control)",
+    # Balefire Dragon: "deals that much damage to each creature that player controls".
+    r"deals? that much damage to each creature\b(?! you control)",
+    # Steel Hellkite: "destroy each nonland permanent with mana value x whose controller...";
+    # Nicol Bolas, God-Pharaoh -12: "exile each nonland permanent your opponents control".
+    r"(?:destroy|exile) each (?:other )?(?:nonland permanent|creature)\b(?! you control)",
+    # One-sided at a player: "deals 2 damage to target player and each creature that player
+    # controls" (Chandra's Flame Wave), "...and 1 damage to each creature that player controls"
+    # (Radiating Lightning).
+    rf"damage to target (?:player|opponent) and (?:{_NUM} damage to )?each creature "
+    r"(?:that player|they) controls?",
 ]
+
 
 # A wipe that hands the board back at end of turn is a combat trick, not a wipe:
 # Sudden Disappearance exiles all nonland permanents and returns them at the end step.
@@ -380,8 +411,8 @@ _TEMPORARY_EXILE = re.compile(
 # Mass bounce: "Return all creatures to their owners' hands" (Evacuation), "Return all
 # nonland permanents target player controls to their owner's hand" (River's Rebuke). The
 # owner's-hand clause is required, so "return all creature cards from your graveyard" (a
-# graveyard return) never reads; self-bounce ("creatures you control") and combat-only
-# bounce ("all attacking creatures", Aetherize) are excluded.
+# graveyard return) never reads; self-bounce ("creatures you control") is excluded, and
+# combat-only bounce ("all attacking creatures", Aetherize) is read as removal in classify.
 _MASS_BOUNCE = re.compile(
     r"return all (?:other )?(?:nonland, nontoken permanents|nonland permanents|creatures|"
     r"permanents)\b([^.]{0,60}?) to (?:their|its) owner(?:['’]s|s['’]) hands?")
@@ -426,7 +457,9 @@ def classify(card: dict) -> set[str]:
     if _is_net_draw(text):
         roles.add("draw")
 
-    if any(re.search(p, low) for p in _REMOVAL_PATTERNS) or _exile_removal(low):
+    if any(re.search(p, low) for p in _REMOVAL_PATTERNS) or _target_removal(low):
+        roles.add("removal")
+    if re.search(r"return all (?:attacking|blocking) creatures|return all creatures blocking", low):
         roles.add("removal")
 
     wipe_hits = [p for p in _WIPE_PATTERNS if re.search(p, low)]

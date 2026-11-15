@@ -326,3 +326,82 @@ def test_wipe_and_exile_gold_set():
         got = cp.classify(c)
         assert set(must) <= got, (c["name"], got)
         assert not (set(mustnot) & got), (c["name"], got)
+
+
+# 2026-11-15, second pass after the owner's review: a removal spell aimed at a creature TYPE
+# is still removal, one-sided and conditional sweepers (Chandra's Ignition, Balefire Dragon,
+# Steel Hellkite) are wipes, and fight / damage-equal-to-power / "X target" are removal.
+# Measured against the first pass over the 35,284-card store: removal +509 / -49 (the 49 are
+# damage to a player only, or your own permanent), wipes +59 / -0; every change read.
+REVIEW_CASES = [
+    (card('Aim for the Head', 'Choose one —\n• Exile target Zombie.\n• Target opponent exiles two cards from their hand.',
+          'Sorcery'),
+     ['removal'], []),
+    (card('Undead Slayer', '{W}, {T}: Exile target Skeleton, Vampire, or Zombie.',
+          'Creature — Human Cleric'),
+     ['removal'], []),
+    (card("Chandra's Ignition", 'Target creature you control deals damage equal to its power to each other creature and each opponent.',
+          'Sorcery'),
+     ['wipe'], []),
+    (card('Balefire Dragon', 'Flying\nWhenever this creature deals combat damage to a player, it deals that much damage to each creature that player controls.',
+          'Creature — Dragon'),
+     ['wipe'], []),
+    (card('Steel Hellkite', 'Flying\n{2}: This creature gets +1/+0 until end of turn.\n{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn.',
+          'Artifact Creature — Dragon'),
+     ['wipe'], []),
+    (card("Chandra's Flame Wave", "Chandra's Flame Wave deals 2 damage to target player and each creature that player controls. Search your library and/or graveyard for a card named Chandra, Flame's Fury, reveal it, and put it into your hand. If you search your library this way, shuffle.",
+          'Sorcery'),
+     ['wipe'], []),
+    (card('Nicol Bolas, God-Pharaoh', '+2: Target opponent exiles cards from the top of their library until they exile a nonland card. Until end of turn, you may cast that card without paying its mana cost.\n+1: Each opponent exiles two cards from their hand.\n−4: Nicol Bolas deals 7 damage to target opponent, creature an opponent controls, or planeswalker an opponent controls.\n−12: Exile each nonland permanent your opponents control.',
+          'Legendary Planeswalker — Bolas'),
+     ['removal', 'wipe'], []),
+    (card('Brash Taunter', 'Indestructible\nWhenever this creature is dealt damage, it deals that much damage to target opponent.\n{2}{R}, {T}: This creature fights another target creature.',
+          'Creature — Goblin'),
+     ['removal'], []),
+    (card('Prey Upon', "Target creature you control fights target creature you don't control. (Each deals damage equal to its power to the other.)",
+          'Sorcery'),
+     ['removal'], []),
+    (card('Terror of the Peaks', "Flying\nSpells your opponents cast that target this creature cost an additional 3 life to cast.\nWhenever another creature you control enters, this creature deals damage equal to that creature's power to any target.",
+          'Creature — Dragon'),
+     ['removal'], []),
+    (card('Curse of the Swine', 'Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar creature token.',
+          'Sorcery'),
+     ['removal'], []),
+    (card('Aetherize', "Return all attacking creatures to their owner's hand.",
+          'Instant'),
+     ['removal'], ['wipe']),
+    (card('Rakdos Firewheeler', 'When this creature enters, it deals 2 damage to target opponent and 2 damage to up to one target creature or planeswalker.',
+          'Creature — Human Rogue'),
+     ['removal'], []),
+    (card('Vengeful Pharaoh', 'Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)\nWhenever combat damage is dealt to you or a planeswalker you control, if this card is in your graveyard, destroy target attacking creature, then put this card on top of your library.',
+          'Creature — Zombie'),
+     ['removal'], []),
+    (card('Ragnarok, Divine Deliverance', 'Reach, vigilance, menace, trample, haste\nWhen Ragnarok dies, destroy target permanent and return target nonlegendary permanent card from your graveyard to the battlefield.',
+          'Legendary Creature — Beast Avatar'),
+     ['removal'], []),
+    (card('Suspend Aggression', 'Exile target nonland permanent and the top card of your library. For each of those cards, its owner may play it until the end of their next turn.',
+          'Instant'),
+     ['removal'], []),
+    (card('Loran of the Third Path', 'Vigilance\nWhen Loran enters, destroy up to one target artifact or enchantment.\n{T}: You and target opponent each draw a card.',
+          'Legendary Creature — Human Artificer'),
+     ['removal'], []),
+    (card('Kindlespark Duo', '{T}: This creature deals 1 damage to target opponent.\nWhenever you cast a noncreature spell, untap this creature.',
+          'Creature — Lizard Otter'),
+     [], ['removal']),
+    (card('Staff of Compleation', '{T}, Pay 1 life: Destroy target permanent you own.\n{T}, Pay 2 life: Add one mana of any color.\n{T}, Pay 3 life: Proliferate.\n{T}, Pay 4 life: Draw a card.\n{5}: Untap this artifact.',
+          'Artifact'),
+     [], ['removal']),
+    (card('Hide on the Ceiling', "Exile X target artifacts and/or creatures. Return the exiled cards to the battlefield under their owners' control at the beginning of the next end step.",
+          'Instant'),
+     [], ['removal']),
+    (card("Conjurer's Closet", 'At the beginning of your end step, you may exile target creature you control, then return that card to the battlefield under your control.',
+          'Artifact'),
+     [], ['removal']),
+]
+
+
+def test_owner_review_gold_set():
+    for c, must, mustnot in REVIEW_CASES:
+        got = cp.classify(c)
+        assert set(must) <= got, (c["name"], got)
+        assert not (set(mustnot) & got), (c["name"], got)

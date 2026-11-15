@@ -18,6 +18,12 @@ export function roleCoverageRows(roles) {
   if (!roles || !roles.counts) return []
   const planned = roles.planned || null
   const offRole = roles.off_role || {}
+  const readAs = roles.read_as || {}
+  // "Chandra's Ignition (Board wipes)": what the reader DOES see, or "no role".
+  const describe = n => {
+    const as = (readAs[n] || []).map(x => ROLE_LABELS[x] || x)
+    return readAs[n] ? `${n} (${as.length ? as.join(', ') : 'no role'})` : n
+  }
   return ORDER.filter(r => r in roles.counts).map(r => {
     const want = planned && typeof planned[r] === 'number' ? planned[r] : null
     const got = roles.counts[r] ?? 0
@@ -27,7 +33,7 @@ export function roleCoverageRows(roles) {
       planned: want,
       got,
       short: want !== null && got < want,
-      offRole: offRole[r] || [],
+      offRole: (offRole[r] || []).map(describe),
     }
   })
 }

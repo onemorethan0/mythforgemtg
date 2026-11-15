@@ -17,6 +17,16 @@ describe('roleCoverageRows', () => {
     expect(rows.find(r => r.role === 'protection').offRole).toEqual(['Counterspell', 'Swan Song'])
   })
 
+  it('says what an off-role card is read as', () => {
+    const rows = roleCoverageRows({
+      ...built,
+      off_role: { removal: ["Chandra's Ignition", "Conjurer's Closet"] },
+      read_as: { "Chandra's Ignition": ['wipe'], "Conjurer's Closet": [] },
+    })
+    expect(rows.find(r => r.role === 'removal').offRole)
+      .toEqual(["Chandra's Ignition (Board wipes)", "Conjurer's Closet (no role)"])
+  })
+
   it('an import has counts and no plan, so nothing is short', () => {
     const rows = roleCoverageRows({ counts: built.counts })
     expect(rows.every(r => r.planned === null && !r.short)).toBe(true)

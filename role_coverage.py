@@ -19,6 +19,7 @@ Shape of `stats["roles"]` (JSON):
      "planned": {role: n, ...},          # build-time plan; absent for imports
      "drafted": {role: [names], ...},    # cards each role step added; absent for imports
      "off_role": {role: [names], ...},   # drafted for the role, not read as it
+     "read_as":  {name: [roles], ...},   # what each off-role card IS read as ([] = none)
      "short":   [{"role", "planned", "got"}, ...]}
 
 Roles use collection_pool's names: ramp, draw, removal, wipe, protection, finisher.
@@ -87,10 +88,15 @@ def report(deck: list[dict], record: dict | None = None) -> dict:
                 if n.casefold() in per_card and role not in per_card[n.casefold()]]
         if miss:
             off_role[role] = miss
+    # What each off-role card IS read as: "Chandra's Ignition" drafted as removal reads as a
+    # wipe, which is a different finding from Conjurer's Closet reading as nothing at all.
+    read_as = {n: sorted(per_card.get(n.casefold(), ()))
+               for names in off_role.values() for n in names}
     block.update({
         "planned": planned,
         "drafted": drafted,
         "off_role": off_role,
+        "read_as": read_as,
         "short": [{"role": r, "planned": n, "got": got[r]}
                   for r, n in planned.items() if got[r] < n],
     })
@@ -115,6 +121,8 @@ def log_lines(block: dict) -> list[str]:
         got = block["counts"].get(role, 0)
         flag = "  SHORT" if got < n else ""
         miss = block.get("off_role", {}).get(role) or []
-        tail = f"   drafted but not read as {role}: {', '.join(miss)}" if miss else ""
+        read_as = block.get("read_as") or {}
+        named = [f"{n} ({'/'.join(read_as.get(n) or []) or 'no role'})" for n in miss]
+        tail = f"   drafted but not read as {role}: {', '.join(named)}" if miss else ""
         lines.append(f"  [role {role:<10}] planned {n:>2}  counted {got:>2}{flag}{tail}")
     return lines
