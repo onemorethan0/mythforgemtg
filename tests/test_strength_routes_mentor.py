@@ -183,3 +183,14 @@ def test_feedback_error_mapping(_isolated):
 
 def test_feedback_rejects_an_empty_turn_id(_isolated):
     assert _post("mentor/feedback", {"turn_id": "", "rating": "up"}).status_code == 422
+
+
+def test_mentor_payload_carries_the_commanders_edhrec_lift(monkeypatch):
+    """The coach orders its card suggestions by it; an empty cache sends nothing."""
+    sent = []
+    monkeypatch.setattr(rs.requests, "post",
+                        lambda url, json=None, **k: sent.append(json) or _Resp(200, {"answer": "ok"}))
+    monkeypatch.setattr(rs.edhrec_lift, "lift_map", lambda name: {"sol ring": 0.2} if name == "A" else {})
+    for name in ("A", "B"):
+        rs._gauntlet_mentor_chat({"name": name}, [{"name": "Sol Ring", "quantity": 1}], "hi")
+    assert sent[0]["lift"] == {"sol ring": 0.2} and "lift" not in sent[1]

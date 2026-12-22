@@ -346,7 +346,8 @@ export default function AdvisePanel({ jobId, onApplied }) {
                 {result.candidates_that_fit} that fit this deck's colors.
                 <div style={{ fontSize: 11, color: '#78716c', marginTop: 4 }}>
                   Smaller gains are simulation noise, so they're filtered out rather than
-                  padding the list.
+                  padding the list. For cards that fill a gap instead, ask the Deck Mentor
+                  “How can I improve this deck?”
                 </div>
               </div>
             )}

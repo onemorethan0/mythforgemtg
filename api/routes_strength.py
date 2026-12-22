@@ -353,6 +353,9 @@ def _gauntlet_mentor_chat(commander, deck, question, history=None, model=None, t
             payload["advice"] = advice
         if scout:
             payload["scout"] = scout
+        lift = edhrec_lift.lift_map((commander or {}).get("name") or "")
+        if lift:
+            payload["lift"] = lift
         # 300 s, not 120: a cold "weakest cards / what should replace them" turn runs the per-card
         # cut ranking (~30 s, ratings/cut_ranking) and a role swap (~30 s) before the model writes;
         # under load (a Measure or Advise running) that doubled. Warm turns stay seconds.

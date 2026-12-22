@@ -12,6 +12,7 @@ eye, this measures:
 PROTECTED, never offered as a cut
   commander synergy   the commander lens shows the commander changing what the card does
   combo piece         a card in a graded game-ending combo the deck holds
+  signature card      EDHREC: played with this commander far more than elsewhere (needs `lift`)
   plan lord           a typed lord whose type covers a real share of the deck's creatures
   plan card           an alternate win condition ("you win the game"), or a wipe that spares the
                       deck's own bodies (redundancy.plan_protected)
@@ -43,6 +44,10 @@ from mythgauntlet.sim.legibility import fully_read
 from mythgauntlet.sim.tier0 import SimConfig
 
 DRAG, SURPLUS, IDLE = "drag", "surplus", "idle"
+# EDHREC synergy from which a card counts as part of the commander's plan (+15 points more often
+# than in other decks of its colours; page medians run +3 to +8, see lift_stats.py). Live
+# 2026-12-21: Geist of Saint Thalia, a signature card of a Vraska deck, was offered as a cut.
+LIFT_PROTECT = 0.15
 _BUCKET = {DRAG: 0, SURPLUS: 1, IDLE: 2}
 
 
@@ -76,11 +81,14 @@ def rank_cuts(
     themes=(),
     combo_names=(),
     only=None,
+    lift=None,
 ) -> CutRanking:
     """Rank the deck's nonland, non-commander cards as cuts (see the module docstring).
 
     `only` restricts the MEASUREMENT (and the result) to these names -- a caller that needs a
-    handful of candidates (a role swap) skips simulating the rest."""
+    handful of candidates (a role swap) skips simulating the rest. `lift` ({normalized name:
+    EDHREC synergy with this commander}) protects the cards the commander's own players single
+    out; without it nothing changes."""
     identity = sorted({ch for c in resolved.commanders for ch in c.color_identity})
     card_targets = redundancy.card_targets_for(themes, color_identity=identity)
     counts = redundancy.role_card_counts(resolved, lens)
@@ -112,6 +120,8 @@ def rank_cuts(
             why = "a lord for a type the deck is built around"
         elif card.name in plan:
             why = plan[card.name]
+        elif lift and lift.get(redundancy._normalize_lift_name(card.name), 0.0) >= LIFT_PROTECT:
+            why = "players run it with this commander far more than with others (EDHREC)"
         else:
             floor = sorted(r for r in roles_of[card.name]
                            if counts.get(r, 0) <= card_targets.get(r, 0))

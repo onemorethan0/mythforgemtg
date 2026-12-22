@@ -200,7 +200,7 @@ def build_insight(resolved: ResolvedDeck, a) -> DeckInsight:
         for g in getattr(a.combo_profile, "grades", [])[:3]:
             combo_names.extend(getattr(g.combo, "cards", []))
     finishers = _named(nonland, lambda fx, c: (
-        fx.overrun_pump > 0 or fx.scaling_burn or fx.grants_storm or fx.cheats_creatures
+        fx.overrun_pump > 0 or fx.scaling_burn or fx.scaling_drain or fx.grants_storm or fx.cheats_creatures
         or (c.is_creature and c.mana_value >= 5 and _stat(c.power) >= 6)
         # under the commander's combat rule a wall is a win condition (Doran: a 3/7 hits for 7)
         or (rule is not None and c.is_creature and combat_rules.attack_power(c, rule) >= 6)

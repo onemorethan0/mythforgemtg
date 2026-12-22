@@ -242,6 +242,10 @@ class MentorContext:
     # "text": <scout.render>}); Forge verifies the decklist + engine fingerprint before sending.
     # Pass-through like `advice`; `get_scouting_report` reads it and never simulates. None = not run.
     scout: dict | None = None
+    # {normalized card name: EDHREC synergy with this commander, a signed fraction} from Forge's
+    # `edhrec_lift.lift_map`, same handoff as `/card-impact`'s. Orders the coach's suggestions
+    # (mentor/coach.py); None = none cached, and popularity alone orders them.
+    lift: dict | None = None
 
     @property
     def deck_card_names(self) -> frozenset[str]:
@@ -543,6 +547,19 @@ def tool_get_deck_stats(ctx: MentorContext) -> ToolResult:
             fin["supply_target"] = fin["card_target"] = 0
             fin["note"] = "wins through combat (measured)"
 
+    # `noncreature_removal` counts cards that answer ONLY noncreature permanents (Krosan Grip), so
+    # a deck holding Vindicate + Anguished Unmaking read "0 of 1: add artifact removal"
+    # (2026-12-21). Enough flexible answers to BOTH types is the job done, not a gap.
+    ncr = roles.get("noncreature_removal")
+    if ncr is not None and ncr["applicable"] and ncr["cards"] < ncr["card_target"]:
+        hits = removal.coverage(resolved)["unrestricted_answers_by_type"]
+        flexible = [n for n in hits.get("artifact", []) if n in set(hits.get("enchantment", []))]
+        if ncr["cards"] + len(flexible) >= ncr["card_target"] + 1:
+            ncr["applicable"] = False
+            ncr["supply_target"] = ncr["card_target"] = 0
+            ncr["note"] = ("already covered: cards that can hit any artifact or enchantment as "
+                           "well as other permanents (" + ", ".join(flexible[:4]) + ")")
+
     # No other tool surfaces WHO the commander(s) are -- a mentor with only lookup_card
     # (which needs a name the player already supplied) had no path to "who is my
     # commander" / "what's my full colour identity" at all, and answered a flat "I don't
@@ -568,7 +585,10 @@ def tool_get_deck_stats(ctx: MentorContext) -> ToolResult:
     # Licenses stating the commander's name(s): without card_names= here, the gate would
     # flag "Your commander is Tymna the Weaver" as an unverified claim even though this
     # tool call is exactly what verified it (gate.py checks budget.card_names, not `data`).
-    return ToolResult(data=data, card_names=frozenset(c.name for c in resolved.commanders))
+    names = {c.name for c in resolved.commanders}
+    if ncr is not None and "already covered" in ncr.get("note", ""):
+        names.update(flexible[:4])
+    return ToolResult(data=data, card_names=frozenset(names))
 
 
 def tool_get_bracket_estimate(ctx: MentorContext) -> ToolResult:
@@ -1429,7 +1449,7 @@ def _ranking_for(ctx: MentorContext):
         combo = getattr(analysis, "combo_profile", None)
         combo_names = {n for g in (combo.grades if combo else ()) for n in g.combo.cards}
         hit = rank_cuts(ctx.resolved, ctx.cfg, lens=_lens_for(ctx), themes=ctx.themes,
-                        combo_names=combo_names)
+                        combo_names=combo_names, lift=ctx.lift)
         _RANKING_CACHE[key] = hit
         while len(_RANKING_CACHE) > _ANALYSIS_CACHE_MAX:
             _RANKING_CACHE.pop(next(iter(_RANKING_CACHE)))
@@ -1509,7 +1529,63 @@ def tool_get_scouting_report(ctx: MentorContext) -> ToolResult:
                       card_names=names)
 
 
+_COMBO_CACHE: dict = {}
+
+
+def combo_report(ctx: MentorContext):
+    """Commander Spellbook's report for this decklist (cached on disk by decklist, like
+    `/analyze`'s), or None when it cannot be reached. Only the coach's combo and bracket answers
+    pay for it."""
+    import requests
+    from mythgauntlet.data import spellbook
+    key = _analysis_key(ctx)
+    if key in _COMBO_CACHE:
+        return _COMBO_CACHE[key]
+    try:
+        report = spellbook.find_combos([(c.name, n) for c, n in ctx.resolved.cards],
+                                       [c.name for c in ctx.resolved.commanders])
+    except (requests.RequestException, OSError, ValueError):
+        return None                 # not cached: the next question tries again
+    _COMBO_CACHE[key] = report
+    while len(_COMBO_CACHE) > _ANALYSIS_CACHE_MAX:
+        _COMBO_CACHE.pop(next(iter(_COMBO_CACHE)))
+    return report
+
+
+def names_in_text(ctx: MentorContext, text: str) -> set[str]:
+    """Real card names a line of already-measured text mentions (a scouting report's matchup)."""
+    return {n for n in ctx.all_card_names if len(n) >= 4 and n in text}
+
+
+def tool_deck_coach(ctx: MentorContext, topic: str, question: str = "") -> ToolResult:
+    """A complete answer to a whole-deck question (mentor/coach.py): what to improve and with
+    which cards, what beats the deck, its combos, how to play it, its bracket, an overview."""
+    from mythgauntlet.mentor import coach
+    if topic not in coach.TOPICS:
+        raise ValueError(f"unknown topic '{topic}'; choose one of: {', '.join(coach.TOPICS)}")
+    b = coach.brief(ctx, topic, question)
+    return ToolResult(data={"found": True, "topic": topic, "brief": b.text, "facts": b.facts,
+                            "anchors": b.anchors, "not_owned": b.not_owned},
+                      card_names=frozenset(b.card_names))
+
+
 TOOL_SCHEMAS: list[dict] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "deck_coach",
+            "description": "A ready answer to a question about the deck as a whole, with concrete "
+                           "next steps: what to improve and which cards to add or cut, what the "
+                           "deck is weak against, its combos, how to play it, which bracket it "
+                           "belongs in, or a general overview.",
+            "parameters": {
+                "type": "object",
+                "properties": {"topic": {"type": "string", "enum": [
+                    "improve", "weakness", "combos", "howto", "bracket", "overview"]}},
+                "required": ["topic"],
+            },
+        },
+    },
     {
         "type": "function",
         "function": {
@@ -1897,6 +1973,7 @@ _TOOL_FUNCS = {
     "card_castability": tool_card_castability,
     "get_card_verdicts": tool_get_card_verdicts,
     "get_scouting_report": tool_get_scouting_report,
+    "deck_coach": tool_deck_coach,
 }
 
 

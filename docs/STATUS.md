@@ -9,6 +9,36 @@ for my pod" — not cEDH optimisation. A wrong card model is a defect, not an ap
 
 **Direction and ordered next work: [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md)** (B19-B29, from the 2026-11-07 review).
 
+## 00. 2026-12-21: the Deck Mentor gives real advice (second review)
+
+Replaying ten ordinary questions on real decks showed the Mentor could check a claim but had no advice
+to give. "Weak against?" listed the weakest cards, "strongest combos?" gave Sol Ring, and "how do I
+improve / play this?" got no evidence at all and often ended in "I couldn't put together an answer".
+
+`src/mythgauntlet/mentor/coach.py` now builds a complete answer without the LLM for seven kinds of
+question: improve, weak against, combos, how to play, bracket fit, overview, and a complaint in the
+player's own words (board wipes, out of gas, mana, commander killed, flyers, graveyard hate). The model
+rewords it; if the rewrite loses the substance, fails the gate, or the model is off, the brief is sent.
+
+- Cards to add come from the collection first, by the job the deck is short on; cuts come from the
+  shared ranking, with the reason.
+- Fixed: X drains (Exsanguinate) count as finishers; flexible answers (Vindicate) cover artifacts and
+  enchantments; the "no synergy found" note could never fire; signature cards were offered as cuts.
+- **Checked:** briefs read on nine real decks; one full pass through the app with the LLM off.
+- **Not checked:** how `qwen3:14b` rewords the briefs, and the holistic bench. OpenCode had the GPU.
+- `scripts/role_targets.py --check` reports drift for counterspell (3 -> 6) and tutor (2 -> 4). Not
+  changed: neither role was touched here, and new targets move every cut suggestion.
+
+**My calls (not the owner's)**
+- The Mentor may name popular cards the player does not own, always labelled, only when the collection
+  has fewer than two for the job.
+- It never suggests Game Changers, extra turns, mass land denial, very salty cards or anything over 6 mana.
+- It never offers a tutor or Game Changer as an easy cut: test games cannot show what they are worth.
+- Being short on counterspells or tutors is not reported as a problem.
+- Suggested adds are not simulated, and the answer says so.
+- Cards players run with this commander far more than elsewhere (EDHREC +15 points) are protected from cuts.
+- Written by Claude directly: the local model was busy with OpenCode.
+
 ## 0. 2026-12-21: FLUX 3 Klein is the image model
 
 `klein.py` holds it all: finding or starting its ComfyUI (:8189), the graph, the RAM guard, the LoRA

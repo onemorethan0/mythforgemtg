@@ -259,6 +259,11 @@ class MentorChatRequest(BaseModel):
         "(Forge verifies deck hash + collection mtime before sending). Passed through to "
         "MentorContext.advice for the get_measured_swaps tool; None = none run.",
     )
+    lift: dict[str, float] | None = Field(
+        default=None,
+        description="{normalized card name: EDHREC synergy with this commander} from Forge's "
+        "cache, same contract as /card-impact's `lift`. Orders the coach's card suggestions.",
+    )
     scout: dict | None = Field(
         default=None,
         description="{'report': <scout.build>, 'text': <scout.render>} -- Forge's cached scouting "
@@ -1150,7 +1155,7 @@ def create_app(
         ctx = MentorContext(
             card_db=db, cr=mentor_cr, rulings_db=mentor_rulings_db, resolved=resolved,
             cfg=cfg, store=store, themes=tuple(req.themes), offmeta=req.offmeta,
-            advice=req.advice, scout=req.scout,
+            advice=req.advice, scout=req.scout, lift=req.lift,
         )
         try:
             reply = mentor_chat.ask(ctx, req.question, history=req.history, model=req.model)

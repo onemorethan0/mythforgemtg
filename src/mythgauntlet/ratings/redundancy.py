@@ -325,7 +325,7 @@ def card_roles(ev: EffectVector, facts: LensFacts | None = None) -> dict[str, fl
             2.0 * ev.overrun_pump
             + (3.0 if ev.overrun_scales else 0.0)
             + (3.0 if ev.grants_storm else 0.0)
-            + (2.0 if ev.scaling_burn else 0.0)
+            + (2.0 if ev.scaling_burn or ev.scaling_drain else 0.0)
             + (2.0 if ev.cheats_creatures else 0.0)
             + (3.0 if ev.alt_win else 0.0)
             + (2.0 if ev.extra_combat else 0.0)
