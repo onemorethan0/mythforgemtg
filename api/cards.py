@@ -14,6 +14,7 @@ from fastapi import HTTPException
 
 import card_renderer
 import commander_analysis
+import klein
 import mana_pips
 from api import state
 from api.collection_data import _card_is_owned, _owned_names_cached
@@ -78,14 +79,10 @@ def _free_all_vram(job_id: str = "") -> None:
     except Exception:
         pass
     # Ask ComfyUI to unload models and run gc (async from ComfyUI's side)
-    try:
-        requests.post(
-            "http://127.0.0.1:8188/free",
-            json={"unload_models": True, "free_memory": True},
-            timeout=5,
-        )
-    except Exception:
-        pass
+    # The Klein instance gets /free but not the queue clear above: other tools share it, and
+    # ImageGen's own cancel already removed our prompt.
+    klein.free("http://127.0.0.1:8188")
+    klein.free()
     # Send LLM eviction request (fire-and-forget — no VRAM poll), backend-aware.
     from themer import LLM_BACKEND, LLM_BASE
     if LLM_BACKEND == "llamacpp":

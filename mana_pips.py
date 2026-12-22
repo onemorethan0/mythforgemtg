@@ -53,24 +53,24 @@ COMFY_URL = "http://127.0.0.1:8188"
 
 # ── ComfyUI silhouette generation ──────────────────────────────────────────────
 
-def _comfy_post(path: str, payload: dict) -> dict:
+def _comfy_post(path: str, payload: dict, base: str = "") -> dict:
     req = urllib.request.Request(
-        COMFY_URL + path,
+        (base or COMFY_URL) + path,
         data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
     )
     return json.loads(urllib.request.urlopen(req, timeout=10).read())
 
 
-def _comfy_get(path: str) -> dict:
-    return json.loads(urllib.request.urlopen(COMFY_URL + path, timeout=10).read())
+def _comfy_get(path: str, base: str = "") -> dict:
+    return json.loads(urllib.request.urlopen((base or COMFY_URL) + path, timeout=10).read())
 
 
-def _comfy_view(filename: str, subfolder: str, ftype: str) -> Image.Image:
+def _comfy_view(filename: str, subfolder: str, ftype: str, base: str = "") -> Image.Image:
     qs = urllib.parse.urlencode(
         {"filename": filename, "subfolder": subfolder, "type": ftype}
     )
-    data = urllib.request.urlopen(f"{COMFY_URL}/view?{qs}", timeout=20).read()
+    data = urllib.request.urlopen(f"{base or COMFY_URL}/view?{qs}", timeout=20).read()
     return Image.open(io.BytesIO(data)).convert("L")
 
 
@@ -81,6 +81,7 @@ def _flux_silhouette(subject: str, timeout_s: int = 180) -> Optional[Image.Image
     """
     try:
         import image_gen  # local; pulls in the shared FLUX workflow builder
+        import klein
     except Exception:
         return None
 
@@ -90,6 +91,17 @@ def _flux_silhouette(subject: str, timeout_s: int = 180) -> Optional[Image.Image
         "single shape, no outline, no shading, no detail, no text, "
         "high contrast, vector style"
     )
+    base = ""
+    try:
+        kl = klein.find()
+        if kl and klein.is_up():
+            # The image engine this deck is about to use is already running: draw with it rather
+            # than waking the other one.
+            klein.check_memory(kl["base"], wait=0)
+            base = kl["base"]
+    except klein.KleinMemoryError as e:
+        print(f"  [mana_pips] {e} Using procedural fallback.")
+        return None
     try:
         # Resolve the installed FLUX-dev checkpoint by filename FRAGMENT, the same
         # way every other model-selection path in this codebase does (`_is_flux`,
@@ -98,19 +110,23 @@ def _flux_silhouette(subject: str, timeout_s: int = 180) -> Optional[Image.Image
         # the broad `except Exception` below on any install with a differently
         # named checkpoint, falling back to the procedural silhouette even though
         # ComfyUI and a perfectly good FLUX-dev checkpoint were both available.
-        ckpts = image_gen.ImageGen.list_checkpoints(COMFY_URL)
+        ckpts = {} if base else image_gen.ImageGen.list_checkpoints(COMFY_URL)
         dev = [c for c in ckpts.get("dev", []) if not image_gen._is_krea(c)] or ckpts.get("dev", [])
-        checkpoint = (dev or ckpts.get("schnell", []) or ckpts.get("all", []))[0]
+        checkpoint = "" if base else (dev or ckpts.get("schnell", []) or ckpts.get("all", []))[0]
     except Exception as e:
         print(f"  [mana_pips] no FLUX checkpoint installed, using procedural fallback ({e})")
         return None
     try:
-        wf = image_gen._build_flux_workflow(
-            checkpoint, prompt, 7,
-            negative="", gen=image_gen.GenSettings(steps=20),
-        )
+        if base:
+            wf = klein.build_workflow(kl, prompt, 7, width=image_gen.CARD_WIDTH,
+                                      height=image_gen.CARD_HEIGHT)
+        else:
+            wf = image_gen._build_flux_workflow(
+                checkpoint, prompt, 7,
+                negative="", gen=image_gen.GenSettings(steps=20),
+            )
         pid = _comfy_post(
-            "/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())}
+            "/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())}, base
         )["prompt_id"]
     except Exception as e:
         print(f"  [mana_pips] ComfyUI unavailable, using procedural fallback ({e})")
@@ -119,7 +135,7 @@ def _flux_silhouette(subject: str, timeout_s: int = 180) -> Optional[Image.Image
     t0 = time.time()
     while time.time() - t0 < timeout_s:
         try:
-            entry = _comfy_get(f"/history/{pid}").get(pid)
+            entry = _comfy_get(f"/history/{pid}", base).get(pid)
         except Exception:
             entry = None
         if entry and entry.get("status", {}).get("completed"):
@@ -128,7 +144,7 @@ def _flux_silhouette(subject: str, timeout_s: int = 180) -> Optional[Image.Image
                     try:
                         return _comfy_view(
                             im["filename"], im.get("subfolder", ""),
-                            im.get("type", "output"),
+                            im.get("type", "output"), base,
                         )
                     except Exception:
                         return None

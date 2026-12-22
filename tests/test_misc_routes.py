@@ -21,6 +21,7 @@ client = TestClient(server.app)
 def _clean(monkeypatch):
     rm._probe_cache.update(ts=0, data=None)
     monkeypatch.delenv("MYTHFORGE_CC_DIR", raising=False)
+    monkeypatch.setattr(rm, "port_open", lambda base: True)      # each test decides what the server answers
 
 
 def _png(size=(4, 4)) -> bytes:
@@ -79,7 +80,15 @@ def test_upload_face_rejects_oversize_file(monkeypatch):
 
 # -- face-method probe -----------------------------------------------------------------------------------------
 
+def test_face_method_is_available_when_klein_can_start_on_demand(monkeypatch):
+    monkeypatch.setattr(rm, "_comfy_base_up", lambda: None)
+    monkeypatch.setattr(rm.klein, "installed", lambda: True)
+    b = client.get("/api/face-method").json()
+    assert b["available"] is True and "Klein" in b["face_method"] and b["comfyui_offline"] is True
+
+
 def test_face_method_reports_offline_and_caches(monkeypatch):
+    monkeypatch.setattr(rm.klein, "installed", lambda: False)
     calls = []
 
     def down(url, timeout=None):
@@ -88,28 +97,32 @@ def test_face_method_reports_offline_and_caches(monkeypatch):
 
     monkeypatch.setattr(rm.requests, "get", down)
     first = client.get("/api/face-method").json()
+    first_calls = len(calls)
     second = client.get("/api/face-method").json()
     assert first["comfyui_offline"] is True and first["available"] is False and first == second
-    assert len(calls) == 1                                           # second answer came from the cache
+    assert first_calls and len(calls) == first_calls                 # second answer came from the cache
 
 
 def test_face_method_online_reads_the_generator(monkeypatch):
-    monkeypatch.setattr(rm.requests, "get", lambda *a, **k: object())
+    monkeypatch.setattr(rm, "_comfy_base_up", lambda: "http://x")
 
     class Gen:
+        def __init__(self, **kw):
+            assert kw["probe_only"] is True      # asking must never trip the pre-load memory check
+
         face_method_label, face_method = "InstantID", "instantid"
 
     monkeypatch.setattr(rm, "ImageGen", type("IG", (Gen,), {"list_checkpoints": staticmethod(
-        lambda: {"schnell": ["s"], "dev": []})}))
+        lambda base: {"schnell": ["s"], "dev": []})}))
     body = client.get("/api/face-method").json()
     assert body["face_method"] == "InstantID" and body["available"] is True
     assert body["has_schnell"] is True and body["has_dev"] is False
 
 
 def test_face_method_error_is_reported_not_raised_and_not_cached(monkeypatch):
-    monkeypatch.setattr(rm.requests, "get", lambda *a, **k: object())
+    monkeypatch.setattr(rm, "_comfy_base_up", lambda: "http://x")
 
-    def boom():
+    def boom(base):
         raise RuntimeError("comfy exploded")
 
     monkeypatch.setattr(rm.ImageGen, "list_checkpoints", staticmethod(boom))

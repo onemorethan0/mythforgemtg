@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL_SPEED } from '../utils/imageModel'
 import { useEffect, useState } from 'react'
 
 // WUBRG chip styling for the colour-faction display.
@@ -16,7 +17,7 @@ const COLOR_META = {
 // to a full ~30-minute build. The must-include chips double as the faithfulness
 // contract: ✓ = the motif shows up in the sample art, ⚠ = not yet (try rephrasing).
 export default function ThemePreview({ commanderName, themeSpec, artStyle, creativity, commanderPrompt, llmModel,
-                                        canRenderArt = false, modelSpeed = 'quality', checkpoint = '', genSettings = null }) {
+                                        canRenderArt = false, modelSpeed = DEFAULT_MODEL_SPEED, checkpoint = '', genSettings = null }) {
   const [loading, setLoading] = useState(false)
   const [data, setData]       = useState(null)
   const [error, setError]     = useState('')
@@ -65,7 +66,7 @@ export default function ThemePreview({ commanderName, themeSpec, artStyle, creat
             themed_name: s.themed_name, art_prompt: s.art_prompt, type_line: s.type_line,
           })),
           art_style:    artStyle || 'mtg_fantasy',
-          model_speed:  modelSpeed || 'quality',
+          model_speed:  modelSpeed || DEFAULT_MODEL_SPEED,
           checkpoint:   checkpoint || null,
           llm_model:    llmModel || null,
           gen_settings: genSettings || null,

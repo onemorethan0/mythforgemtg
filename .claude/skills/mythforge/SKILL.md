@@ -62,6 +62,9 @@ Read the saved PNG to judge it visually. **Interpretation:** mean brightness > 2
 or stddev < 8 ⇒ the app rejects it (overexposed/near-white or blank) and falls back
 to Scryfall art. A healthy image is roughly brightness 90–170, stddev 50–80.
 
+**FLUX 3 Klein is the default** (`klein.py`, its own ComfyUI on :8189, own LoRAs, 16 steps / CFG 1).
+Nothing below about FLUX.1 guidance, PuLID or `flux-1-dev` LoRAs applies to it.
+
 **The #1 FLUX rule** (most generation bugs trace to violating it): FLUX-dev is
 guidance-distilled — use `KSampler cfg=1.0` + a `FluxGuidance` node (~3.5), never
 KSampler cfg > 1 (that over-guides to a blown-out white frame). The builders in

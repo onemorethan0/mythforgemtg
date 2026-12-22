@@ -8,15 +8,17 @@ import logging
 import os
 import time
 import uuid
-from typing import List
+from typing import List, Optional
 
 import requests
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+import klein
 from api.logbuffer import _LOG_BUFFER
-from image_gen import ImageGen, _is_flux, _is_krea, _is_qwen, _is_sd35, _is_sdxl
+from comfy_probe import port_open
+from image_gen import KLEIN_FACE_LABEL, ImageGen, _is_flux, _is_krea, _is_qwen, _is_sd35, _is_sdxl
 from model3d import Model3DGen
 
 logger = logging.getLogger("server")
@@ -30,6 +32,34 @@ _probe_cache: dict = {"ts": 0, "data": None}
 _PROBE_TTL = 8.0   # seconds
 
 
+def _comfy_base_up() -> Optional[str]:
+    """A ComfyUI that is answering: the Klein instance, else the main one, else None. Both list the
+    same model folders, so either can answer "what is installed"."""
+    for base in (klein.KLEIN_BASE, "http://127.0.0.1:8188"):
+        if not port_open(base):
+            continue
+        try:
+            if requests.get(f"{base}/system_stats", timeout=2).status_code == 200:
+                return base
+        except OSError:        # requests' own errors are OSErrors too
+            continue
+    return None
+
+
+def _installed_loras() -> "tuple[list[str], bool]":
+    """(LoRA files, is a ComfyUI online). Read from disk when none is, so the style badges do not
+    claim everything is missing just because nothing is running yet."""
+    base = _comfy_base_up()
+    if base:
+        try:
+            files = klein._options(base, "LoraLoader", "lora_name")
+            if files:
+                return files, True
+        except (OSError, ValueError):
+            pass
+    return klein.loras_on_disk(), bool(base)
+
+
 @router.get("/api/face-method")
 def face_method():
     """Probe face-conditioning engine and available checkpoints (cached ~8s)."""
@@ -38,25 +68,27 @@ def face_method():
         return _probe_cache["data"]
 
     # Check ComfyUI reachability before doing the expensive probe
-    try:
-        requests.get("http://127.0.0.1:8188/system_stats", timeout=3)
-    except Exception:
-        result = {"face_method": "not available", "available": False,
-                  "comfyui_offline": True, "has_schnell": False, "has_dev": False}
+    if _comfy_base_up() is None:
+        # Klein starts on demand and takes face photos as they are, so it counts as available.
+        has_klein = klein.installed()
+        result = {"face_method": KLEIN_FACE_LABEL if has_klein else "not available",
+                  "available": has_klein, "comfyui_offline": True,
+                  "has_schnell": False, "has_dev": False, "has_klein": has_klein}
         _probe_cache.update({"ts": now, "data": result})
         return result
 
     try:
         # Single ImageGen() call handles both checkpoint detection and face
         # method setup. We avoid the duplicate list_checkpoints() HTTP roundtrip.
-        ckpts = ImageGen.list_checkpoints()
-        gen   = ImageGen()
+        ckpts = ImageGen.list_checkpoints(_comfy_base_up() or "")
+        gen   = ImageGen(model_speed=klein.DEFAULT_MODEL_SPEED, probe_only=True)
         result = {
             "face_method":     gen.face_method_label,
             "available":       gen.face_method != "none",
             "comfyui_offline": False,
             "has_schnell":     len(ckpts["schnell"]) > 0,
             "has_dev":         len(ckpts["dev"]) > 0,
+            "has_klein":       klein.installed(),
             "checkpoints":     ckpts,
         }
         _probe_cache.update({"ts": now, "data": result})
@@ -75,6 +107,9 @@ def comfy_status():
     before they kick off a long build that would otherwise fall back to
     Scryfall art on every card.
     """
+    if klein.find():
+        return {"ok": True, "reachable": True, "has_ckpt": True, "hint": "",
+                "base_url": klein.find()["base"], "message": "FLUX 3 Klein ready."}
     return ImageGen.health_check()
 
 
@@ -86,15 +121,8 @@ def health_check():
     """
     from themer import LLM_BACKEND, installed_models
 
-    comfyui_status = "up"
-
-    # Check ComfyUI
-    try:
-        r = requests.get("http://127.0.0.1:8188/system_stats", timeout=2)
-        if r.status_code != 200:
-            comfyui_status = "down"
-    except Exception:
-        comfyui_status = "down"
+    # Either ComfyUI can render: Klein's own instance or the main one.
+    comfyui_status = "up" if _comfy_base_up() else "down"
 
     # Check the LLM backend (llama.cpp via llama-swap, or Ollama)
     llm_status = "up" if installed_models(timeout=2) else "down"
@@ -204,17 +232,8 @@ def get_art_styles():
     from image_gen import get_all_presets
 
     # Query ComfyUI for installed LoRAs (tolerate ComfyUI being offline)
-    installed_lower: list[str] = []
-    try:
-        r = requests.get("http://127.0.0.1:8188/object_info/LoraLoader", timeout=5)
-        if r.status_code == 200:
-            raw = (r.json()
-                   .get("LoraLoader", {})
-                   .get("input", {}).get("required", {})
-                   .get("lora_name", [[]])[0])
-            installed_lower = [f.lower() for f in raw]
-    except Exception:
-        pass
+    lora_files, _online = _installed_loras()
+    installed_lower = [f.lower() for f in lora_files]
 
     from image_gen import _load_custom_presets
     custom_keys = set(_load_custom_presets().keys())
@@ -267,6 +286,8 @@ def get_art_styles():
             "loras":       loras,
             "variants":    variants,
             "custom":      key in custom_keys,
+            # The same style on FLUX 3 Klein: its own LoRAs and flavors (klein.STYLES).
+            "klein":       klein.describe_style(key, lora_files),
             # Model type constraint — tells the UI which checkpoint family is required
             "required_checkpoint_type": preset.get("required_checkpoint_type"),
             # Include full config so the UI can pre-populate the editor
@@ -285,8 +306,17 @@ def get_checkpoints():
     Return all available checkpoints in ComfyUI.
     Enables UI dropdown for explicit checkpoint selection.
     """
+    base = _comfy_base_up()
+    # Klein first: it is the default. Listed when it is running OR can be started on demand. Its
+    # type deliberately does not contain "FLUX" - that means the FLUX.1 family to every picker.
+    klein_rows = []
+    if klein.installed():
+        name = (klein.find() or {}).get("unet") or "flux3-image-klein"
+        klein_rows = [{"filename": name, "type": "Klein", "label": f"{name} (FLUX 3 Klein)"}]
+    if base is None:
+        return klein_rows
     try:
-        r = requests.get("http://127.0.0.1:8188/object_info/CheckpointLoaderSimple", timeout=5)
+        r = requests.get(f"{base}/object_info/CheckpointLoaderSimple", timeout=5)
         if r.status_code == 200:
             ckpts = (
                 r.json()
@@ -298,7 +328,7 @@ def get_checkpoints():
             usable = [c for c in ckpts if not c.startswith("LTX") and not c.startswith("Unconfirmed")]
 
             # Categorize by type using the same detection functions as image_gen.py
-            result = []
+            result = list(klein_rows)
             for ckpt in sorted(usable):
                 if _is_krea(ckpt):
                     ckpt_type = "FLUX Krea"      # flux-dev arch → all FLUX LoRAs apply
@@ -322,7 +352,7 @@ def get_checkpoints():
             # UNETLoader and add synthetic entries so the UI can offer them. Only the
             # first of each family is added (the app resolves companions by fragment).
             try:
-                ur = requests.get("http://127.0.0.1:8188/object_info/UNETLoader", timeout=5)
+                ur = requests.get(f"{base}/object_info/UNETLoader", timeout=5)
                 if ur.status_code == 200:
                     unets = (ur.json().get("UNETLoader", {}).get("input", {})
                              .get("required", {}).get("unet_name", [[]])[0]) or []
@@ -344,7 +374,7 @@ def get_checkpoints():
     except Exception:
         pass
 
-    return []
+    return klein_rows
 
 
 @router.get("/api/comfyui/loras")
@@ -353,17 +383,9 @@ def list_comfyui_loras():
     Return all LoRA filenames currently installed in ComfyUI.
     Used by the custom-style builder so the user can pick from installed LoRAs.
     """
-    try:
-        r = requests.get("http://127.0.0.1:8188/object_info/LoraLoader", timeout=5)
-        if r.status_code == 200:
-            raw = (r.json()
-                   .get("LoraLoader", {})
-                   .get("input", {}).get("required", {})
-                   .get("lora_name", [[]])[0])
-            return {"loras": raw, "online": True}
-    except Exception:
-        pass
-    return {"loras": [], "online": False}
+    files, online = _installed_loras()
+    return {"loras": files, "online": online,
+            "klein": [f for f in files if klein.lora_is_klein(f)]}
 
 
 @router.post("/api/art-styles/custom")
@@ -505,7 +527,7 @@ async def upload_face(files: List[UploadFile] = File(...)):
         method_label = _probe_cache["data"].get("face_method", "unknown")
     else:
         try:
-            gen = ImageGen()
+            gen = ImageGen(model_speed=klein.DEFAULT_MODEL_SPEED, probe_only=True)
             method_label = gen.face_method_label
         except Exception:
             pass

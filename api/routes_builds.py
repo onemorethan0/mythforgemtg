@@ -51,10 +51,11 @@ from deck_builder import (
     compute_stats,
 )
 from image_gen import ImageGen
+from klein import DEFAULT_MODEL_SPEED
 from playstyle import PLAYSTYLES, get_slot_adjustments, resolve_themes
 from services import (
     _comfyui_vram_free_gb,
-    _ensure_comfyui_ready,
+    _ensure_art_backend,
     _wait_for_comfyui_unload,
     _wait_for_ollama_evict,
 )
@@ -305,7 +306,7 @@ class StyleSampleEntry(BaseModel):
 class StyleSampleRequest(BaseModel):
     samples:      List[StyleSampleEntry]
     art_style:    str = "mtg_fantasy"
-    model_speed:  str = "quality"
+    model_speed:  str = DEFAULT_MODEL_SPEED
     checkpoint:   Optional[str] = None
     llm_model:    Optional[str] = None   # which LLM to evict (it just ran the text preview)
     gen_settings: Optional[GenSettingsModel] = None
@@ -318,8 +319,10 @@ def _run_style_sample(job_id: str, req: StyleSampleRequest):
     job = _jobs[job_id]
     out_dir = _STYLE_SAMPLE_DIR / job_id
     try:
-        if not _ensure_comfyui_ready(wait_timeout=240.0):
-            job.update(status="error", error="ComfyUI is not running and could not be started.")
+        health = _ensure_art_backend(model_speed=req.model_speed, checkpoint=req.checkpoint,
+                                     art_style=req.art_style, wait_timeout=240.0)
+        if not health["ok"]:
+            job.update(status="error", error=health["message"])
             return
         from themer import OLLAMA_MODEL as _DEF
         _wait_for_ollama_evict(req.llm_model or _DEF)

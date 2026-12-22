@@ -8,6 +8,7 @@ from typing import List, Optional
 from pydantic import BaseModel, Field
 
 from image_gen import GenSettings
+from klein import DEFAULT_MODEL_SPEED
 
 # ── Request / Response models ─────────────────────────────────────────────────
 
@@ -99,7 +100,7 @@ class BuildRequest(BaseModel):
     emblem_prompt:     str = Field("", max_length=300)
     art_style:         str = "mtg_fantasy"  # LoRA preset key
     generate_art:      bool = False
-    model_speed:       str  = "quality"  # "quality" (flux-dev) or "fast" (flux-schnell) or "sd35" (SD 3.5 Large)
+    model_speed:       str  = DEFAULT_MODEL_SPEED  # "klein" (FLUX 3 Klein), "quality" (flux-dev), "fast" (flux-schnell) or "sd35" (SD 3.5 Large)
     checkpoint:        Optional[str] = None   # explicit checkpoint filename; None = auto-detect from ComfyUI
     bracket:           int  = 3
     face_key:          Optional[str] = None   # commander face photos
@@ -150,7 +151,7 @@ class BuildRequest(BaseModel):
 class RebuildRequest(BaseModel):
     """Minimal params needed to re-run art gen for an already-themed deck."""
     art_style:   str = "mtg_fantasy"
-    model_speed: str = "quality"
+    model_speed: str = DEFAULT_MODEL_SPEED
     checkpoint:  Optional[str] = None   # explicit checkpoint; None = auto-detect
     face_key:    Optional[str] = None
     face_gender: str = "either"
@@ -171,7 +172,7 @@ class RegenCardsRequest(BaseModel):
     """Per-card regeneration — re-run art gen for a specific subset of cards."""
     cards:       List[CardRegenEntry]
     art_style:   str = "mtg_fantasy"
-    model_speed: str = "quality"
+    model_speed: str = DEFAULT_MODEL_SPEED
     checkpoint:  Optional[str] = None   # explicit checkpoint; None = auto-detect
     face_key:    Optional[str] = None   # commander face override
     face_gender: str = "either"
@@ -261,7 +262,7 @@ class CardBuildRequest(BaseModel):
     # Art / render
     art_style:        str = "mtg_fantasy"
     generate_art:     bool = False
-    model_speed:      str  = "quality"
+    model_speed:      str  = DEFAULT_MODEL_SPEED
     checkpoint:       Optional[str] = None
     llm_model:        Optional[str] = None
     border_theme:     str = ""

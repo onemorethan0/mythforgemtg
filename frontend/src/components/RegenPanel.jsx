@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { DEFAULT_MODEL_SPEED, hasKleinModel, isKlein, styleView } from '../utils/imageModel'
 
 // ── Regen panel (modal) ────────────────────────────────────────────────────────
 export default function RegenPanel({ selectedCards, onStart, onClose, defaultArtStyle, defaultModelSpeed,
@@ -12,7 +13,7 @@ export default function RegenPanel({ selectedCards, onStart, onClose, defaultArt
   const [useCustom, setUseCustom] = useState(
     () => Object.fromEntries(selectedCards.map(c => [c.render_key, !!c.use_custom])))
   const [artStyle, setArtStyle]           = useState(defaultArtStyle || 'mtg_fantasy')
-  const [modelSpeed, setModelSpeed]       = useState(defaultModelSpeed || 'quality')
+  const [modelSpeed, setModelSpeed]       = useState(defaultModelSpeed || DEFAULT_MODEL_SPEED)
   const [checkpoint, setCheckpoint]       = useState(defaultCheckpoint || null)
   const [artStyles, setArtStyles]         = useState([])
   const [ckpts, setCkpts]                 = useState([])
@@ -375,11 +376,14 @@ export default function RegenPanel({ selectedCards, onStart, onClose, defaultArt
               style={{ background: '#0c0a09', color: '#f5f5f4', border: '1px solid #44403c', borderRadius: 6, padding: '4px 8px', fontSize: 11, fontFamily: 'inherit' }}
             >
               {artStyles.length > 0 ? (
-                artStyles.map(s => (
-                  <option key={s.key} value={s.key} disabled={!s.ready && !s.partial}>
-                    {s.icon} {s.label}{s.ready ? '' : s.partial ? ' (partial)' : ' (missing)'}
-                  </option>
-                ))
+                artStyles.map(s => {
+                  const v = styleView(s, isKlein(modelSpeed, checkpoint))
+                  return (
+                    <option key={s.key} value={s.key} disabled={!v.ready && !v.partial}>
+                      {s.icon} {s.label}{v.ready ? '' : v.partial ? ' (partial)' : ' (missing)'}
+                    </option>
+                  )
+                })
               ) : (
                 <option value="mtg_fantasy">MTG Fantasy</option>
               )}
@@ -389,6 +393,7 @@ export default function RegenPanel({ selectedCards, onStart, onClose, defaultArt
           {ckpts.length > 0 ? (() => {
             const activeCkpt   = ckpts.find(c => c.filename === checkpoint)
             const activeType   = (activeCkpt?.type || '').toUpperCase()
+            const isKleinAct   = isKlein(modelSpeed, checkpoint)
             const isSchnellAct = checkpoint?.toLowerCase().includes('schnell')
             const isDevAct     = activeType.includes('FLUX') && !isSchnellAct
             const isSDXLAct    = activeType.includes('SDXL')
@@ -400,6 +405,12 @@ export default function RegenPanel({ selectedCards, onStart, onClose, defaultArt
             const pick = (fn, speed) => { setCheckpoint(fn); if (speed) setModelSpeed(speed) }
             return (
               <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                {hasKleinModel(ckpts) && (
+                  <button onClick={() => pick('', 'klein')}
+                    style={{ ...btnBase, padding: '5px 10px', fontSize: 11, fontWeight: isKleinAct ? 700 : 400,
+                      background: isKleinAct ? '#081a1c' : '#0c0a09', color: isKleinAct ? '#67e8f9' : '#78716c',
+                      border: `1px solid ${isKleinAct ? '#22d3ee' : '#292524'}` }}>★ Klein</button>
+                )}
                 {hasDev_ && (
                   <button onClick={() => pick(ckpts.find(c => (c.type||'').toUpperCase().includes('FLUX') && !c.filename.toLowerCase().includes('schnell'))?.filename, 'quality')}
                     style={{ ...btnBase, padding: '5px 10px', fontSize: 11, fontWeight: isDevAct ? 700 : 400,
@@ -407,7 +418,7 @@ export default function RegenPanel({ selectedCards, onStart, onClose, defaultArt
                       border: `1px solid ${isDevAct ? '#ca8a04' : '#292524'}` }}>✦ Quality</button>
                 )}
                 {hasSDXL_ && (
-                  <button onClick={() => pick(ckpts.find(c => (c.type||'').toUpperCase().includes('SDXL'))?.filename, null)}
+                  <button onClick={() => pick(ckpts.find(c => (c.type||'').toUpperCase().includes('SDXL'))?.filename, 'quality')}
                     style={{ ...btnBase, padding: '5px 10px', fontSize: 11, fontWeight: isSDXLAct ? 700 : 400,
                       background: isSDXLAct ? '#120a1e' : '#0c0a09', color: isSDXLAct ? '#a78bfa' : '#78716c',
                       border: `1px solid ${isSDXLAct ? '#a78bfa' : '#292524'}` }}>🎨 Illustrious</button>
@@ -431,6 +442,7 @@ export default function RegenPanel({ selectedCards, onStart, onClose, defaultArt
               Speed
               <select value={modelSpeed} onChange={e => setModelSpeed(e.target.value)}
                 style={{ background: '#0c0a09', color: '#f5f5f4', border: '1px solid #44403c', borderRadius: 6, padding: '4px 8px', fontSize: 11, fontFamily: 'inherit' }}>
+                <option value="klein">FLUX 3 Klein</option>
                 <option value="quality">Quality (FLUX dev)</option>
                 <option value="fast">Fast (FLUX schnell)</option>
               </select>

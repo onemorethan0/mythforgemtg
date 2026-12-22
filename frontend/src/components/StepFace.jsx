@@ -8,6 +8,7 @@ const MAX_CREW_PHOTOS      = 10
 const FACE_METHOD_INFO = {
   'PuLID FLUX (high quality)': { color: '#4ade80', badge: 'PuLID',   desc: 'Best quality — face identity deeply embedded into every generation.' },
   'IP-Adapter FaceID (SDXL)':  { color: '#a3e635', badge: 'FaceID',  desc: 'Great quality face conditioning for SDXL checkpoints.' },
+  'FLUX 3 Klein reference photo': { color: '#22d3ee', badge: 'Klein', desc: 'Klein looks at the photo and draws the person in the deck\'s art style.' },
   'ReActor face swap':          { color: '#eab308', badge: 'ReActor', desc: 'Reliable face swap applied after generation. Works with any model.' },
   'not available':              { color: '#78716c', badge: 'None',    desc: 'No face nodes detected — see setup guide below.' },
 }
@@ -264,7 +265,7 @@ export default function StepFace({ commander, faceGender, onGenderChange, crewGe
   useEffect(() => {
     fetch('/api/face-method').then(r => r.ok ? r.json() : null).then(d => {
       if (!d) return
-      if (d.comfyui_offline) setComfyOffline(true)
+      if (d.comfyui_offline && !d.has_klein) setComfyOffline(true)
       if (d.face_method)     setFaceMethod(d.face_method)
     }).catch(() => {})
   }, [])
@@ -413,7 +414,7 @@ export default function StepFace({ commander, faceGender, onGenderChange, crewGe
         <div style={{ padding: '12px 16px', borderRadius: 10, background: '#0a0800', border: '1px solid #44403c33', marginBottom: 14 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: '#78716c', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.08em' }}>⚠ ComfyUI is not running</div>
           <div style={{ fontSize: 12, color: '#57534e', lineHeight: 1.6 }}>
-            Face reference requires ComfyUI on port 8188. You can still upload photos now — they'll be used once ComfyUI is running.
+            Face reference requires ComfyUI. You can still upload photos now — they'll be used once ComfyUI is running.
           </div>
         </div>
       )}

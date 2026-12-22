@@ -5,6 +5,26 @@ Where to get the image-generation models. All live under your ComfyUI models dir
 
 The easy path: **`download-models.bat`** (Windows) / **`python download-models.py`** (Mac/Linux) — interactive checkpoint downloader. Or `manage.bat` → option 7.
 
+## FLUX 3 Klein (the default image model)
+Needs a ComfyUI recent enough to list `flux3` as a `CLIPLoader` type. The app looks for one on `:8189`
+(`MYTHFORGE_KLEIN_COMFY` to change it), then on `:8188`, and starts it on demand from
+`ComfyUI-k2\start_k2.bat` beside the main install (`MYTHFORGE_KLEIN_LAUNCHER` to change it). The launcher
+must pass `--disable-dynamic-vram`; the app refuses to start one that does not.
+
+| File | Folder |
+|---|---|
+| `flux3-image-klein-int8-convrot.safetensors` (the distilled model, not `base`) | `models/diffusion_models/` |
+| `qwen3vl_4b_int8_convrot.safetensors` | `models/text_encoders/` |
+| `flux2-vae.safetensors` | `models/vae/` |
+
+It runs at 16 steps, CFG 1. It has its own LoRAs: FLUX.1, SDXL and FLUX.2 files do not fit, and the app
+reads each file's tensor names to skip the wrong ones. LoRAs in diffusers format (`transformer.mode_blocks…`)
+are skipped too, because ComfyUI cannot map them. Every style works without a LoRA; the theme step links the
+optional ones. Face photos are used directly as reference images, so PuLID and ReActor are not involved.
+Check the FLUX licence and each LoRA's own terms before using the art commercially.
+
+Without Klein, the app falls back to the models below.
+
 ## Checkpoints (need at least one) → `models/checkpoints/`
 | Model | Size | Notes |
 |---|---|---|

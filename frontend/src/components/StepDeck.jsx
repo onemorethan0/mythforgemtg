@@ -34,6 +34,7 @@ import Menu from './ui/Menu'
 import Panel from './ui/Panel'
 import { measureSummary, breakdownSummary, statsSummary } from '../utils/deckSummaries'
 import ExportMenu from './ExportMenu'
+import { DEFAULT_MODEL_SPEED, hasKleinModel, isKlein, styleView } from '../utils/imageModel'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -175,7 +176,7 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
   const [rebuilding, setRebuilding]   = useState(false)
   const [showRebuildModal, setShowRebuildModal] = useState(false)
   const [rebuildArtStyle, setRebuildArtStyle] = useState(deck.art_style || 'mtg_fantasy')
-  const [rebuildModelSpeed, setRebuildModelSpeed] = useState(deck.model_speed || 'quality')
+  const [rebuildModelSpeed, setRebuildModelSpeed] = useState(deck.model_speed || DEFAULT_MODEL_SPEED)
   const [rebuildArtStyles, setRebuildArtStyles] = useState([])
   // Pinned style-variant for the rebuild — seeded from the deck's persisted choice.
   const [rebuildVariant, setRebuildVariant] = useState(deck.gen_settings?.style_variant || '')
@@ -249,7 +250,7 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
   if (jobId !== seededJobId) {
     setSeededJobId(jobId)
     setRebuildArtStyle(deck.art_style || 'mtg_fantasy')
-    setRebuildModelSpeed(deck.model_speed || 'quality')
+    setRebuildModelSpeed(deck.model_speed || DEFAULT_MODEL_SPEED)
     setRebuildVariant(deck.gen_settings?.style_variant || '')
     setRebuildCheckpoint(deck.checkpoint || null)
     setArtSetupTheme(deck.theme || '')
@@ -497,7 +498,8 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
     setShowRebuildModal(false)
     // Only send the pinned variant if it actually belongs to the chosen style.
     const _rbStyle = rebuildArtStyles.find(s => s.key === rebuildArtStyle)
-    const _rbVariant = (_rbStyle?.variants || []).some(v => v.label === rebuildVariant)
+    const _rbView = _rbStyle && styleView(_rbStyle, isKlein(rebuildModelSpeed, rebuildCheckpoint))
+    const _rbVariant = (_rbView?.variants || []).some(v => v.label === rebuildVariant)
       ? rebuildVariant : ''
     try {
       const res = await fetch(`/api/deck/${jobId}/rebuild`, {
@@ -1725,7 +1727,7 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
           onStart={handleStartRegen}
           onClose={() => setShowRegenPanel(false)}
           defaultArtStyle={deck.art_style || 'mtg_fantasy'}
-          defaultModelSpeed={deck.model_speed || 'quality'}
+          defaultModelSpeed={deck.model_speed || DEFAULT_MODEL_SPEED}
           defaultCheckpoint={deck.checkpoint || null}
           commanderOriginalName={deck.commander?.original_name}
           savedFaceKey={deck.face_key || null}
@@ -1803,11 +1805,14 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
                 style={{ width: '100%', background: '#0c0a09', color: '#f5f5f4', border: '1px solid #44403c', borderRadius: 6, padding: '8px 10px', fontSize: 11, fontFamily: 'inherit', boxSizing: 'border-box' }}
               >
                 {rebuildArtStyles.length > 0 ? (
-                  rebuildArtStyles.map(s => (
-                    <option key={s.key} value={s.key} disabled={!s.ready && !s.partial}>
-                      {s.icon} {s.label}{s.ready ? '' : s.partial ? ' (partial)' : ' (missing)'}
-                    </option>
-                  ))
+                  rebuildArtStyles.map(s => {
+                    const v = styleView(s, isKlein(rebuildModelSpeed, rebuildCheckpoint))
+                    return (
+                      <option key={s.key} value={s.key} disabled={!v.ready && !v.partial}>
+                        {s.icon} {s.label}{v.ready ? '' : v.partial ? ' (partial)' : ' (missing)'}
+                      </option>
+                    )
+                  })
                 ) : (
                   <option value="mtg_fantasy">MTG Fantasy</option>
                 )}
@@ -1856,11 +1861,14 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
                 style={{ width: '100%', background: '#0c0a09', color: '#f5f5f4', border: '1px solid #44403c', borderRadius: 6, padding: '8px 10px', fontSize: 11, fontFamily: 'inherit', boxSizing: 'border-box' }}
               >
                 {rebuildArtStyles.length > 0 ? (
-                  rebuildArtStyles.map(s => (
-                    <option key={s.key} value={s.key} disabled={!s.ready && !s.partial}>
-                      {s.icon} {s.label}{s.ready ? '' : s.partial ? ' (partial)' : ' (missing)'}
-                    </option>
-                  ))
+                  rebuildArtStyles.map(s => {
+                    const v = styleView(s, isKlein(rebuildModelSpeed, rebuildCheckpoint))
+                    return (
+                      <option key={s.key} value={s.key} disabled={!v.ready && !v.partial}>
+                        {s.icon} {s.label}{v.ready ? '' : v.partial ? ' (partial)' : ' (missing)'}
+                      </option>
+                    )
+                  })
                 ) : (
                   <option value="mtg_fantasy">MTG Fantasy</option>
                 )}
@@ -1870,7 +1878,8 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
             {/* Style-variant selector — only when the chosen style exposes flavors */}
             {(() => {
               const st = rebuildArtStyles.find(s => s.key === rebuildArtStyle)
-              const variants = (st && Array.isArray(st.variants)) ? st.variants : []
+              const view = st ? styleView(st, isKlein(rebuildModelSpeed, rebuildCheckpoint)) : { variants: [] }
+              const variants = view.variants
               if (variants.length === 0) return null
               return (
                 <div>
@@ -1882,7 +1891,7 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
                     onChange={e => setRebuildVariant(e.target.value)}
                     style={{ width: '100%', background: '#0c0a09', color: '#f5f5f4', border: '1px solid #44403c', borderRadius: 6, padding: '8px 10px', fontSize: 11, fontFamily: 'inherit', boxSizing: 'border-box' }}
                   >
-                    <option value="">✨ Variety mix (each card varies)</option>
+                    <option value="">{view.mix ? '✨ Variety mix (each card varies)' : `Standard ${st.label}`}</option>
                     {variants.map(v => (
                       <option key={v.label} value={v.label} disabled={!v.ready}>
                         {v.ready ? '✓' : '⚠'} {v.label}{v.ready ? '' : ' (LoRA missing)'}
@@ -1900,6 +1909,7 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
               {deckCheckpoints.length > 0 ? (() => {
                 const activeCkpt   = deckCheckpoints.find(c => c.filename === rebuildCheckpoint)
                 const activeType   = (activeCkpt?.type || '').toUpperCase()
+                const isKleinAct   = isKlein(rebuildModelSpeed, rebuildCheckpoint)
                 const isSchnellAct = rebuildCheckpoint?.toLowerCase().includes('schnell')
                 const isDevAct     = activeType.includes('FLUX') && !isSchnellAct
                 const isSDXLAct    = activeType.includes('SDXL')
@@ -1912,6 +1922,12 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
                 const btnSt = { padding: '8px 12px', borderRadius: 8, fontSize: 11, fontFamily: 'inherit', cursor: 'pointer', border: '1px solid #292524', flex: 1, textAlign: 'left' }
                 return (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {hasKleinModel(deckCheckpoints) && (
+                      <button onClick={() => pickRebuild('', 'klein')}
+                        style={{ ...btnSt, background: isKleinAct ? '#081a1c' : '#0c0a09', color: isKleinAct ? '#67e8f9' : '#a8a29e', borderColor: isKleinAct ? '#22d3ee' : '#292524', fontWeight: isKleinAct ? 700 : 400 }}>
+                        <div>★ Klein</div><div style={{ fontSize: 10, color: '#57534e', marginTop: 2 }}>FLUX 3 Klein</div>
+                      </button>
+                    )}
                     {hasDev_ && (
                       <button onClick={() => pickRebuild(deckCheckpoints.find(c => (c.type||'').toUpperCase().includes('FLUX') && !c.filename.toLowerCase().includes('schnell'))?.filename, 'quality')}
                         style={{ ...btnSt, background: isDevAct ? '#1c1410' : '#0c0a09', color: isDevAct ? '#eab308' : '#a8a29e', borderColor: isDevAct ? '#ca8a04' : '#292524', fontWeight: isDevAct ? 700 : 400 }}>
@@ -1919,7 +1935,7 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
                       </button>
                     )}
                     {hasSDXL_ && (
-                      <button onClick={() => pickRebuild(deckCheckpoints.find(c => (c.type||'').toUpperCase().includes('SDXL'))?.filename, null)}
+                      <button onClick={() => pickRebuild(deckCheckpoints.find(c => (c.type||'').toUpperCase().includes('SDXL'))?.filename, 'quality')}
                         style={{ ...btnSt, background: isSDXLAct ? '#120a1e' : '#0c0a09', color: isSDXLAct ? '#a78bfa' : '#a8a29e', borderColor: isSDXLAct ? '#a78bfa' : '#292524', fontWeight: isSDXLAct ? 700 : 400 }}>
                         <div>🎨 Illustrious XL</div><div style={{ fontSize: 10, color: '#57534e', marginTop: 2 }}>SDXL</div>
                       </button>
@@ -1941,6 +1957,7 @@ export default function StepDeck({ deck, jobId, onReset, onRebuild, onRetheme, o
               })() : (
                 <select value={rebuildModelSpeed} onChange={e => setRebuildModelSpeed(e.target.value)}
                   style={{ width: '100%', background: '#0c0a09', color: '#f5f5f4', border: '1px solid #44403c', borderRadius: 6, padding: '8px 10px', fontSize: 11, fontFamily: 'inherit', boxSizing: 'border-box' }}>
+                  <option value="klein">FLUX 3 Klein</option>
                   <option value="quality">Quality (FLUX dev)</option>
                   <option value="fast">Fast (FLUX schnell)</option>
                 </select>

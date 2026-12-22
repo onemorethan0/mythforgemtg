@@ -52,7 +52,7 @@ from face_ref import get_face_paths
 from image_gen import ImageGen
 from playstyle import PLAYSTYLES, get_slot_adjustments, resolve_themes
 from services import (
-    _ensure_comfyui_ready,
+    _ensure_art_backend,
     _wait_for_comfyui_unload,
     _wait_for_ollama_evict,
 )
@@ -419,7 +419,8 @@ def _run_build(job_id: str, req: BuildRequest):
         # ComfyUI up — ensure it when art is requested; falls back to a procedural
         # silhouette otherwise.
         if req.custom_pips and req.generate_art:
-            _ensure_comfyui_ready(job_id)
+            _ensure_art_backend(job_id, model_speed=req.model_speed, checkpoint=req.checkpoint,
+                                art_style=req.art_style)
         _pip_emblem = _setup_deck_pips(job_id, req.custom_pips, art_theme,
                                        req.emblem_prompt or "")
         card_renderer.set_frame_style(req.frame_style)
@@ -514,12 +515,12 @@ def _run_build(job_id: str, req: BuildRequest):
             # Auto-start ComfyUI if it isn't running (waits for it to load), so a
             # build doesn't silently fall back to Scryfall art just because the
             # backend was down. No-op if it's already up or can't be located.
-            _ensure_comfyui_ready(job_id)
+            health = _ensure_art_backend(job_id, model_speed=req.model_speed,
+                                         checkpoint=req.checkpoint, art_style=req.art_style)
             # Pre-flight: explicitly check ComfyUI BEFORE evicting Ollama and
             # taking the GPU lock.  If ComfyUI isn't running we tell the user
             # exactly why with a clear, actionable message — and the build
             # continues with Scryfall placeholder art rather than failing.
-            health = ImageGen.health_check()
             if not health["ok"]:
                 _push(job_id, "progress", json.dumps({
                     "step":     "art",
@@ -947,7 +948,8 @@ def _run_card_build(job_id: str, req: "CardBuildRequest"):
         sym.save(sym_path)
 
         if req.custom_pips and req.generate_art:
-            _ensure_comfyui_ready(job_id)
+            _ensure_art_backend(job_id, model_speed=req.model_speed, checkpoint=req.checkpoint,
+                                art_style=req.art_style)
         _pip_emblem = _setup_deck_pips(job_id, req.custom_pips, art_theme, req.emblem_prompt or "")
         card_renderer.set_frame_style(req.frame_style or "builtin")
         if _pip_emblem is not None:
@@ -1040,8 +1042,8 @@ def _run_card_build(job_id: str, req: "CardBuildRequest"):
         # ── Art generation (optional) ─────────────────────────────────────────
         art_path: Optional[Path] = None
         if req.generate_art:
-            _ensure_comfyui_ready(job_id)
-            health = ImageGen.health_check()
+            health = _ensure_art_backend(job_id, model_speed=req.model_speed,
+                                         checkpoint=req.checkpoint, art_style=req.art_style)
             if not health["ok"]:
                 _push(job_id, "progress", json.dumps({
                     "step": "art", "msg": f"⚠ Art generation skipped — {health['message']}",

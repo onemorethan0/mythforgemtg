@@ -16,6 +16,7 @@ import { parseHash, formatRoute } from './utils/router'
 import { rememberLastDeck } from './utils/lastDeck'
 import { useGenSettings } from './hooks/useGenSettings'
 import { toGenSettingsPayload } from './config/genSettings'
+import { DEFAULT_MODEL_SPEED } from './utils/imageModel'
 
 // Step indices — playstyle now lives on the Commander step (collected up front
 // with bracket so the decklist can be generated before theming).
@@ -53,7 +54,7 @@ function cardDraftFromDeck(d) {
     lighting: spec.lighting || [], inspiration: spec.inspiration || '',
     creativity: d.creativity || 'balanced', commander_prompt: d.commander_prompt || '',
     emblem_prompt: d.emblem_prompt || '', art_style: d.art_style || 'mtg_fantasy',
-    generate_art: !!d.generate_art, model_speed: d.model_speed || 'quality',
+    generate_art: !!d.generate_art, model_speed: d.model_speed || DEFAULT_MODEL_SPEED,
     checkpoint: d.checkpoint || '', llm_model: d.llm_model || '',
     border_theme: d.border_theme || '', frame_style: d.frame_style || 'builtin',
     custom_pips: !!d.custom_pips, face_gender: d.face_gender || 'either',
@@ -114,7 +115,7 @@ export default function App() {
   const [customPips, setCustomPips]           = useState(false)
   const [generateArt, setGenerateArt]         = useState(false)
   const [artStyle, setArtStyle]               = useState('mtg_fantasy')
-  const [modelSpeed, setModelSpeed]           = useState('quality')
+  const [modelSpeed, setModelSpeed]           = useState(DEFAULT_MODEL_SPEED)
   const [checkpoint, setCheckpoint]           = useState('')
   const [llmModel, setLlmModel]               = useState('qwen3:8b')
   const [borderTheme, setBorderTheme] = useState('')
@@ -327,7 +328,7 @@ export default function App() {
     setDeckEntryTab('generate')
     setCommander(null); setPlaystyle('auto')
     setGeneratedDeck(null); setDeckTribes([]); setTribalOverrides({})
-    setBracket(3); setUseCollection(false); setCardSource(''); setTheme(''); setCreativity('balanced'); setVisionMoods([]); setVisionGenres([]); setVisionLighting([]); setVisionInspiration(''); setCommanderPrompt(''); setUserName(''); setEmblemPrompt(''); setBorderTheme(''); setFrameStyle('builtin'); setCommanderTribe(''); setCrewPrompt(''); setGenerateArt(false); setArtStyle('mtg_fantasy'); setModelSpeed('quality'); setCheckpoint(''); setLlmModel('qwen3:8b')
+    setBracket(3); setUseCollection(false); setCardSource(''); setTheme(''); setCreativity('balanced'); setVisionMoods([]); setVisionGenres([]); setVisionLighting([]); setVisionInspiration(''); setCommanderPrompt(''); setUserName(''); setEmblemPrompt(''); setBorderTheme(''); setFrameStyle('builtin'); setCommanderTribe(''); setCrewPrompt(''); setGenerateArt(false); setArtStyle('mtg_fantasy'); setModelSpeed(DEFAULT_MODEL_SPEED); setCheckpoint(''); setLlmModel('qwen3:8b')
     setFaceKey(null); setFaceMethod(null); setFaceGender('either')
     setCrewKey(null); setCrewGender('either')
     setIsCommanderDeck(true); setImportCards([]); setFaceAssignments({})
@@ -596,7 +597,7 @@ export default function App() {
     // Edit & Rebuild keeps the same flavor (other advanced knobs stay in localStorage).
     genSettings.setField('style_variant', d.gen_settings?.style_variant || '')
     setGenerateArt(!!d.generate_art)
-    setModelSpeed(d.model_speed || 'quality')
+    setModelSpeed(d.model_speed || DEFAULT_MODEL_SPEED)
     setCheckpoint(d.checkpoint || '')
     setLlmModel(d.llm_model || 'qwen3:8b')
     // Preserve face/crew selection in state (the Face step can't re-display an

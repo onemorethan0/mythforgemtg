@@ -9,6 +9,30 @@ for my pod" — not cEDH optimisation. A wrong card model is a defect, not an ap
 
 **Direction and ordered next work: [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md)** (B19-B29, from the 2026-11-07 review).
 
+## 0. 2026-12-21: FLUX 3 Klein is the image model
+
+`klein.py` holds it all: finding or starting its ComfyUI (:8189), the graph, the RAM guard, the LoRA
+family check and the style table. The main ComfyUI (:8188) still does FLUX.1, SDXL, animation and 3D.
+
+- **Styles:** same keys and flavors as before, plus six new ones (Heroic Paperback, 80s Fantasy Film, Dark
+  Fairytale, Golden Age Illustration, Clear-Line Comic, Sketchbook). All work from the prompt alone; 14
+  optional LoRAs are linked in the picker, none downloaded yet. Ragnarok styles stay on SDXL.
+- **Faces:** the photo is passed as a reference image. It can carry some clothing over from the photo.
+- **Measured (RTX 3090):** about 6 s a picture, 12 s with a face, about 17 s for the first; 14.4 GB VRAM peak.
+  Loading took free RAM from 19.6 to 10.6 GB. One card through the app, engine start included: 40 s.
+- **Not tested:** any style with its LoRA installed; a full 100-card deck; the custom mana-pip path on Klein.
+
+Bugs fixed on the way: custom styles rendered as MTG Fantasy; Turbo and Fast ran at 28 steps, not 8; the
+ComfyUI repair step could kill the owner's other ComfyUI; pages waited 4-10 s with ComfyUI off.
+
+**My calls (not the owner's)**
+- Klein is the default for new decks. Saved decks keep the model they were made with.
+- Klein will not load with under 18 GB of RAM free (`MYTHFORGE_KLEIN_MIN_RAM_GB`), the same as `guard.ps1`.
+- `server.py` starts Klein's ComfyUI instead of the main one; the main one starts when something needs it.
+- If Klein cannot start, art falls back to FLUX.1 dev with a warning.
+- BFL's suggested prompt upsampler is not used: it needs another 9B model.
+- Written by Claude directly: the local model was busy with an OpenCode job when the work started.
+
 ## 0a. 2026-12-21: the December 14, 2026 bracket rules
 
 Source: [Wizards' update](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026).

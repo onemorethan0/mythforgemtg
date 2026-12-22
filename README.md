@@ -404,7 +404,8 @@ Smaller GPUs fall back to Scryfall art. Tuning: [docs/HARDWARE_OPTIMIZATION_GUID
 | FastAPI / Uvicorn | 8000 | The app and its API | Everything |
 | Local LLM gateway | 8010 | Mentor answers, card names, flavor text, art prompts (`qwen3:14b` by default) | Theming, Mentor |
 | MythGauntlet engine | 8020 | Bracket, strength, pod check, upgrade advisor | Measuring decks |
-| ComfyUI | 8188 | Image generation, animation, 3D | Custom art only |
+| ComfyUI (Klein) | 8189 | Card art with FLUX 3 Klein, the default image model | Custom art only |
+| ComfyUI (main) | 8188 | FLUX.1 / SDXL art, animation, 3D | Custom art only |
 
 > **LLM backend.** Myth Forge talks to any **OpenAI-compatible endpoint**, by default a
 > [llama-swap](https://github.com/mostlygeek/llama-swap) gateway in front of llama.cpp. Prefer

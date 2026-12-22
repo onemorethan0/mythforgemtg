@@ -43,6 +43,7 @@ from api.state import (
 from bracket import RULES_DATE, translate_saved_deck
 from deck_builder import compute_stats
 from exporter import build_pdf, build_video_zip, build_zip
+from klein import DEFAULT_MODEL_SPEED
 from model3d import Model3DGen, generate_commander_3d
 from playstyle import PLAYSTYLE_ORDER, PLAYSTYLES
 
@@ -191,7 +192,7 @@ def import_save(req: ImportSaveRequest):
         "bracket_label":     "",
         "bracket_rules":     RULES_DATE,
         "art_style":         "",
-        "model_speed":       "quality",
+        "model_speed":       DEFAULT_MODEL_SPEED,
         "frame_style":       "builtin",
         "deck_slug":         deck_slug,
         "is_commander_deck": req.is_commander_deck,

@@ -156,6 +156,10 @@ def check_optional():
         up = r.status_code == 200
     except Exception:
         up = False
+    import klein
+    check_item('FLUX 3 Klein (default image model)', klein.installed(),
+               'ready, or starts on demand' if klein.installed()
+               else 'not found - see MODELS.md; FLUX.1 / SDXL are used instead')
     check_item('ComfyUI (image generation)', up,
                'running on :8188' if up else 'not running on :8188 - see INSTALL.md')
 

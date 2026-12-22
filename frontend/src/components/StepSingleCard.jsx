@@ -3,6 +3,7 @@ import ManaCost from './ManaCost'
 import AdvancedPanel from './AdvancedPanel'
 import { toGenSettingsPayload } from '../config/genSettings'
 import { normalizeManaCost, colorsFromCost } from '../utils/manaCost'
+import { DEFAULT_MODEL_SPEED, isKlein, styleView } from '../utils/imageModel'
 
 // Structured "vision" chip options — mirror StepTheme so a single card themes
 // with the same world-bible pipeline as a deck.
@@ -29,6 +30,7 @@ const TYPE_EXAMPLES = ['Legendary Creature — Human Knight', 'Instant', 'Sorcer
 const LIMITS = { name: 160, mana_cost: 80, type_line: 160, oracle_text: 2000, flavor_text: 600 }
 
 const SPEEDS = [
+  { key: 'klein',   label: 'Klein',    note: 'FLUX 3 Klein · best look · default' },
   { key: 'quality', label: 'Quality',  note: 'FLUX dev · best detail' },
   { key: 'turbo',   label: 'Turbo',    note: '8-step · ~4× faster' },
   { key: 'fast',    label: 'Fast',     note: 'FLUX schnell' },
@@ -248,7 +250,7 @@ export default function StepSingleCard({ genSettings, onGenerate, onBack, initia
   // produced a proxy with an empty black art box and no explanation.
   const [generateArt, setGenerateArt] = useState(init.generate_art !== undefined ? !!init.generate_art : true)
   const [artStyle, setArtStyle]       = useState(init.art_style || 'mtg_fantasy')
-  const [modelSpeed, setModelSpeed]   = useState(init.model_speed || 'quality')
+  const [modelSpeed, setModelSpeed]   = useState(init.model_speed || DEFAULT_MODEL_SPEED)
   const [checkpoint, setCheckpoint]   = useState(init.checkpoint || '')
   const [llmModel, setLlmModel]       = useState(init.llm_model || '')
   const [frameStyle, setFrameStyle]   = useState(init.frame_style || 'builtin')
@@ -706,7 +708,7 @@ export default function StepSingleCard({ genSettings, onGenerate, onBack, initia
                 !generateArt
                   ? 'Off — the proxy renders with an empty art box. Turn this on to get a real card.'
                   : comfyDown
-                    ? '⚠ ComfyUI is not reachable at :8188 — start it first.'
+                    ? 'ComfyUI is not running — it starts when you make the card.'
                     : health
                       ? '✓ ComfyUI is running.'
                       : 'Checking ComfyUI…'
@@ -719,8 +721,7 @@ export default function StepSingleCard({ genSettings, onGenerate, onBack, initia
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(132px, 1fr))', gap: 8 }}>
                   {stylePresets.map(st => {
                     const on = artStyle === st.key
-                    const statusColor = st.ready ? '#4ade80' : st.partial ? '#eab308' : '#78716c'
-                    const statusLabel = st.ready ? '✓ Ready' : st.partial ? '~ Partial' : '○ Prompt-only'
+                    const { statusColor, statusLabel } = styleView(st, isKlein(modelSpeed, checkpoint))
                     const reqType = (st.required_checkpoint_type || '').toUpperCase()
                     return (
                       <button key={st.key} type="button" onClick={() => setArtStyle(st.key)}
@@ -747,7 +748,7 @@ export default function StepSingleCard({ genSettings, onGenerate, onBack, initia
 
             {generateArt && (
               <div style={{ marginBottom: 16 }}>
-                <label style={s.label}>Render speed</label>
+                <label style={s.label}>Image model</label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {SPEEDS.map(sp => (
                     <button key={sp.key} type="button" onClick={() => { setModelSpeed(sp.key); setCheckpoint('') }}
@@ -909,7 +910,7 @@ export default function StepSingleCard({ genSettings, onGenerate, onBack, initia
               <div style={s.field}>
                 <label style={s.label} htmlFor="sc-ckpt">Checkpoint <span style={{ color: '#57534e' }}>(auto)</span></label>
                 <select id="sc-ckpt" style={s.input} value={checkpoint} onChange={e => setCheckpoint(e.target.value)}>
-                  <option value="">Auto-detect from render speed</option>
+                  <option value="">Auto-detect from the image model</option>
                   {checkpoints.map(c => {
                     const v = typeof c === 'string' ? c : (c.filename || c.name || c.value)
                     return <option key={v} value={v}>{v}</option>

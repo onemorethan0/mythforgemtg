@@ -141,6 +141,7 @@ echo      MYTH FORGE  -  Status
 echo ============================================
 echo.
 call :status_line "ComfyUI      :8188" 8188 ""
+call :status_line "Klein art    :8189" 8189 "starts on demand - default image model"
 call :status_line "llama-swap   :8010" 8010 "starts with the server - menu option 1 or 2"
 call :status_line "strength API :8020" 8020 "starts with the server - deck analysis falls back to heuristic"
 call :status_line "Myth Forge   :8000" 8000 ""
