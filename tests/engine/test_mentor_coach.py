@@ -33,7 +33,8 @@ TOPIC_QUESTIONS = {
     "trouble": ["I keep losing to board wipes, what do I do?",
                 "My deck keeps running out of gas. What should I change?",
                 "I always get mana screwed", "My commander keeps getting killed",
-                "I can't deal with flyers", "I'm always flooding out"],
+                "I can't deal with flyers", "Why is my deck weak against flyers?",
+                "How do I play this deck if my commander gets removed a lot?", "I'm always flooding out"],
 }
 
 
@@ -192,6 +193,55 @@ def test_an_empty_handed_model_ships_the_brief_not_the_fallback(ctx, monkeypatch
     r = chat.ask(ctx, "What is my deck weak against?")
     assert r.gated and r.text == coach.brief(ctx, "weakness").text
     assert "get_card_verdicts" not in [t.name for t in r.tool_trace]
+
+
+def test_a_plain_question_ships_the_brief_and_a_condition_goes_to_the_model(ctx, monkeypatch):
+    asked = []
+    monkeypatch.setattr(chat, "_post_chat", lambda *a, **k: asked.append(1) or {
+        "role": "assistant", "content": "No idea."})
+    assert chat.ask(ctx, "How do I play this deck?").text.startswith("Opening hand:")
+    assert asked == []
+    chat.ask(ctx, "How can I improve this deck on a $20 budget?")
+    assert asked
+
+
+@pytest.mark.parametrize("q,plain", [
+    ("What is my deck weak against?", True), ("Is this deck right for a bracket 2 table?", True),
+    ("What should I cut or add?", True), ("I keep losing to board wipes, what do I do?", True),
+    ("What is it weak against and how do I play it?", True),      # both briefs, in order
+    ("How can I improve it without buying anything?", False),
+    ("Why is my deck weak against flyers?", True)])
+def test_which_questions_the_brief_answers_alone(q, plain):
+    assert chat._ships_as_written(q, {"topic": coach.topic_for(q)}) is plain
+
+
+def test_two_questions_in_one_get_both_briefs_in_order(ctx, monkeypatch):
+    _model(monkeypatch, "No idea.")
+    text = chat.ask(ctx, "How do I play this deck and what are my strongest combos?").text
+    assert -1 < text.index("Opening hand:") < text.index("Commander Spellbook")
+
+
+def test_an_empty_swap_search_still_names_something_to_try(ctx):
+    trace = [chat.ToolCallRecord("suggest_swap", {"axis": "resilience"},
+                                 {"axis": "resilience", "improving_swap_found": False})]
+    results = []
+    q = "How could I make it faster or more resilient?"
+    text = chat._goal_help(ctx, q, trace, results)
+    assert "For speed, the usual fix" in text and "For board wipes, the usual fix" in text
+    assert len(results) == 1
+    trace[0].result_data["improving_swap_found"] = True
+    assert "board wipes" not in chat._goal_help(ctx, q, trace, results)
+
+
+def test_a_rewrite_that_splits_a_card_name_is_refused():
+    b = coach.Brief("howto", "x", anchors=["Sol Ring"], whole_names=["Smaug, Wicked Worm"])
+    assert not coach.covers("Play Sol Ring, then Smaug or Wicked Worm.", b)
+    assert coach.covers("Play Sol Ring, then Smaug, Wicked Worm.", b)
+
+
+def test_strip_drops_bold_marks_and_role_keys():
+    assert chat._strip("Add **Chaos Warp** for noncreature_removal.") == (
+        "Add Chaos Warp for noncreature removal.")
 
 
 def test_a_whole_deck_question_is_answered_with_the_model_down(ctx, monkeypatch):

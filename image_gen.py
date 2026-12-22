@@ -2339,6 +2339,7 @@ class ImageGen:
         # FLUX 3 Klein: {"base","unet","clip","vae"} when this run uses it, else None.
         self._klein: Optional[dict] = None
         self._style_text: str = ""       # Klein flavor text for the current card
+        self._style_replaces = False     # ... which stands instead of the preset prompt
         if klein.wants_klein(model_speed, checkpoint, _required):
             self._klein = klein.probe(comfy_base.rstrip("/")) if comfy_base else klein.find()
             if self._klein:
@@ -2975,6 +2976,7 @@ class ImageGen:
         self.active_loras = stacks[0]["loras"]
         self.lora_trigger_prefix = stacks[0]["trigger_prefix"]
         self._style_text = stacks[0]["style_text"]
+        self._style_replaces = stacks[0].get("replaces", False)
         print(f"  [image_gen] Art style: {preset['label']} on Klein — " + "; ".join(
             f"{s['label']} ({', '.join(e['label'] for e in s['loras']) or 'prompt only'})" for s in stacks))
 
@@ -3507,6 +3509,7 @@ class ImageGen:
             self.active_loras        = stack["loras"]
             self.lora_trigger_prefix = stack["trigger_prefix"]
             self._style_text         = stack.get("style_text", "")
+            self._style_replaces     = stack.get("replaces", False)
             print(f"  [image_gen] LoRA stack for this card: {stack['label']}")
 
         # Seed: fixed (reproducible) when the user pins one, else random per card.
@@ -3523,7 +3526,7 @@ class ImageGen:
         # one (active_flux_prefix was overridden from _FLUX_PREFIX); otherwise fall
         # back to _SDXL_PREFIX which is tuned for high-CFG SDXL.
         if self._klein or _is_flux(self.checkpoint) or _is_qwen(self.checkpoint):
-            prefix = self.active_flux_prefix + self._style_text
+            prefix = ("" if self._style_replaces else self.active_flux_prefix) + self._style_text
         elif self.active_flux_prefix is not _FLUX_PREFIX:
             # Preset explicitly set a custom prefix for this SDXL/SD3.5 style
             prefix = self.active_flux_prefix

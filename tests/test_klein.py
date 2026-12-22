@@ -227,6 +227,17 @@ def test_flavor_text_and_style_prompt_both_reach_the_model(make_gen, monkeypatch
     assert "cyberpunk concept art" in text and "intense glowing accents" in text and "a lich on a throne" in text
 
 
+def test_a_replacing_flavor_drops_the_prompt_it_contradicts(make_gen, monkeypatch, tmp_path):
+    """"Classical Renaissance, jewel tones" in front of the Monet LoRA gave an Old Master."""
+    for flavor, word in (("Impressionist", "broken brushstrokes"), ("Quiet Interiors", "muted greys")):
+        wf = _render(make_gen({"style_variant": flavor}, art_style="oil_painting"), monkeypatch, tmp_path)
+        text = _nodes(wf, "CLIPTextEncode")[0]["inputs"]["text"]
+        assert word in text and "a lich on a throne" in text and "Renaissance" not in text
+        assert "character viewed from outside" in text        # the clause lands flip
+    wf = _render(make_gen(art_style="oil_painting"), monkeypatch, tmp_path)
+    assert "Renaissance" in _nodes(wf, "CLIPTextEncode")[0]["inputs"]["text"]
+
+
 def test_a_face_becomes_a_reference_image(make_gen, monkeypatch, tmp_path):
     wf = _render(make_gen(), monkeypatch, tmp_path, face_comfy_name="me.png", face_comfy_names=["me.png", "me2.png"])
     assert [n["inputs"]["image"] for n in _nodes(wf, "LoadImage")] == ["me.png", "me2.png"]

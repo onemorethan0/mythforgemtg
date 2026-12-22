@@ -384,16 +384,23 @@ L_MONET = _lora("Impressionist Oil", ["mnt_oil_klein3"], "mnt_oil", 0.9,
 L_HAMMERSHOI = _lora("Quiet Interiors (Hammershøi)", ["Hammershoi_flux3_klein"], "hmrsh style", 1.0,
                      _HF + "jejunepixels/Hammershoi-Flux3-LoRA",
                      "Hammershoi_flux3_klein.safetensors, 161 MB")
-L_TINTIN = _lora("Clear-Line Comic", ["tintin-flux3-klein"], "tintin_comic", 0.9,
+L_TINTIN = _lora("Clear-Line Comic", ["tintin-flux3-klein"], "tintin_comic", 0.6,
                  _HF + "SketchyAI/tintin-flux3-klein-LoRA",
                  "tintin-flux3-klein-lora.safetensors, 321 MB")
 L_SKETCH = _lora("Construction Sketch", ["Sketchator Klein", "Sketchator_Klein"], "sketchator", 0.8,
                  _CIV + "3070493?modelVersionId=3497278", "Sketchator Klein V1.safetensors, 153 MB")
 
 
-def _flavor(label, description, text="", loras=()) -> dict:
-    return {"label": label, "description": description, "text": text, "loras": list(loras)}
+def _flavor(label, description, text="", loras=(), replaces=False) -> dict:
+    """`replaces`: the text stands INSTEAD of the style's own prompt, for a look that contradicts it
+    ("classical Renaissance, jewel tones" beat both the Monet and the Hammershoi LoRA, 2026-12-21)."""
+    return {"label": label, "description": description, "text": text, "loras": list(loras),
+            "replaces": replaces}
 
+
+# image_gen flips the "character viewed from outside" clause on lands, so a replacing text needs it
+_VIEW = ("Third-person view, character viewed from outside. Landscape composition. "
+         "Any visible hands have exactly five fingers each.")
 
 STYLES: dict[str, dict] = {
     "mtg_fantasy": {"flavors": [
@@ -436,9 +443,13 @@ STYLES: dict[str, dict] = {
     ]},
     "oil_painting": {"flavors": [
         _flavor("Impressionist", "Broken brushstrokes, hazy light, soft colour.",
-                "Impressionist oil painting, broken brushstrokes, hazy light, soft colour.", [L_MONET]),
+                "Impressionist oil painting. Short broken brushstrokes of pure colour, soft edges, hazy "
+                "outdoor light, pale violet shadows, forms dissolving into dabs of paint. " + _VIEW,
+                [L_MONET], replaces=True),
         _flavor("Quiet Interiors", "Muted, still and sparse, in the Hammershøi manner.",
-                "Muted grey palette, sparse still scene, soft window light.", [L_HAMMERSHOI]),
+                "Quiet oil painting in muted greys, off-white and pale brown. Sparse, still scene with "
+                "large empty areas, soft diffuse daylight, thin feathery brushwork. " + _VIEW,
+                [L_HAMMERSHOI], replaces=True),
     ]},
     # New styles (their prompt text lives with the other presets in image_gen._LORA_PRESETS).
     "heroic_paperback":  {"loras": [L_VALLEJO]},
@@ -458,13 +469,13 @@ def style(key: str) -> dict:
     return {"loras": s.get("loras", []), "flavors": s.get("flavors", []), "mix": bool(s.get("mix"))}
 
 
-def _stack(label: str, text: str, loras: list, names: list[str]) -> dict:
+def _stack(label: str, text: str, loras: list, names: list[str], replaces: bool = False) -> dict:
     hit = [(e, match_lora(e, names)) for e in loras]
     resolved = [{"label": e["label"], "filename": f, "trigger": e["trigger"],
                  "model_strength": e["strength"], "clip_strength": 0.0,
                  "dark_only": e["dark_only"]} for e, f in hit if f]
     triggers = ", ".join(e["trigger"] for e in resolved if e["trigger"])
-    return {"label": label, "loras": resolved, "style_text": f"{text} " if text else "",
+    return {"label": label, "loras": resolved, "style_text": f"{text} " if text else "", "replaces": replaces,
             "trigger_prefix": f"{triggers}. " if triggers else ""}
 
 
@@ -476,9 +487,9 @@ def resolve_stacks(key: str, names: list[str], flavor: str = "") -> list[dict]:
     pick = (flavor or "").strip().lower()
     if pick in flavors:
         f = flavors[pick]
-        return [_stack(f["label"], f["text"], f["loras"], names)]
+        return [_stack(f["label"], f["text"], f["loras"], names, f["replaces"])]
     if spec["mix"]:
-        return [_stack(f["label"], f["text"], f["loras"], names) for f in spec["flavors"]]
+        return [_stack(f["label"], f["text"], f["loras"], names, f["replaces"]) for f in spec["flavors"]]
     return [_stack("Standard", "", spec["loras"], names)]
 
 

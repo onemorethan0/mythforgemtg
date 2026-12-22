@@ -48,7 +48,7 @@ TOPICS = (IMPROVE, WEAKNESS, COMBOS, HOWTO, BRACKET, OVERVIEW, TROUBLE)
 
 # --- a complaint in the player's own words -> what it is about --------------------------------
 _COMPLAINT = (r"\b(?:keeps?|always|constantly|often|usually|tend\s+to|kept|too\s+(?:many|few)|never|"
-              r"can'?t|cannot|struggl\w*|problem|lose|losing|lost|dies?|runs?\s+out|running\s+out)\b")
+              r"a\s+lot|weak|vulnerable|can'?t|cannot|struggl\w*|problem|lose|losing|lost|dies?|runs?\s+out|running\s+out)\b")
 _TROUBLE_RES: tuple[tuple[str, re.Pattern], ...] = (
     ("draw", re.compile(r"\bout\s+of\s+(?:gas|cards|steam|things\s+to\s+do)\b|\bempty[- ]handed\b|"
                         r"\bno\s+cards?\s+(?:left\s+)?in\s+(?:my\s+)?hand\b|\btop-?deck\w*\b", re.I)),
@@ -136,6 +136,14 @@ def topic_for(question: str, names_card: bool = False) -> str | None:
     return None
 
 
+def topics_in(question: str) -> list[str]:
+    """Every topic a question touches, in the order it is asked ("what does it do well, and what
+    should I cut"): one brief is not the whole answer to two."""
+    q = verdicts.normalize_apostrophes(question or "")
+    hits = [(m.start(), t) for t, p in _TOPIC_RES if (m := p.search(q))]
+    return [t for _pos, t in sorted(hits)]
+
+
 def asked_bracket(question: str) -> int | None:
     m = re.search(r"\bbracket\s*([1-5])\b|\bB([1-5])\b", question or "", re.I)
     return int(m.group(1) or m.group(2)) if m else None
@@ -152,6 +160,7 @@ class Brief:
     card_names: set[str] = field(default_factory=set)
     not_owned: list[str] = field(default_factory=list)
     facts: dict = field(default_factory=dict)
+    whole_names: list[str] = field(default_factory=list)    # names with a comma, see `covers`
 
 
 COVER_SHARE = 0.6
@@ -168,6 +177,11 @@ def covers(draft: str, brief: Brief) -> bool:
                 r"\b(?:don't own|do not own|not own|not in your collection|don't have|"
                 r"isn't in your collection|aren't in your collection|to buy|pick up|picking up|"
                 r"unowned|outside your collection)\b", body):
+            return False
+    for name in brief.whole_names:
+        # "Smaug or Wicked Worm": one card's name broken into two cards
+        tail = name.split(", ", 1)[1].casefold()
+        if tail in body.replace(name.casefold(), ""):
             return False
     if not brief.anchors:
         return True
@@ -568,7 +582,7 @@ def _weakness(ctx, tools, question: str) -> Brief:
         line = _cap_exposure(b, e)
         named = [n for n in e.evidence if not n.startswith("+") and n not in line]
         if named and e.key in ("graveyard", "enchantments"):
-            line = line[:-1] + f" (for example {_join(named[:3])})."
+            line = line[:-1] + f". Yours include {_join(named[:3])}."
         if tip:
             line += " " + tip
         if fits is not None:
@@ -892,6 +906,8 @@ def _overview(ctx, tools, question: str) -> Brief:
         good.append("winning early (faster than most of its bracket)")
     if good:
         parts.append(_sentence("Does well: " + "; ".join(good)))
+    else:
+        parts.append("Does well: nothing measures clearly above other decks of its bracket.")
     for e in a.exposure or []:
         if not (e.key == "wipes" and any("wipe" in x for x in bad)):
             bad.append(_cap_exposure(b, e))
@@ -1022,6 +1038,44 @@ def _trouble(ctx, tools, question: str) -> Brief:
     parts.append(_cut_lines(ctx, tools, b, 2))
     b.text = "\n\n".join(parts)
     b.facts = {"complaint": key}
+    return b
+
+
+# Swap-search axis -> (what the player asked for, the kind of card that helps, how to find it)
+def _axis_help(ctx, axis: str) -> tuple[str, str, Callable[[Card], bool]] | None:
+    from mythgauntlet.mentor import tools
+    lens = tools._lens_for(ctx)
+    if axis in ("clock", "speed"):
+        ramp = next((r for r in tools.tool_get_deck_stats(ctx).data["role_summary"]["rows"]
+                     if r["role"] == "ramp"), None)
+        if ramp and ramp["cards"] >= ramp["card_target"]:       # it has the mana: end games sooner
+            return "speed", "finisher", _fits_role("finisher", lens)
+        return ("speed", "cheap ramp card",
+                lambda c: c.mana_value <= 2 and "ramp" in redundancy.roles_for(c, lens))
+    if axis == "resilience":
+        return "board wipes", _FIXES["wipes"][1], survives_wipe
+    if axis == "consistency":
+        return "consistency", "card-draw card", _fits_role("draw", lens)
+    if axis == "interaction":
+        return "interaction", "removal spell", _fits_role("removal", lens)
+    return None
+
+
+def axis_brief(ctx, axes: Iterable[str]) -> Brief:
+    """What usually helps with goals the swap search found nothing for, so the answer does not end
+    at "no measured improvement". Picks by job, and says so."""
+    b = Brief(IMPROVE, "")
+    shelf, parts = _Shelf(ctx), []
+    for axis in axes:
+        found = _axis_help(ctx, axis)
+        if found is None:
+            continue
+        goal, what, fits = found
+        parts.append(f"For {goal}, the usual fix is a {what}. "
+                     + _options(b, shelf, fits, what, by_job=True))
+    if parts:
+        parts.append("Those are picked by the job they do. No test games were run on them.")
+    b.text = "\n\n".join(parts)
     return b
 
 

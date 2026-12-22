@@ -300,6 +300,8 @@ def _strip(text: str) -> str:
     body = re.sub(r"[ \t\f\v]+", " ", body)
     body = re.sub(r" ?\n ?", "\n", body)
     body = re.sub(r"\n{3,}", "\n\n", body)
+    body = re.sub(r"\*\*(\S(?:[^*\n]*\S)?)\*\*", r"\1", body)      # the panel shows plain text
+    body = body.replace("noncreature_removal", "noncreature removal")
     return body.strip()
 
 
@@ -1140,6 +1142,22 @@ def _prefetch_coach(ctx, topic, question, tool_trace, all_results, messages) -> 
     result = call_tool(ctx, "deck_coach", {**args, "question": question})
     if not (result.data or {}).get("brief"):
         return None
+    other = next((t for t in coach.topics_in(question) if t != topic), None)
+    if other and topic != coach.TROUBLE:
+        # two questions in one: both briefs, in the order they were asked
+        more = call_tool(ctx, "deck_coach", {"topic": other, "question": question})
+        if (more.data or {}).get("brief"):
+            pair = [dict(result.data), dict(more.data)]
+            if coach.IMPROVE in (topic, other):         # the improve brief says it in full
+                for p in pair:
+                    p["brief"] = p["brief"].split("\n\nWhere to start: ")[0]
+            if coach.topics_in(question)[0] == other:
+                pair.reverse()
+            merged = {k: pair[0][k] + pair[1][k] for k in ("anchors", "not_owned", "whole_names")}
+            result = dataclasses.replace(
+                result, card_names=result.card_names | more.card_names,
+                data={**result.data, **merged, "brief": pair[0]["brief"] + "\n\n" + pair[1]["brief"],
+                      "facts": [p["facts"] for p in pair]})
     messages.append({"role": "assistant", "content": "", "tool_calls": [call]})
     all_results.append(result)
     tool_trace.append(ToolCallRecord(name="deck_coach", args=args, result_data=result.data))
@@ -1164,13 +1182,49 @@ def _analysis_axis(ctx) -> str | None:
         return None
 
 
+# A question that adds a condition the brief knows nothing about still goes to the model.
+_CONDITION_RE = re.compile(
+    r"\$|\b(?:budget|cheap\w*|afford|price|cost|under|less\s+than|only|without|instead|unless|but|"
+    r"because|if|when|since|except|besides|rather|theme\w*|flavou?r|friend\w*|why|explain|compare\w*)\b",
+    re.I)
+_MONEY_RE = re.compile(r"\$|\b(?:budget|cheap\w*|afford|price|buying|spend\w*)\b", re.I)
+_PLAIN_WORDS = 16
+_NO_ANSWER_RE = re.compile(
+    r"\b(?:don'?t|do\s+not)\s+have\s+enough\b|\bnot\s+enough\s+(?:information|data)\b", re.I)
+
+
+def _ships_as_written(question: str, brief: dict) -> bool:
+    """Whether the coach's brief IS the answer. Live 2026-12-21 qwen3:14b reworded nine of them:
+    no fact gained, and three went wrong ("Smaug or Wicked Worm" for the card Smaug, Wicked Worm;
+    "Bracket 2 doesn't allow any combos"; a combo said to win on the deck's average turn)."""
+    if brief["topic"] == coach.TROUBLE:         # "...when I'm ahead", "why ..." describe the complaint
+        return not _MONEY_RE.search(question)
+    return (len(question.split()) <= _PLAIN_WORDS and not _CONDITION_RE.search(question)
+            and len(coach.topics_in(question)) <= 2)
+
+
+def _goal_help(ctx, question: str, tool_trace: list, all_results: list) -> str:
+    """For each goal no measured swap was found for, the cards that usually help with it (live
+    2026-12-21: "faster or more resilient?" took two minutes and ended at "no measured
+    improvement"). Licensed like any tool result; "" when a swap was found or nothing fits."""
+    if getattr(ctx, "resolved", None) is None:
+        return ""
+    found = _swap_data_by_axis(tool_trace)
+    empty = [ax for ax in _goal_axes(question) if not (found.get(ax) or {}).get("improving_swap_found")]
+    b = coach.axis_brief(ctx, empty) if empty else None
+    if b is None or not b.text:
+        return ""
+    all_results.append(ToolResult(data={"brief": b.text}, card_names=frozenset(b.card_names)))
+    return b.text
+
+
 def _coached(draft: str, brief: dict | None, lead: str = "") -> str:
     """The draft when it kept the brief's substance, else the brief itself. Never both: two
     versions of one answer read as a contradiction. `lead` (the role table, for a question that
     also asks for counts) goes in front of the brief."""
     if brief is None:
         return draft
-    shaped = coach.Brief(brief["topic"], brief["brief"], anchors=list(brief.get("anchors") or []),
+    shaped = coach.Brief(brief["topic"], brief["brief"], whole_names=list(brief.get("whole_names") or []), anchors=list(brief.get("anchors") or []),
                          not_owned=list(brief.get("not_owned") or []))
     return draft if coach.covers(draft, shaped) else lead + brief["brief"]
 
@@ -1294,6 +1348,16 @@ def _ask(
         # The coach covers these; the verdict list used to hijack "weak against" and "strongest
         # combos" (live 2026-11-11: answered with the deck's weakest cards).
         brief = _prefetch_coach(ctx, topic, question, tool_trace, all_results, messages)
+        if brief is not None and _ships_as_written(question, brief):
+            ready = _with_card_types(
+                gate_mod.ClaimBudget.from_tool_results(all_results, known_names), ctx)
+            table = (gate_mod.role_table_paragraph(ready.role_summary) + "\n\n"
+                     if ready.role_summary and verdicts.is_role_question(role_q) else "")
+            text = table + brief["brief"]
+            if not gate_mod.check(text, ready, question=role_q,
+                                  max_chars=_limits(tool_trace, max_tokens)[1]):
+                return MentorReply(text=text, gated=True, tool_trace=tool_trace,
+                                   gate_rejections=[])
     if brief is None:
         _prefetch_card_verdicts(ctx, question, tool_trace, all_results, messages)
         _prefetch_scouting_report(ctx, question, tool_trace, all_results, messages)
@@ -1400,6 +1464,9 @@ def _ask(
         draft = _strip(msg.get("content") or "")
 
     tokens, chars = _limits(tool_trace, max_tokens)
+    helps = _goal_help(ctx, question, tool_trace, all_results) if brief is None else ""
+    if helps:
+        chars = max(chars, gate_mod.MAX_CHARS_PROFILE)
     budget = gate_mod.ClaimBudget.from_tool_results(all_results, known_names)
     budget = _with_card_types(budget, ctx)
     gate_rejections: list[tuple[str, list[str]]] = []
@@ -1415,9 +1482,13 @@ def _ask(
     lead = (gate_mod.role_table_paragraph(budget.role_summary) + "\n\n"
             if budget.role_summary and verdicts.is_role_question(role_q) else "")
     for attempt in range(MAX_GATE_ATTEMPTS):
+        if helps and _NO_ANSWER_RE.search(draft):
+            draft = ""              # "I don't have enough information", over advice we do have
         draft = _complete_dual(question, tool_trace, draft)
         draft = _verdict_paragraph(question, tool_trace, draft)
         draft = _coached(draft, brief, lead)
+        if helps and helps not in draft:
+            draft = (draft.rstrip() + "\n\n" + helps).strip()
         if absent and _commanders(ctx) and _NO_COMMANDER_INFO_RE.search(draft):
             draft = _synergy_absence_answer(ctx, absent)
         reasons = gate_mod.check(draft, budget, question=role_q, max_chars=chars)

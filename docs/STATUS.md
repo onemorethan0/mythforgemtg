@@ -17,19 +17,23 @@ improve / play this?" got no evidence at all and often ended in "I couldn't put 
 
 `src/mythgauntlet/mentor/coach.py` now builds a complete answer without the LLM for seven kinds of
 question: improve, weak against, combos, how to play, bracket fit, overview, and a complaint in the
-player's own words (board wipes, out of gas, mana, commander killed, flyers, graveyard hate). The model
-rewords it; if the rewrite loses the substance, fails the gate, or the model is off, the brief is sent.
+player's own words (board wipes, out of gas, mana, commander killed, flyers, graveyard hate). A plain
+question gets that answer as written. One with an extra condition ("without buying anything") goes to the
+model, and the app's answer is sent if the rewrite loses the substance or fails the gate.
 
 - Cards to add come from the collection first, by the job the deck is short on; cuts come from the
   shared ranking, with the reason.
 - Fixed: X drains (Exsanguinate) count as finishers; flexible answers (Vindicate) cover artifacts and
   enchantments; the "no synergy found" note could never fire; signature cards were offered as cuts.
-- **Checked:** briefs read on nine real decks; one full pass through the app with the LLM off.
-- **Not checked:** how `qwen3:14b` rewords the briefs, and the holistic bench. OpenCode had the GPU.
+- **Checked:** briefs read on ten real decks; the app with the LLM off; 25 questions on three decks with
+  `qwen3:14b`. Rewording added errors ("Smaug or Wicked Worm" for one card), hence "as written" above.
+- "Faster or more resilient?" still searches for swaps (20-145 s), but now ends with cards to try.
+- **Not checked:** the holistic bench since these changes.
 - `scripts/role_targets.py --check` reports drift for counterspell (3 -> 6) and tutor (2 -> 4). Not
   changed: neither role was touched here, and new targets move every cut suggestion.
 
 **My calls (not the owner's)**
+- Plain whole-deck questions skip the LLM. It is faster (seconds) and made fewer mistakes.
 - The Mentor may name popular cards the player does not own, always labelled, only when the collection
   has fewer than two for the job.
 - It never suggests Game Changers, extra turns, mass land denial, very salty cards or anything over 6 mana.
@@ -46,12 +50,14 @@ family check and the style table. The main ComfyUI (:8188) still does FLUX.1, SD
 
 - **Styles:** same keys and flavors as before, plus six new ones (Heroic Paperback, 80s Fantasy Film, Dark
   Fairytale, Golden Age Illustration, Clear-Line Comic, Sketchbook). All work from the prompt alone; 14
-  optional LoRAs are linked in the picker. Four are installed (Monet, Hammershøi, Tintin, Pastel):
-  checksums match and the app detects them, but no picture has been rendered with them yet. Ragnarok styles stay on SDXL.
+  optional LoRAs are linked in the picker. Four are installed and rendered (Monet, Hammershøi, Tintin,
+  Pastel; one or two pictures each). The first round showed two faults, both fixed: "classical Renaissance"
+  in the Oil Painting prompt beat the Monet and Hammershøi LoRAs (those flavors now replace it), and Tintin
+  at 0.9 put his quiff on the knight (now 0.6). Ragnarok styles stay on SDXL.
 - **Faces:** the photo is passed as a reference image. It can carry some clothing over from the photo.
 - **Measured (RTX 3090):** about 6 s a picture, 12 s with a face, about 17 s for the first; 14.4 GB VRAM peak.
   Loading took free RAM from 19.6 to 10.6 GB. One card through the app, engine start included: 40 s.
-- **Not tested:** any style with its LoRA installed; a full 100-card deck; the custom mana-pip path on Klein.
+- **Not tested:** the ten LoRAs that are not installed; a full 100-card deck; the custom mana-pip path on Klein.
 
 Bugs fixed on the way: custom styles rendered as MTG Fantasy; Turbo and Fast ran at 28 steps, not 8; the
 ComfyUI repair step could kill the owner's other ComfyUI; pages waited 4-10 s with ComfyUI off.

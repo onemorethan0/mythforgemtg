@@ -1565,7 +1565,9 @@ def tool_deck_coach(ctx: MentorContext, topic: str, question: str = "") -> ToolR
         raise ValueError(f"unknown topic '{topic}'; choose one of: {', '.join(coach.TOPICS)}")
     b = coach.brief(ctx, topic, question)
     return ToolResult(data={"found": True, "topic": topic, "brief": b.text, "facts": b.facts,
-                            "anchors": b.anchors, "not_owned": b.not_owned},
+                            "anchors": b.anchors, "not_owned": b.not_owned,
+                            "whole_names": [n for n in sorted(b.card_names)
+                                            if ", " in n and n in b.text]},
                       card_names=frozenset(b.card_names))
 
 
