@@ -1,7 +1,8 @@
 # Archidekt — Norman Osborn (4+)
 # source: archidekt:4890054
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Norman Osborn // Green Goblin

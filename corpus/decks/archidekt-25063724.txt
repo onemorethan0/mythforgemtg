@@ -1,7 +1,8 @@
 # Archidekt — Ob Nix - Captive Kingpin 8.6.26
 # source: archidekt:25063724
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Ob Nixilis, Captive Kingpin

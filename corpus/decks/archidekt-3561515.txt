@@ -1,7 +1,9 @@
 # Archidekt — Optimus Prime, Hero
 # source: archidekt:3561515
 # fetched: 2026-11-08
-# bracket: 3
+# bracket_claimed: 3
+# label_audit: fails the official Bracket 3 rules: mass land denial (Storm Cauldron); Bracket 3 allows none
+# bracket_legacy: 3
 
 Commander:
 1 Optimus Prime, Hero // Optimus Prime, Autobot Leader

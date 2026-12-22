@@ -1,7 +1,8 @@
 # Archidekt — Willowdusk Life
 # source: archidekt:3180587
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Willowdusk, Essence Seer

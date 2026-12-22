@@ -1,7 +1,8 @@
 # Archidekt — BDD's Bracket 4 Azula Combo List
 # source: archidekt:18108426
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Fire Lord Azula

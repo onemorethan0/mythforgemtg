@@ -18,6 +18,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from mythgauntlet import __version__
+from mythgauntlet.bracket_rules import RULES_DATE
 from mythgauntlet.fingerprint import model_fingerprint
 from mythgauntlet.config import corpus_dir, suite_collection_path
 from mythgauntlet.data import rulings, scryfall, spellbook
@@ -258,6 +259,11 @@ class MentorChatRequest(BaseModel):
         "(Forge verifies deck hash + collection mtime before sending). Passed through to "
         "MentorContext.advice for the get_measured_swaps tool; None = none run.",
     )
+    lift: dict[str, float] | None = Field(
+        default=None,
+        description="{normalized card name: EDHREC synergy with this commander} from Forge's "
+        "cache, same contract as /card-impact's `lift`. Orders the coach's card suggestions.",
+    )
     scout: dict | None = Field(
         default=None,
         description="{'report': <scout.build>, 'text': <scout.render>} -- Forge's cached scouting "
@@ -401,9 +407,9 @@ def _denial_block(d) -> dict:
 
 
 def _bracket_rules_block(resolved, report: spellbook.ComboReport | None, checked: bool) -> dict:
-    """{"1".."5": {"allowed", "reasons"}} from `data.label_audit` (Game Changer limits and
-    two-card infinite combos), plus `combos_checked`: without the Spellbook lookup the combo
-    gate was not run, and the UI must say "not checked" rather than "allowed"."""
+    """{"1".."5": {"allowed", "reasons"}} from the official card rules (`data.label_audit`), plus
+    `combos_checked`: without the Spellbook lookup the two-card combo rule was not run, and
+    the UI must say "not checked" rather than "allowed"."""
     from mythgauntlet.data import label_audit
     by_bracket = {}
     for b in range(1, 6):
@@ -441,6 +447,9 @@ def _combos_block(
         "checked": True,
         "total": profile.total,
         "two_card": report.two_card_count,
+        # pairs Brackets 1-3 bar; `items` holds game-ending combos only, so an infinite-mana
+        # pair is here and not there
+        "rule_two_card": [list(pair) for pair in spellbook.two_card_rule_combos(report)],
         "terminal": profile.terminal_count,
         "advantage": profile.advantage_count,
         "nondeterministic": profile.nondeterministic_count,
@@ -663,12 +672,14 @@ def create_app(
             # power_profile verbatim and reshapes everything else away), so it never reached
             # the frontend until now.
             "game_changer_names": game_changers,
-            "bracket_hint": metrics.game_changer_bracket_hint(len(game_changers)),
+            "bracket_hint": metrics.game_changer_bracket_hint(game_changers),
             "bracket_estimate": a.bracket.bracket,
             "bracket_label": a.bracket.label,
             "bracket_confidence": round(a.bracket.confidence, 2),
-            "bracket_plays_up": a.bracket.plays_up,  # Core-capped but at the B2/B3 boundary
-            "bracket_reasons": a.bracket.reasons,  # why this bracket (gates that fired)
+            "bracket_plays_up": a.bracket.plays_up,  # just under the next bracket's cut
+            "bracket_reasons": a.bracket.reasons,  # why this bracket
+            "bracket_rules_floor": a.bracket.rules_floor,  # the official card rules alone
+            "bracket_rules_date": RULES_DATE,
             "combos_checked": combos_checked,
         }
 
@@ -721,7 +732,7 @@ def create_app(
                 "rung1": coverage.rung1,
             },
             "game_changers": game_changers,
-            "bracket_hint": metrics.game_changer_bracket_hint(len(game_changers)),
+            "bracket_hint": metrics.game_changer_bracket_hint(game_changers),
             "ownership": ownership,
             "insight": _insight_block(a.insight),  # deck-specific narrative for the UI
             "combos": _combos_block(combo_report, a.combo_profile, combos_checked),
@@ -1144,7 +1155,7 @@ def create_app(
         ctx = MentorContext(
             card_db=db, cr=mentor_cr, rulings_db=mentor_rulings_db, resolved=resolved,
             cfg=cfg, store=store, themes=tuple(req.themes), offmeta=req.offmeta,
-            advice=req.advice, scout=req.scout,
+            advice=req.advice, scout=req.scout, lift=req.lift,
         )
         try:
             reply = mentor_chat.ask(ctx, req.question, history=req.history, model=req.model)

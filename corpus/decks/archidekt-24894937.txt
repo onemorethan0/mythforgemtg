@@ -1,7 +1,8 @@
 # Archidekt — The Cooler Omnath
 # source: archidekt:24894937
 # fetched: 2026-08-02
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Kruphix, God of Horizons

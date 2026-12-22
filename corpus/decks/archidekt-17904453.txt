@@ -1,7 +1,8 @@
 # Archidekt — Consent was the Apple
 # source: archidekt:17904453
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Eriette of the Charmed Apple

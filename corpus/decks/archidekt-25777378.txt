@@ -1,7 +1,8 @@
 # Archidekt — Liliana
 # source: archidekt:25777378
 # fetched: 2026-08-26
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Liliana the Faultless

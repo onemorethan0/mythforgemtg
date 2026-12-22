@@ -1,7 +1,8 @@
 # Archidekt — Final Fantasy Yshtola
 # source: archidekt:17960716
 # fetched: 2026-08-05
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Y'shtola, Night's Blessed

@@ -1,7 +1,8 @@
 # Archidekt — A Mother and her coat of many dragons
 # source: archidekt:26423121
 # fetched: 2026-09-15
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 The Ur-Dragon

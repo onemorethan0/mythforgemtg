@@ -1,7 +1,8 @@
 # Archidekt — SUP Helga, Skittish Seer
 # source: archidekt:22114924
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Helga, Skittish Seer

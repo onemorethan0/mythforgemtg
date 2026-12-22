@@ -7,6 +7,7 @@ fields and deleted; everything afterwards is offline.
 
 from __future__ import annotations
 
+import datetime
 import gzip
 import json
 import time
@@ -15,7 +16,7 @@ from pathlib import Path
 
 import requests
 
-from mythgauntlet import __version__
+from mythgauntlet import __version__, bracket_rules
 from mythgauntlet.config import data_dir
 from mythgauntlet.model.card import Card, normalize_name
 
@@ -229,6 +230,17 @@ def _card_from_slim(rec: dict) -> Card:
     )
 
 
+def _under_current_rules(rec: dict) -> dict:
+    """A record from a store downloaded BEFORE the current bracket rules, corrected to them.
+
+    Scryfall's flags are the authority once refreshed, but nothing refreshes this store except
+    `fetch-data`: a month-old copy still calls Griselbrand banned and Mox Opal unlisted.
+    """
+    name = bracket_rules.front_name(rec.get("name", ""))
+    return {**rec, "game_changer": name in bracket_rules.GAME_CHANGERS,
+            "commander_legal": rec.get("commander_legal", True) or name in bracket_rules.UNBANNED}
+
+
 class CardDb:
     """In-memory card index keyed by normalized name (front-face names aliased)."""
 
@@ -280,6 +292,9 @@ def load_card_db(path: Path | None = None) -> CardDb:
             f"Card store schema is {payload.get('schema')}, expected {SLIM_SCHEMA}. "
             "Run `mythgauntlet fetch-data --force` to refresh."
         )
-    db = CardDb(_card_from_slim(r) for r in payload["cards"])
+    records = payload["cards"]
+    if datetime.date.fromtimestamp(mtime) < datetime.date.fromisoformat(bracket_rules.RULES_DATE):
+        records = [_under_current_rules(r) for r in records]
+    db = CardDb(_card_from_slim(r) for r in records)
     _card_db_cache = (str(store), mtime, db)
     return db

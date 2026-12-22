@@ -1,7 +1,8 @@
 # Archidekt — Kozilek, the Great Distortion
 # source: archidekt:1537699
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Kozilek, the Great Distortion

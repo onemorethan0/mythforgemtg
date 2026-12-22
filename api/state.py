@@ -19,6 +19,7 @@ from typing import AsyncGenerator, Optional
 from fastapi import HTTPException, Request
 
 from app_paths import app_path
+from bracket import translate_saved_deck
 from deck_builder import deck_quality_block
 from scryfall_client import ScryfallClient
 
@@ -429,6 +430,7 @@ def _load_deck_from_disk(job_id: str) -> Optional[dict]:
                     pass
             # AFTER any write above: backfilling first let the derived value ride along
             # into that write, which contradicts this function's read-only promise.
+            translate_saved_deck(data)       # deck saved under older bracket rules
             _backfill_quality(data)
             _backfill_legality(data)
             _backfill_roles(data)

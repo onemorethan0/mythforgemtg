@@ -1,7 +1,8 @@
 # Archidekt — Tapping Triggers ~ EDH Bracket 3 ~ Edge of Eternities
 # source: archidekt:14586723
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Kilo, Apogee Mind

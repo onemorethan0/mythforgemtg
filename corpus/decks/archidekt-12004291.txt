@@ -1,7 +1,8 @@
 # Archidekt — Ureni dragon tribal
 # source: archidekt:12004291
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Ureni of the Unwritten

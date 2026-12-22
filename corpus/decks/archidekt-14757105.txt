@@ -1,7 +1,8 @@
 # Archidekt — Cloud EX SOLDIER | NO MERCY Bracket 4
 # source: archidekt:14757105
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Cloud, Ex-SOLDIER

@@ -1,7 +1,8 @@
 # Archidekt — Tergrid -House ban list-
 # source: archidekt:4332258
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Tergrid, God of Fright // Tergrid's Lantern

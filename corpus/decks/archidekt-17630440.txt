@@ -1,7 +1,8 @@
 # Archidekt — Zurgo and Ojutai Bracket 4 Combo
 # source: archidekt:17630440
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Zurgo and Ojutai

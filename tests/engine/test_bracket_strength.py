@@ -47,7 +47,7 @@ def test_game_changers_set_a_floor_not_a_placement(toy_model, make_card, forest,
     gcs = [(_gc_card(make_card, f"GC {i}"), 1) for i in range(2)]
     est = estimate_bracket([(forest, 38), (bear, 59), *gcs], [], strength_features=_feats(1.0))
     assert est.floor == 3 and est.bracket == 3
-    assert any("require at least Bracket 3" in r for r in est.reasons)
+    assert any("Bracket 3" in r and "Game Changer" in r for r in est.reasons)
 
 
 def test_four_game_changers_floor_at_optimized(toy_model, make_card, forest, bear):
@@ -75,10 +75,11 @@ def test_floored_deck_never_reads_plays_up(toy_model, make_card, forest, bear):
     assert est.bracket == 3 and est.plays_up is False
 
 
-def test_cedh_combo_escalation_still_applies_at_bracket_4(toy_model, forest, bear):
+def test_a_combo_at_bracket_4_strength_stays_at_4(toy_model, forest, bear):
+    """The old combo -> "cEDH" escalation split two brackets that are both Bracket 5 now."""
     est = estimate_bracket([(forest, 38), (bear, 61)], [], strength_features=_feats(4.0),
-                           two_card_combos=1, speed_kill_rate=0.3)
-    assert est.bracket == 5
+                           rule_combos=[("A", "B")], combos_checked=True)
+    assert est.bracket == 4
 
 
 def test_unfitted_model_falls_back_to_the_gate_bands(monkeypatch, forest, bear):

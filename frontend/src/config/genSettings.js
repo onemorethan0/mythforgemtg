@@ -24,13 +24,13 @@ export const GEN_SETTINGS_SCHEMA = [
   // ── Theme step (image generation) ──────────────────────────────────────────
   {
     key: 'guidance', panel: 'theme', type: 'slider',
-    label: 'FLUX guidance', min: 1.5, max: 5, step: 0.1, default: 3.5,
-    help: 'Higher = stronger prompt adherence but less variety. 3.5 is the FLUX-dev sweet spot; lower (≈2.5) loosens compositions.',
+    label: 'Guidance', min: 1.5, max: 5, step: 0.1, default: 3.5,
+    help: 'Higher = stronger prompt adherence but less variety. 3.5 is the FLUX-dev sweet spot; lower (≈2.5) loosens compositions. Leave it alone on FLUX 3 Klein: any other value doubles the render time.',
   },
   {
     key: 'steps', panel: 'theme', type: 'slider',
-    label: 'Sampler steps', min: 20, max: 40, step: 1, default: 28,
-    help: 'More steps = more detail but slower. 28 is the quality/speed default for flux-dev (near-identical to 35, ~20% faster); raise toward 35 for max fidelity.',
+    label: 'Sampler steps', min: 8, max: 40, step: 1, default: 28,
+    help: 'More steps = more detail but slower. 28 is the quality/speed default for flux-dev (near-identical to 35, ~20% faster); raise toward 35 for max fidelity. Left at 28, FLUX 3 Klein uses its own 16.',
   },
   {
     key: 'seed_mode', panel: 'theme', type: 'select',
@@ -117,6 +117,9 @@ export function toGenSettingsPayload(values) {
     const v = values[f.key]
     if (v === undefined || v === null) continue
     if (f.key === 'face_method' && v === 'auto') continue          // auto → backend auto-detect
+    // Left at its default means "let each model use its own": 28 steps is right for FLUX dev, but
+    // Klein wants 16, Turbo 8 and Schnell 8. Sending 28 made Turbo and Fast as slow as Quality.
+    if ((f.key === 'steps' || f.key === 'guidance') && v === f.default) continue
     if (f.key === 'seed') { if (values.seed_mode === 'fixed') out.seed = Number(v); continue }
     if (f.key === 'lora_overrides') {
       if (Array.isArray(v) && v.length) out.lora_overrides = v

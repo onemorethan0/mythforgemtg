@@ -2,6 +2,7 @@
 # source: archidekt:7078540
 # fetched: 2026-11-08
 # bracket: 3
+# bracket_legacy: 3
 
 Commander:
 1 Caesar, Legion's Emperor

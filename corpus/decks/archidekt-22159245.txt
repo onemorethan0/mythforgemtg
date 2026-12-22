@@ -1,7 +1,8 @@
 # Archidekt — Toughness Matters Theme
 # source: archidekt:22159245
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Arcades, the Strategist

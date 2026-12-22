@@ -2,7 +2,8 @@
 # source: archidekt:19357375
 # fetched: 2026-11-08
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 2 Game Changers (Orcish Bowmasters, Vampiric Tutor); Bracket 1 allows 0; mass land denial (Contamination, Magus of the Moon, Static Orb, Winter Orb); Bracket 1 allows none
+# label_audit: fails the official Bracket 1 rules: 2 Game Changers (Orcish Bowmasters, Vampiric Tutor); Bracket 1 allows none; mass land denial (Contamination, Magus of the Moon, Static Orb, Winter Orb); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Deadpool, Trading Card

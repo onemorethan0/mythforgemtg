@@ -2,7 +2,8 @@
 # source: archidekt:12900196
 # fetched: 2026-07-28
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 9 Game Changers (Ancient Tomb, Chrome Mox, Cyclonic Rift, Gifts Ungiven, Intuition...); Bracket 1 allows 0
+# label_audit: fails the official Bracket 1 rules: 11 Game Changers (Ancient Tomb, Chrome Mox, Cyclonic Rift, Gifts Ungiven, Intuition...); Bracket 1 allows none; two-card combo Blightsteel Colossus + Chandra's Ignition; Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Nin, the Pain Artist

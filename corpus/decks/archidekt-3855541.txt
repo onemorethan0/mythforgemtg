@@ -1,7 +1,8 @@
 # Archidekt — Santa Jonny - Gifts on the House! (EDH, Jon Irenicus, B4)
 # source: archidekt:3855541
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Jon Irenicus, Shattered One

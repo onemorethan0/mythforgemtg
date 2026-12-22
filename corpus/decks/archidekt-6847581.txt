@@ -1,7 +1,8 @@
 # Archidekt — Goth Girl Tribal
 # source: archidekt:6847581
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Massacre Girl, Known Killer

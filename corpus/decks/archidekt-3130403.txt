@@ -2,7 +2,8 @@
 # source: archidekt:3130403
 # fetched: 2026-11-08
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 2 Game Changers (Ancient Tomb, The One Ring); Bracket 1 allows 0
+# label_audit: fails the official Bracket 1 rules: 2 Game Changers (Ancient Tomb, The One Ring); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Myrkul, Lord of Bones

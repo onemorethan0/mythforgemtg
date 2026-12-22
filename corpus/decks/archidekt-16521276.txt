@@ -1,7 +1,8 @@
 # Archidekt — World Shaper Pre-con Optimized v.4
 # source: archidekt:16521276
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Hearthhull, the Worldseed

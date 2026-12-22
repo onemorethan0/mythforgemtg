@@ -1,7 +1,8 @@
 # Archidekt — Isperia, Supreme Judge: A Riddle of Sphinxes
 # source: archidekt:3997
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Isperia, Supreme Judge

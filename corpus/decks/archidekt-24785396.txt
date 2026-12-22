@@ -1,7 +1,8 @@
 # Archidekt — Massive Aggro
 # source: archidekt:24785396
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Radha, Heir to Keld

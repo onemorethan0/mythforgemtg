@@ -1,7 +1,8 @@
 # Archidekt — Kilo proliferate's
 # source: archidekt:16877588
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Kilo, Apogee Mind

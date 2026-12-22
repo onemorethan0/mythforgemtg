@@ -1,7 +1,9 @@
 # Archidekt — Where am I going, and how don't I get there?
 # source: archidekt:11363581
 # fetched: 2026-07-28
-# bracket: 2
+# bracket_claimed: 2
+# label_audit: fails the official Bracket 2 rules: 2 Game Changers (Mox Amber, Mox Opal); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Flubs, the Fool

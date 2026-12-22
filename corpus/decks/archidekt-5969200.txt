@@ -1,7 +1,8 @@
 # Archidekt — 4. John "Before Damage" Benton
 # source: archidekt:5969200
 # fetched: 2026-07-17
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Sergeant John Benton

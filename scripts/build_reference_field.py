@@ -4,6 +4,7 @@ actually meets, committed as data so matchup numbers stay comparable over time.
     python scripts/build_reference_field.py            # sweep (resumable) + write the field
     python scripts/build_reference_field.py --report   # field from the cache, printed only
 
+The field stops at Bracket 4: Bracket 5 has no card rules to make a "typical" deck of.
 Each labelled (audited) corpus deck of Brackets 1-4 is analyzed once (`analyze_deck`, 120 runs,
 real Spellbook combos, cached) and given ONE archetype, first match wins:
 
@@ -127,9 +128,16 @@ def sweep() -> list[dict]:
 
 def build(rows: list[dict]) -> dict:
     from bracket_accuracy import labelled_decks
+    from bracket_strength_fit import load_rows as strength_rows
+
+    from mythgauntlet.ratings.strength_model import strength_placement
+    # the label the file carries now, and the score today's model gives its cached measurements
     labelled = {p.name: b for p, b in labelled_decks()}
-    rows = [r for r in rows if labelled.get(r["deck"]) == r["label"]
-            and r.get("strength_score") is not None]
+    scores = {r["deck"]: strength_placement(r["features"]).score for r in strength_rows()}
+    rows = [dict(r, label=labelled[r["deck"]],
+                 strength_score=scores.get(r["deck"], r.get("strength_score")))
+            for r in rows if r["deck"] in labelled]
+    rows = [r for r in rows if r["strength_score"] is not None]
     field: dict[str, dict] = {}
     for bracket in range(1, 5):
         field[str(bracket)] = {}

@@ -96,6 +96,47 @@ class ComboReport:
         return sum(1 for c in self.included if c.is_two_card)
 
 
+# --- "No two-card combos" (Brackets 1-3, rules of 2026-12-14) -------------------------------
+# Wizards bars two-card COMBOS, not only infinite ones: Demonic Consultation + Thassa's Oracle,
+# "arguably the strongest two-card combo in Commander" in their words, loops nothing. What
+# counts here, in order of how sure we can be:
+#   * any truly INFINITE result;
+#   * a result that ends the game for the table, unless Spellbook itself files the pair under its
+#     mild tags (C core / O oddball / E exhibition: Rite of Replication + Biovisionary);
+#   * a kill Spellbook only calls "near-infinite", or one that takes out a single player, when it
+#     tags the pair R (ruthless): Tivit + Time Sieve, Malcolm + Glint-Horn Buccaneer. Blasphemous
+#     Act + Repercussion (C) is a big finite play and stays out.
+# Never: a variant that also needs a generic card ("requires"), which is a third card; Approach of
+# the Second Sun + a tutor, where one card wins by itself. Two-card LOCKS are not counted -- an
+# honest under-count, since the announcement does not say.
+_TRULY_INFINITE_RE = re.compile(r"(?<!near-)\binfinite\b", re.IGNORECASE)
+_TABLE_WIN_RE = re.compile(r"^(?:win the game|each opponent loses the game)$", re.IGNORECASE)
+_KILL_RE = re.compile(r"\bloses the game\b|^win the game\b|"
+                      r"^near-infinite (?:combat )?(?:damage|life ?loss|mill|turns)\b", re.IGNORECASE)
+_WINS_ALONE = frozenset({"approach of the second sun"})
+
+
+def is_two_card_rule_combo(combo: Combo) -> bool:
+    """Whether the "no two-card combos" line of Brackets 1-3 covers this combo."""
+    if not combo.is_two_card or combo.templates:
+        return False
+    if any(_TRULY_INFINITE_RE.search(f) for f in combo.produces):
+        return True
+    if any(normalize_name(c) in _WINS_ALONE for c in combo.cards):
+        return False
+    tag = (combo.bracket_tag or "").upper()
+    if tag in ("R", "S", "P") and any(_TABLE_WIN_RE.search(f) for f in combo.produces):
+        return True
+    return tag == "R" and any(_KILL_RE.search(f) for f in combo.produces)
+
+
+def two_card_rule_combos(report: ComboReport) -> list[tuple[str, ...]]:
+    """The in-deck card pairs that Brackets 1-3 do not allow, most popular first, once each."""
+    hits = sorted((c for c in report.included if is_two_card_rule_combo(c)),
+                  key=lambda c: -(c.popularity or 0))
+    return list({frozenset(c.cards): c.cards for c in reversed(hits)}.values())[::-1]
+
+
 def is_winning_combo(combo: Combo) -> bool:
     """True if any produced feature ends the game (see _WINNING_FEATURE_RE)."""
     return any(_WINNING_FEATURE_RE.search(f) for f in combo.produces)
@@ -115,7 +156,7 @@ def winning_combos(report: ComboReport) -> list[frozenset[str]]:
 
 
 # --- Combo grading (Layer 1: metadata-only reliability; docs/SIMULATION.md) --------------
-# The bracket combo-gate used to treat EVERY game-ending combo identically ("any -> min
+# The bracket combo expectation used to treat EVERY game-ending combo identically ("any -> min
 # Bracket 3"), so a 3-piece, commander-dependent, {W}{W} infinite-TOKEN loop (Spellbook's
 # own bracketTag "E") scored the same as a 2-card, zero-mana "each opponent loses the game".
 # These grades expose the qualifiers Spellbook already ships so the gate and the explanations
@@ -224,12 +265,13 @@ class ComboAssessment:
 
     @property
     def fast_terminal_two_card(self) -> bool:
-        """>=1 fast-win, 2-card, terminal combo — the clean cEDH escalation signal."""
+        """>=1 fast-win, 2-card, terminal combo — the cEDH-shaped signal (display only)."""
         return any(g.reliability == "fast-win" and g.pieces <= 2 for g in self.grades)
 
     @property
     def terminal_two_card(self) -> bool:
-        """>=1 2-card, terminal combo, at ANY reliability grade — not just fast-win.
+        """>=1 2-card, terminal combo, at ANY reliability grade — not just fast-win. Display and
+        `scripts/bracket_b5_gate.py` only: the bracket reads `two_card_rule_combos`.
 
         Measured against 252 real B3/B4/B5-labelled decks with a live Spellbook lookup
         (`scripts/bracket_b5_gate.py`, `docs/PLAN_CLOCK.md` Sec 1.4): requiring `fast-win`
@@ -254,7 +296,7 @@ class ComboAssessment:
         )
 
     def gate_reason(self) -> str:
-        """The ASCII reason string the bracket gate shows in place of the flat 'any -> B3'."""
+        """The ASCII reason string the bracket gate shows in place of a flat count."""
         parts = []
         fast = sum(1 for g in self.grades if g.reliability == "fast-win")
         strong = sum(1 for g in self.grades if g.reliability == "strong")
@@ -270,7 +312,7 @@ class ComboAssessment:
         nd_note = f", {nd} non-deterministic" if nd else ""
         return (
             f"{self.total} in-deck game-ending combo(s) ({breakdown}{nd_note}) "
-            "-> min Bracket 3"
+            "-> expected at Bracket 3 or higher"
         )
 
 
@@ -400,8 +442,7 @@ def find_combos(
     The age check matters more here than for the card stores. The cache key is the
     DECKLIST, so an edited deck gets a fresh key automatically — but a deck the user keeps
     unchanged never re-asked. Commander Spellbook's database grows continuously, and this
-    is the one signal that lifts a casual deck from Bracket 2 to Bracket 3
-    (`estimate_bracket`'s combo gate). So a deck saved today kept its "no combos" verdict
+    can lift a casual deck out of Brackets 1-3 (`estimate_bracket`'s two-card combo rule). So a deck saved today kept its "no combos" verdict
     for good, even after Spellbook learned that two cards in it go infinite.
 
     Pass `max_age_days=None` to accept any cached copy (offline / test use).

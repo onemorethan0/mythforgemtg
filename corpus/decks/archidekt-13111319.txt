@@ -1,7 +1,8 @@
 # Archidekt — Tivit, No Holds Barred - Bracket 4
 # source: archidekt:13111319
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Tivit, Seller of Secrets

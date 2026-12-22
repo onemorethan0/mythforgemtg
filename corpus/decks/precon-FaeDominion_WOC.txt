@@ -1,8 +1,8 @@
 # WotC precon — Fae Dominion (WOC, 2023-09-08)
 # source: mtgjson:FaeDominion_WOC
 # fetched: 2026-11-08
-# bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: two-card infinite combo Hullbreaker Horror + Sol Ring; Bracket 2 allows none
+# bracket: 2
+# bracket_legacy: 2
 # label_source: Wizards places preconstructed Commander decks at Bracket 2
 
 Commander:

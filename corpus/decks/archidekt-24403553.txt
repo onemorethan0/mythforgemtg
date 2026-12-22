@@ -2,7 +2,8 @@
 # source: archidekt:24403553
 # fetched: 2026-09-24
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: two-card infinite combo Niv-Mizzet, Parun + Niv-Mizzet, Visionary; Bracket 2 allows none
+# label_audit: fails the official Bracket 2 rules: two-card combo Niv-Mizzet, Parun + Niv-Mizzet, Visionary (and 4 more); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Niv-Mizzet, Visionary

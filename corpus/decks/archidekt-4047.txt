@@ -1,7 +1,8 @@
 # Archidekt — Mimeoplastic
 # source: archidekt:4047
 # fetched: 2026-07-17
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 The Mimeoplasm

@@ -1,7 +1,8 @@
 # Archidekt — Saruman of Milling Colors (b4)
 # source: archidekt:4711919
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Saruman of Many Colors

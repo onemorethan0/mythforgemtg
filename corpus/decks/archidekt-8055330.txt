@@ -1,7 +1,8 @@
 # Archidekt — Tamiyo, Inquisitive Student brings the noise
 # source: archidekt:8055330
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar

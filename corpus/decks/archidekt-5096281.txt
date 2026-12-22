@@ -2,6 +2,7 @@
 # source: archidekt:5096281
 # fetched: 2026-11-08
 # bracket: 1
+# bracket_legacy: 1
 
 Commander:
 1 Estrid, the Masked

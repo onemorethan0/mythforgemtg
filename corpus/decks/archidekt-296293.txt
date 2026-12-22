@@ -1,7 +1,8 @@
 # Archidekt — Roon of the Hidden Realm - 11 Years of Flickery
 # source: archidekt:296293
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Roon of the Hidden Realm

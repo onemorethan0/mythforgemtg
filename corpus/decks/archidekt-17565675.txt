@@ -2,7 +2,8 @@
 # source: archidekt:17565675
 # fetched: 2026-08-26
 # bracket_claimed: 3
-# label_audit: fails the official Bracket 3 gates: 4 Game Changers (Enlightened Tutor, Farewell, Fierce Guardianship, Worldly Tutor); Bracket 3 allows 3
+# label_audit: fails the official Bracket 3 rules: 4 Game Changers (Enlightened Tutor, Farewell, Fierce Guardianship, Worldly Tutor); Bracket 3 allows 3
+# bracket_legacy: 3
 
 Commander:
 1 Choco, Seeker of Paradise

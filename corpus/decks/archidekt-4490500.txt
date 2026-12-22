@@ -1,7 +1,8 @@
 # Archidekt — 🪦 Delina Clones
 # source: archidekt:4490500
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Delina, Wild Mage

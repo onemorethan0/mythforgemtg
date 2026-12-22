@@ -48,9 +48,14 @@ def _decklist_text(
     commanders: list[str],
     entries: list[tuple[str, int]],
     bracket: int | None = None,
+    labelled: str = "",
 ) -> str:
+    """`labelled`: the date the source last changed, so `label_audit` can tell a bracket set on the
+    ladder from before 2026-12-14 from a current one, however late the deck is fetched."""
     lines = [f"# {title}", f"# source: {source}", f"# fetched: {date.today().isoformat()}"]
     if bracket is not None:
+        if labelled:
+            lines.append(f"# labelled: {labelled}")
         lines.append(f"# bracket: {bracket}")
     lines.append("")
     if commanders:
@@ -130,7 +135,7 @@ def archidekt_top(
     Archidekt enforces a minimum page size upstream, so results are truncated
     client-side to honor page_size. `bracket` filters server-side on the author-declared
     `edhBracket` label (verified live 2026-07-17) — the direct route to labeled
-    calibration anchors (B5 = cEDH lists), no Moxfield needed.
+    calibration anchors, no Moxfield needed.
     """
     time.sleep(_THROTTLE_S)
     params: dict = {"orderBy": order, "formats": format_id, "pageSize": page_size}
@@ -198,7 +203,8 @@ def parse_archidekt_deck(payload: dict) -> FetchedDeck:
         slug=f"archidekt-{deck_id}",
         source=f"archidekt:{deck_id}",
         text=_decklist_text(
-            f"Archidekt — {deck_name}", f"archidekt:{deck_id}", commanders, entries, bracket
+            f"Archidekt — {deck_name}", f"archidekt:{deck_id}", commanders, entries, bracket,
+            labelled=str(payload.get("updatedAt") or "")[:10],
         ),
         bracket=bracket,
     )

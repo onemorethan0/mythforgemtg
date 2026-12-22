@@ -28,8 +28,10 @@ turn 12 they read flood and clunky top-end as the same thing.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from mythgauntlet.bracket_rules import DeckFacts, fast_mana_of, rules_floor
 from mythgauntlet.sim.tier0 import RunStats, SimConfig
 
 # Smooth-game checks (see module docstring). Each is a per-run pass/fail.
@@ -68,13 +70,16 @@ class ConsistencyReport:
     avg_damage_by_turn: list[float] = field(default_factory=list)
 
 
-def game_changer_bracket_hint(count: int) -> str:
-    """Official bracket gate implication of a deck's Game Changers count."""
-    if count == 0:
-        return "Brackets 1-2 eligible (0 Game Changers)"
-    if count <= 3:
-        return f"Bracket 3+ ({count} Game Changers, <=3 allowed in Bracket 3)"
-    return f"Bracket 4-5 ({count} Game Changers)"
+def game_changer_bracket_hint(names: Iterable[str]) -> str:
+    """What the deck's Game Changers alone mean for its bracket (fast mana counts separately)."""
+    names = list(names)
+    n = len(names)
+    if not n:
+        return "0 Game Changers: allowed in every bracket"
+    fast = len(fast_mana_of(names))
+    lowest = rules_floor(DeckFacts(game_changers=names))
+    return (f"{n} Game Changer{'s' if n > 1 else ''}" + (f", {fast} of them fast mana" if fast else "")
+            + f": Bracket {lowest} or higher")
 
 
 def _mean(values: list[float]) -> float:

@@ -1,7 +1,8 @@
 # Archidekt — Songs and Tales from Universes Beyond
 # source: archidekt:6812223
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Terra, Magical Adept // Esper Terra

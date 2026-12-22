@@ -49,5 +49,8 @@ class EffectVector:
     impulse_engine: int = 0  # cards made playable per turn by a recurring trigger/activation
     alt_win: bool = False  # "you win the game" (Mechanized Production, Thassa's Oracle)
     extra_combat: bool = False  # "an additional combat phase"
+    # An {X} spell that drains or burns PLAYERS for X in wording `scaling_burn` does not read
+    # (Exsanguinate, Torment of Hailfire, Crackle with Power, Comet Storm).
+    scaling_drain: bool = False
     team_anthem: bool = False  # STATIC team pump (Tempered Steel); not a tribe or colour lord
     impact: float = 0.0  # generic resolution-value prior in [0, 1] (popularity-seeded)

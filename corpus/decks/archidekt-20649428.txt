@@ -2,6 +2,7 @@
 # source: archidekt:20649428
 # fetched: 2026-08-26
 # bracket: 3
+# bracket_legacy: 3
 
 Commander:
 1 Reyhan, Last of the Abzan

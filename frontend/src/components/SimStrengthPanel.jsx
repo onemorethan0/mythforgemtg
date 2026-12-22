@@ -76,7 +76,7 @@ const DIAL_COLORS = {
 }
 const DIAL_TERMS = {
   denial: 'How much it stops other players from playing: lock pieces and land denial count most, then counterspells, theft and extra turns. High at Bracket 1-2 means the pod should know before the game.',
-  pace: "When it kills one opponent who never interacts (with combos when one comes first). Fast is turn 6 or earlier, inside the six turns Bracket 3 promises; Long is turn 11 or later, or rarely.",
+  pace: "When it kills one opponent who never interacts (with combos when one comes first). Fast is turn 6 or earlier, ahead of the seven or so turns Bracket 3 expects; Long is turn 11 or later, or rarely.",
   inevitability: 'How predictably it wins the same way: a reliable game-ending combo, and tutors that can find its pieces. High means games look alike; Low means they play out differently.',
 }
 
@@ -133,7 +133,7 @@ function Denial({ denial }) {
             </span>
           ))}
           {mld.map((n) => (
-            <span key={`mld-${n}`} title="Mass land denial: not allowed in Brackets 1-3"
+            <span key={`mld-${n}`} title="Mass land denial: only Bracket 5 allows it"
               style={{ fontSize: 10.5, padding: '1px 7px', borderRadius: 10, background: '#7f1d1d22', border: '1px solid #b91c1c', color: '#fca5a5', cursor: 'help' }}>
               {n} <span style={{ color: '#f87171' }}>· land denial</span>
             </span>
@@ -287,8 +287,7 @@ function KillClock({ killSpeed, comboClock }) {
 }
 
 // The player's own bracket beside ours. The rules verdict comes from the engine
-// (`bracket_rules`: the official Game Changer limits and two-card infinite combos, per
-// bracket), so picking a different bracket never re-simulates and never re-implements the
+// (`bracket_rules`: Wizards' card rules, per bracket), so picking a different bracket never re-simulates and never re-implements the
 // rules here. A disallowed bracket is said plainly; otherwise the measured one is compared.
 const BRACKET_COLORS = { 1: '#4ade80', 2: '#a3e635', 3: '#eab308', 4: '#f97316', 5: '#ef4444' }
 
@@ -321,7 +320,7 @@ function StatedBracket({ stated, measured, rules, onChange }) {
       body: `It may struggle at a Bracket ${stated} table; the weaknesses below say where.`,
     }
   })()
-  const notChecked = stated && stated <= 2 && rules && !rules.combos_checked
+  const notChecked = stated && stated <= 3 && rules && !rules.combos_checked
   return (
     <div style={{ margin: '-2px 0 10px', padding: '7px 10px', borderRadius: 8, background: '#1c1917', border: '1px solid #292524' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -353,7 +352,7 @@ function StatedBracket({ stated, measured, rules, onChange }) {
       )}
       {notChecked && (
         <div style={{ marginTop: 3, fontSize: 10, color: '#78716c' }}>
-          Two-card infinite combos were not checked (Commander Spellbook unreachable).
+          Two-card combos were not checked (Commander Spellbook unreachable).
         </div>
       )}
     </div>
@@ -499,7 +498,7 @@ export default function SimStrengthPanel({ simulation, statedBracket = null, onS
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span style={{ fontSize: 12, color: '#a8a29e' }}>
-              <Term def="WotC's official 1-5 power-level system for Commander matchmaking. Placed here from the deck's measured speed and strength (consistency, kill speed, resilience, interaction, fast mana, tutors, curve, mana base), calibrated against brackets real players assigned their decks. The official rules (Game Changers, combos, mass land denial, extra turns) set the minimum it can be, never a cap.">Simulated bracket</Term>
+              <Term def="WotC's official 1-5 power-level system for Commander matchmaking. Placed here from the deck's measured speed and strength (consistency, kill speed, resilience, interaction, fast mana, tutors, curve, mana base), calibrated against brackets real players assigned their decks. The official rules of December 14, 2026 (Game Changers, fast mana, two-card combos, mass land denial, extra turns) set the minimum it can be, never a cap.">Simulated bracket</Term>
             </span>
             <span
               title={bt ? `${bt.label}: ${bt.desc}` : undefined}

@@ -1,7 +1,8 @@
 # Archidekt — Just let me resolve Bahamut
 # source: archidekt:27840574
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Y'shtola Rhul

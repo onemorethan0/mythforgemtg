@@ -1,7 +1,8 @@
 # Archidekt — Umbris Vmax (Xile)
 # source: archidekt:3553141
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Umbris, Fear Manifest

@@ -211,7 +211,8 @@ def test_fallback_is_not_forced_for_a_non_swap_question(monkeypatch):
          {"role": "assistant", "content": "Nothing cached."}],
         lambda name: {"available": False})
     chat.ask(SimpleNamespace(all_card_names=frozenset()), "Tell me about this deck.")
-    assert ran == [("get_measured_swaps", {"axis": "clock"})]
+    # the coach runs first on a whole-deck question (2026-12-21); no swap search is forced
+    assert [r for r in ran if r[0] != "deck_coach"] == [("get_measured_swaps", {"axis": "clock"})]
 
 
 def test_fallback_is_forced_once_per_turn_per_axis(monkeypatch):
@@ -264,7 +265,8 @@ def test_no_measured_lookup_when_the_swap_has_no_axis_and_no_auto_search(monkeyp
     chat.ask(SimpleNamespace(all_card_names=frozenset()), "What should I cut?")
     # "what should I cut" first gets the measured weak cards (2026-11-09); no measured-swap
     # lookup runs without an axis
-    assert ran == [("get_card_verdicts", {}), ("suggest_swap", {})]
+    # (the coach is asked first since 2026-12-21; this stub gives it no brief, so the old path runs)
+    assert [r for r in ran if r[0] != "deck_coach"] == [("get_card_verdicts", {}), ("suggest_swap", {})]
 
 
 # ── /mentor/chat route ───────────────────────────────────────────────────────────────

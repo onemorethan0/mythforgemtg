@@ -36,7 +36,7 @@ from card_renderer import render_card, render_deck_thumbnails
 from face_ref import get_face_paths
 from image_gen import ImageGen
 from services import (
-    _ensure_comfyui_ready,
+    _ensure_art_backend,
     _wait_for_comfyui_unload,
     _wait_for_ollama_evict,
 )
@@ -319,9 +319,9 @@ def _run_retheme(job_id: str, source_job_id: str, req: RethemeRequest):
         if not generate_art_rt:
             art_paths = {}   # source was text-only (Scryfall art) — keep it that way
         else:
-            _ensure_comfyui_ready(job_id)
-            _health = ImageGen.health_check()
             _src_ckpt = req.checkpoint or source_data.get("checkpoint") or None
+            _health = _ensure_art_backend(job_id, model_speed=model_speed,
+                                          checkpoint=_src_ckpt, art_style=art_style)
             if not _health["ok"]:
                 art_paths = _reuse_source_art()
                 _push(job_id, "progress", json.dumps({
@@ -330,9 +330,10 @@ def _run_retheme(job_id: str, source_job_id: str, req: RethemeRequest):
                 }))
             else:
                 from image_gen import _is_flux as _isflux
+                from klein import is_klein
                 from themer import OLLAMA_MODEL as _DEF_OLLAMA
                 _ev = llm_model_rt or _DEF_OLLAMA
-                if _src_ckpt and not _isflux(_src_ckpt):
+                if _src_ckpt and not (_isflux(_src_ckpt) or is_klein(_src_ckpt)):
                     _push(job_id, "progress", json.dumps({"step": "art", "msg": "Unloading previous ComfyUI models for VRAM headroom…"}))
                     _wait_for_comfyui_unload(job_id)
                 _push(job_id, "progress", json.dumps({"step": "art", "msg": f"Evicting {_llm_label()} ({_ev}) from VRAM…"}))

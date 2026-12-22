@@ -1,7 +1,8 @@
 # Archidekt — High Power Aristocrats Edgar Markov; Guide at the bottom
 # source: archidekt:7319967
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Edgar Markov

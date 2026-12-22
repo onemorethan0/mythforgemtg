@@ -1,8 +1,8 @@
 """
 Card art generation via ComfyUI.
 
-Supports both SDXL and FLUX.1 checkpoints — auto-detects which is loaded.
-ComfyUI must be running on port 8188 with at least one checkpoint installed.
+Default model: FLUX 3 Image Klein (klein.py: its own ComfyUI on :8189, own LoRAs, own graph).
+Also supports SDXL and FLUX.1 checkpoints on the main ComfyUI (:8188), auto-detected.
 
 Models dir:  C:\\Users\\rvn92\\Documents\\ComfyUI\\models\\checkpoints\\
 
@@ -54,6 +54,7 @@ from typing import Optional
 
 import requests
 
+import klein
 from app_paths import app_path
 
 # On Windows the default console encoding is cp1252 which can't represent many
@@ -1146,6 +1147,99 @@ _LORA_PRESETS: dict[str, dict] = {
         ],
     },
 
+    # ── Painted-fantasy and storybook styles added with FLUX 3 Klein (2026-12-21) ─
+    # Their LoRAs exist for Klein only (klein.STYLES). On any other model they run on
+    # these prompts alone.
+    "heroic_paperback": {
+        "label":       "Heroic Paperback",
+        "description": "Oil-painted sword-and-sorcery covers — mighty figures, monsters, dramatic skies.",
+        "icon":        "🗡️",
+        "style_guide_hint":  "1970s-80s sword-and-sorcery paperback cover painting, heroic anatomy, dramatic skies",
+        "themer_medium":     '"oil painted fantasy book cover," or "sword-and-sorcery cover painting,"',
+        "themer_quality":    '"smooth airbrushed highlights, dramatic sky" or "heroic pose, rich oil colours"',
+        "flux_prefix": (
+            "Classic sword-and-sorcery paperback cover, oil painting. "
+            "Heroic anatomy, polished highlights on skin and metal, dramatic storm-lit sky. "
+            "Rich saturated colours, strong diagonal composition. "
+            "Third-person view, character viewed from outside. Landscape composition. "
+        ),
+        "loras": [],
+    },
+    "fantasy_film_80s": {
+        "label":       "80s Fantasy Film",
+        "description": "A still from a 1980s fantasy film — practical effects, fog, matte paintings, film grain.",
+        "icon":        "🎬",
+        "style_guide_hint":  "film still from a 1980s fantasy movie, practical effects, matte painting backdrops, soft film grain",
+        "themer_medium":     '"1980s fantasy film still," or "vintage fantasy movie frame,"',
+        "themer_quality":    '"practical effects, soft film grain" or "theatrical fog, coloured backlight"',
+        "flux_prefix": (
+            "Film still from a 1980s fantasy movie. "
+            "Practical creature effects, handmade costumes, matte painting backdrop, theatrical fog, "
+            "coloured backlight, soft analogue film grain. The subject is clearly lit. "
+            "Third-person view, character viewed from outside. Landscape composition. "
+        ),
+        "loras": [],
+    },
+    "dark_fairytale": {
+        "label":       "Dark Fairytale",
+        "description": "Whimsical but haunted storybook art — watercolour forests, inked characters, moonlight.",
+        "icon":        "🍄",
+        "style_guide_hint":  "dark fairytale storybook illustration, watercolour backgrounds, clean inked characters, moonlit forests",
+        "themer_medium":     '"storybook illustration," or "watercolour fairytale art,"',
+        "themer_quality":    '"watercolour washes, fine ink lines" or "moonlit, whimsical yet haunting"',
+        "flux_prefix": (
+            "Dark fairytale storybook illustration. "
+            "Watercolour background, clean inked character shapes, ethereal moonlight, "
+            "gnarled forests and strange small details, whimsical yet haunting. The painting fills the frame to every edge. "
+            "Third-person view, character viewed from outside. Landscape composition. "
+        ),
+        "loras": [],
+    },
+    "golden_age": {
+        "label":       "Golden Age Illustration",
+        "description": "Early 20th-century magazine painting — warm, observed, full of character.",
+        "icon":        "📰",
+        "style_guide_hint":  "golden age American magazine cover painting, warm oils, expressive storytelling characters",
+        "themer_medium":     '"golden age magazine illustration," or "early 20th-century narrative painting,"',
+        "themer_quality":    '"warm oil colours, expressive faces" or "carefully observed detail, storytelling pose"',
+        "flux_prefix": (
+            "Golden age magazine cover illustration, narrative oil painting of the 1930s to 1950s. "
+            "Warm earthy colours, expressive faces, carefully observed props and clothing. "
+            "Third-person view, character viewed from outside. Landscape composition. "
+        ),
+        "loras": [],
+    },
+    "clear_line_comic": {
+        "label":       "Clear-Line Comic",
+        "description": "European adventure comic — even black outlines, flat colour, detailed backgrounds.",
+        "icon":        "💬",
+        "style_guide_hint":  "European clear-line adventure comic, even black outlines, flat colours, detailed backgrounds",
+        "themer_medium":     '"clear-line comic panel," or "European adventure comic art,"',
+        "themer_quality":    '"even ink outlines, flat colours" or "clean comic shapes, detailed background"',
+        "flux_prefix": (
+            "European clear-line adventure comic illustration. "
+            "Even black ink outlines, flat unshaded colours, simplified expressive faces, "
+            "precise detailed background. One full-bleed picture reaching every edge, with no panel border, lettering or speech balloons. "
+            "Third-person view, character viewed from outside. Landscape composition. "
+        ),
+        "loras": [],
+    },
+    "ink_sketch": {
+        "label":       "Sketchbook",
+        "description": "Pencil and ink concept sketches on toned paper, with loose construction lines.",
+        "icon":        "✏️",
+        "style_guide_hint":  "monochrome pencil and ink concept sketch on toned paper, construction lines, hatching",
+        "themer_medium":     '"pencil sketch," or "ink concept drawing," or "sketchbook study,"',
+        "themer_quality":    '"loose construction lines, hatched shading" or "confident ink strokes, toned paper"',
+        # Toned paper on purpose: a drawing on white trips _is_bad_image's overexposure check.
+        "flux_prefix": (
+            "Monochrome pencil and ink sketch on tan toned paper that fills the whole frame. "
+            "Loose construction lines, searching strokes, hatched shading, strong dark accents. "
+            "Third-person view, character viewed from outside. Landscape composition. "
+        ),
+        "loras": [],
+    },
+
     # ── Ragnarok Online illustrated card/loading screen style ───────────────────
     # Trained on Illustrious XL (SDXL). ro_lora_v2 — 1374 images, rank 64, alpha 32.
     # WD14-retagged captions: trigger words lock to front via keep_tokens=2.
@@ -1534,8 +1628,13 @@ def _apply_pag(wf: dict, scale: float = 3.0) -> dict:
 
 # ── Checkpoint helpers ────────────────────────────────────────────────────────
 
+KLEIN_FACE_LABEL = "FLUX 3 Klein reference photo"   # StepFace.jsx FACE_METHOD_INFO key
+
+
 def _is_flux(name: str) -> bool:
-    return "flux" in name.lower()
+    """The FLUX.1 family. FLUX 3 Klein has "flux" in its filename but shares neither the graph
+    nor the LoRAs, so it is excluded here once instead of at every caller."""
+    return "flux" in name.lower() and not klein.is_klein(name)
 
 def _is_krea(name: str) -> bool:
     """FLUX.1-Krea-dev — an aesthetic refinement of FLUX.1-dev. Same architecture
@@ -2201,15 +2300,18 @@ class ImageGen:
     def __init__(self, comfy_base: str = "", checkpoint: Optional[str] = None,
                  model_speed: str = "quality", art_style: str = "mtg_fantasy",
                  gen_settings: Optional[GenSettings] = None,
-                 frame_style: str = "builtin"):
+                 frame_style: str = "builtin", probe_only: bool = False):
         """
-        model_speed: "quality" → prefer flux-dev (slower, sharper)
+        model_speed: "klein"   → FLUX 3 Klein (the app's default); falls back to flux-dev
+                                 when no running ComfyUI can serve it
+                     "quality" → prefer flux-dev (slower, sharper)
                      "turbo"   → flux-dev + turbo LoRA at 8 steps (~3-4× faster,
                                  near-dev quality); needs a turbo LoRA installed
                      "fast"    → prefer flux-schnell (4-8× faster, lower detail)
         art_style:   preset key from _LORA_PRESETS (e.g. "mtg_fantasy", "cyberpunk")
         gen_settings: user-configurable knobs (guidance/steps/seed/loras/safe_mode…).
                       None → defaults (existing behavior).
+        probe_only:  just asking what is installed; skip the memory check before a load.
         """
         # User-configurable generation settings (guidance, steps, seed, loras, …)
         self.gen = gen_settings or GenSettings()
@@ -2229,6 +2331,30 @@ class ImageGen:
             self.gen.height = 600
             print("  [image_gen] SAFE MODE on — steps capped, resolution reduced "
                   f"({self.gen.width}x{self.gen.height})")
+        # Custom styles are valid keys too: checking only the built-ins silently rendered every
+        # user-made style as MTG Fantasy.
+        _presets = get_all_presets()
+        self.art_style = art_style if art_style in _presets else "mtg_fantasy"
+        _required = _presets[self.art_style].get("required_checkpoint_type") or ""
+        # FLUX 3 Klein: {"base","unet","clip","vae"} when this run uses it, else None.
+        self._klein: Optional[dict] = None
+        self._style_text: str = ""       # Klein flavor text for the current card
+        self._style_replaces = False     # ... which stands instead of the preset prompt
+        if klein.wants_klein(model_speed, checkpoint, _required):
+            self._klein = klein.probe(comfy_base.rstrip("/")) if comfy_base else klein.find()
+            if self._klein:
+                if not probe_only:
+                    klein.check_memory(self._klein["base"])   # raises KleinMemoryError
+                comfy_base, checkpoint = self._klein["base"], self._klein["unet"]
+            else:
+                print("  [image_gen] FLUX 3 Klein is not available — falling back to FLUX dev.")
+                checkpoint = None
+                if model_speed == "klein":
+                    model_speed = "quality"
+        elif model_speed == "klein":
+            # An explicit checkpoint, or a style that needs another model family.
+            model_speed = "quality"
+        self._required_type = _required.lower()
         # Re-probe the port every time an ImageGen is created — handles the case
         # where ComfyUI was restarted between builds (port may change).
         if not comfy_base:
@@ -2241,7 +2367,6 @@ class ImageGen:
         # behind the text. generate() appends a top-weighting composition hint when
         # this is the borderless frame. ("m15_fullart" matches cc_frames._SPECS.)
         self.frame_style = frame_style or "builtin"
-        self.art_style   = art_style if art_style in _LORA_PRESETS else "mtg_fantasy"
         # Qwen-Image assets (resolved lazily in _detect_checkpoint when the qwen
         # model_speed is selected). None for every other model family.
         self._qwen_clip: Optional[str] = None
@@ -2505,6 +2630,11 @@ class ImageGen:
                 schnell = [c for c in flux if "schnell" in c.lower()]
                 dev     = [c for c in flux if "schnell" not in c.lower()]
                 krea    = [c for c in dev if _is_krea(c)]
+                sdxl    = [c for c in usable if _is_sdxl(c)]
+
+                # A style trained on SDXL (Ragnarok) with no checkpoint picked: use one.
+                if getattr(self, "_required_type", "") == "sdxl" and sdxl:
+                    return sdxl[0]
 
                 # model_speed routes to model family:
                 #   "sd35"            → SD 3.5 Large (slower, different aesthetic)
@@ -2569,7 +2699,9 @@ class ImageGen:
         if not self.checkpoint:
             print(f"  [image_gen] No checkpoint detected")
             return False
-        if _is_qwen(self.checkpoint):
+        if self._klein:
+            kind = "FLUX 3 Klein"
+        elif _is_qwen(self.checkpoint):
             kind = "Qwen-Image"
         elif _is_krea(self.checkpoint):
             kind = "FLUX.1-Krea-dev"
@@ -2715,6 +2847,11 @@ class ImageGen:
             self.face_method = "none"
             print("  [image_gen] Face method: none (disabled by user setting)")
             return
+        if self._klein:
+            # Klein redraws the person from the photo itself; ReActor / PuLID do not apply.
+            self.face_method = "klein_ref"
+            print("  [image_gen] Face method: Klein reference photo")
+            return
 
         available_nodes = self._get_available_nodes()
 
@@ -2801,6 +2938,48 @@ class ImageGen:
 
     # ── LoRA setup ────────────────────────────────────────────────────────────
 
+    def _setup_klein_loras(self, preset: dict) -> None:
+        """Pick this deck's Klein stacks (LoRAs and/or prompt text) into self._lora_rotation."""
+        try:
+            installed = klein._options(self.comfy_base, "LoraLoaderModelOnly", "lora_name")
+        except (requests.RequestException, ValueError):
+            installed = klein.loras_on_disk()
+        chosen = self.gen.lora_overrides
+        if chosen is None and self.art_style not in _LORA_PRESETS:
+            # A custom style names its own files; any that fit Klein are used.
+            chosen = [{"filename": f, "trigger": e.get("trigger", ""), "label": e.get("label"),
+                       "model_strength": e.get("model_strength", 0.7)}
+                      for e in preset.get("loras", [])
+                      for f in (e.get("fragments") or [e.get("fragment", "")]) if f]
+        if chosen is not None:
+            loras = []
+            for ov in chosen:
+                want = (ov.get("filename") or "").lower()
+                name = next((f for f in installed if want and f.lower() == want), None) \
+                    or next((f for f in installed if want and want in f.lower()), None)
+                if name is None or klein.lora_is_klein(name) is False:
+                    print(f"  [image_gen] LoRA skipped ({'not installed' if name is None else 'not a Klein LoRA'})"
+                          f": {ov.get('filename')}")
+                    continue
+                if any(e["filename"] == name for e in loras):
+                    continue
+                loras.append({"label": ov.get("label") or name, "filename": name,
+                              "trigger": ov.get("trigger", ""), "clip_strength": 0.0,
+                              "model_strength": float(ov.get("model_strength", 0.7)),
+                              "dark_only": False})
+            triggers = ", ".join(e["trigger"] for e in loras if e["trigger"])
+            stacks = [{"label": "Chosen LoRAs", "loras": loras, "style_text": "",
+                       "trigger_prefix": f"{triggers}. " if triggers else ""}]
+        else:
+            stacks = klein.resolve_stacks(self.art_style, installed, self.gen.style_variant or "")
+        self._lora_rotation = stacks
+        self.active_loras = stacks[0]["loras"]
+        self.lora_trigger_prefix = stacks[0]["trigger_prefix"]
+        self._style_text = stacks[0]["style_text"]
+        self._style_replaces = stacks[0].get("replaces", False)
+        print(f"  [image_gen] Art style: {preset['label']} on Klein — " + "; ".join(
+            f"{s['label']} ({', '.join(e['label'] for e in s['loras']) or 'prompt only'})" for s in stacks))
+
     def _setup_loras(self) -> None:
         """
         Query ComfyUI for installed LoRAs and match them against the active
@@ -2820,6 +2999,10 @@ class ImageGen:
         custom_prefix = preset.get("flux_prefix")
         if custom_prefix is not None:
             self.active_flux_prefix = custom_prefix
+
+        if self._klein:
+            self._setup_klein_loras(preset)
+            return
 
         # Per-preset negative prompt (None / "" → use model-appropriate default).
         # Anime, photorealism etc. need different negatives to keep FLUX's
@@ -2957,6 +3140,9 @@ class ImageGen:
                 # accept exact filename or a fragment match against installed list
                 match = fn if fn in installed else next(
                     (f for f in installed if fn.lower() in f.lower()), None)
+                if match and klein.lora_is_klein(match):
+                    print(f"  [image_gen] LoRA override is for FLUX 3 Klein, skipping: {fn}")
+                    continue
                 if not match:
                     print(f"  [image_gen] LoRA override not installed, skipping: {fn}")
                     continue
@@ -3092,6 +3278,15 @@ class ImageGen:
                 cancel_event.wait(timeout=POLL_INTERVAL)
                 if cancel_event.is_set():
                     print(f"  [image_gen] Cancel requested — interrupting ComfyUI prompt {prompt_id}")
+                    if self._klein:
+                        # This ComfyUI is shared with other tools: stop our job, not theirs.
+                        for path, body in (("queue", {"delete": [prompt_id]}),
+                                           ("interrupt", {"prompt_id": prompt_id})):
+                            try:
+                                requests.post(f"{self.comfy_base}/{path}", json=body, timeout=5)
+                            except requests.RequestException as e:
+                                print(f"  [image_gen] Cancel request failed: {e}")
+                        return None
                     try:
                         # Stop the running generation
                         requests.post(f"{self.comfy_base}/interrupt", timeout=5)
@@ -3313,6 +3508,8 @@ class ImageGen:
             stack = random.choice(self._lora_rotation)
             self.active_loras        = stack["loras"]
             self.lora_trigger_prefix = stack["trigger_prefix"]
+            self._style_text         = stack.get("style_text", "")
+            self._style_replaces     = stack.get("replaces", False)
             print(f"  [image_gen] LoRA stack for this card: {stack['label']}")
 
         # Seed: fixed (reproducible) when the user pins one, else random per card.
@@ -3328,8 +3525,8 @@ class ImageGen:
         # For SDXL/SD3.5, use active_flux_prefix only if the preset defined a custom
         # one (active_flux_prefix was overridden from _FLUX_PREFIX); otherwise fall
         # back to _SDXL_PREFIX which is tuned for high-CFG SDXL.
-        if _is_flux(self.checkpoint) or _is_qwen(self.checkpoint):
-            prefix = self.active_flux_prefix
+        if self._klein or _is_flux(self.checkpoint) or _is_qwen(self.checkpoint):
+            prefix = ("" if self._style_replaces else self.active_flux_prefix) + self._style_text
         elif self.active_flux_prefix is not _FLUX_PREFIX:
             # Preset explicitly set a custom prefix for this SDXL/SD3.5 style
             prefix = self.active_flux_prefix
@@ -3361,8 +3558,10 @@ class ImageGen:
         # LoRA over-dominates and the per-card mana-colour palette is ignored.
         # Unique LoRA trigger CODES (e.g. "kcyberpunk") are preserved so the LoRA
         # still fires; only redundant plain-English style words are stripped.
+        # Klein reads the prompt with a language model, not CLIP: repeats do no harm there, and
+        # cutting words out of the style sentences would.
         _pw = _prompt_word_set(art_prompt)
-        if _pw:
+        if _pw and not self._klein:
             _before = (lora_prefix, prefix)
             lora_prefix = _strip_trigger_prefix(lora_prefix, _pw)
             prefix = _dedup_style_words(prefix, _pw)
@@ -3405,6 +3604,10 @@ class ImageGen:
             # and large enough, without collapsing the whole image into a head-and-shoulders shot.
             if self.face_method == "reactor":
                 face_suffix += " Keep the face unobscured and prominent enough to read clearly."
+            elif self._klein:
+                face_suffix += (" This is the person in the reference photo: keep their facial features and "
+                                "likeness, but draw them in the art style described above. Take nothing else "
+                                "from the photo: not its background, clothing, lighting, pose or realism.")
 
         # Borderless/full-art frames cover the bottom ~45% with the text box, so push
         # the focal point up. For lands, weight the vista to the top; for everything
@@ -3435,7 +3638,11 @@ class ImageGen:
             _reactor_off = (self.face_method == "reactor"
                             and self._face_profile is not None
                             and not self._face_profile.enabled)
-            if _is_qwen(self.checkpoint or ""):
+            if self._klein:
+                wf = self._build_klein_workflow(
+                    full_prompt, attempt_seed,
+                    (face_comfy_names or [face_comfy_name]) if face_comfy_name else None)
+            elif _is_qwen(self.checkpoint or ""):
                 # Qwen-Image has no PuLID/IP-Adapter path; a face (if any) is applied
                 # by the ReActor post-process swap, which _append_reactor bolts onto
                 # any SaveImage graph. Build the base qwen graph here regardless.
@@ -3468,7 +3675,7 @@ class ImageGen:
             _is_schnell_ckpt = "schnell" in (self.checkpoint or "").lower()
             _is_qwen_model = _is_qwen(self.checkpoint or "")
             _is_flux_model = _is_flux(self.checkpoint)
-            _is_sdxl_model = (not _is_flux_model and not _is_qwen_model
+            _is_sdxl_model = (not self._klein and not _is_flux_model and not _is_qwen_model
                               and not _is_sd35(self.checkpoint or ""))
 
             # Turbo distillation LoRA rides on top of the style stack (flux-dev only).
@@ -3501,14 +3708,14 @@ class ImageGen:
             # Quality: Perturbed-Attention Guidance (opt-in). Applied last so it
             # wraps the final post-LoRA model. Skipped for schnell (distilled, no
             # guidance) and SD3.5 (different sampler graph).
-            if (self.gen.enhance and not _is_schnell_ckpt and not _is_qwen_model
+            if (self.gen.enhance and not self._klein and not _is_schnell_ckpt and not _is_qwen_model
                     and not _is_sd35(self.checkpoint or "")):
                 wf = _apply_pag(wf)
                 print("  [image_gen] PAG enhance ON (Perturbed-Attention Guidance)")
 
             # Log LoRA chain so we can spot missing/wrong filenames immediately
             lora_nodes = {nid: n for nid, n in wf.items()
-                          if n.get("class_type") == "LoraLoader"}
+                          if n.get("class_type") in ("LoraLoader", "LoraLoaderModelOnly")}
             if lora_nodes:
                 for nid, n in lora_nodes.items():
                     inp = n.get("inputs", {})
@@ -3562,6 +3769,20 @@ class ImageGen:
         except Exception as e:
             print(f"  [image_gen] Unexpected error '{filename_stem}': {e}")
         return None
+
+    def _build_klein_workflow(self, positive: str, seed: int,
+                              references: Optional[list[str]] = None) -> dict:
+        """Klein graph for one card: this card's LoRAs, plus the person's photos if it has a face."""
+        g, d = self.gen, GenSettings()
+        loras = [{**e, "model_strength": round(e["model_strength"] * self.theme_darkness, 3)}
+                 if e.get("dark_only") else e for e in self.active_loras]
+        # Saved decks carry the FLUX.1 slider defaults (28 steps, guidance 3.5) as plain numbers.
+        # On Klein those would double the time and over-cook the image, so they mean "default".
+        steps = g.steps if g.steps not in (None, 28) else None
+        cfg = min(float(g.guidance), 3.5) if g.guidance != d.guidance else None
+        return klein.build_workflow(self._klein, positive, seed, width=g.width, height=g.height,
+                                    steps=steps, cfg=cfg, sampler=g.sampler, scheduler=g.scheduler,
+                                    loras=loras, references=references)
 
     def _build_face_workflow(self, positive: str, seed: int, face_comfy_name: str,
                              face_comfy_names: Optional[list[str]] = None) -> dict:
@@ -3695,7 +3916,9 @@ class ImageGen:
             # non-commander cards with no prompt are silently skipped (unchanged)
 
         total = len(queue)
-        if _is_flux(self.checkpoint):
+        if self._klein:
+            kind = "FLUX 3 Klein"
+        elif _is_flux(self.checkpoint):
             kind = "FLUX"
         elif _is_sd35(self.checkpoint):
             kind = "SD3.5"
@@ -3817,5 +4040,6 @@ class ImageGen:
             "pulid_flux":       "PuLID FLUX (high quality)",
             "ipadapter_faceid": "IP-Adapter FaceID (SDXL)",
             "reactor":          "ReActor face swap",
+            "klein_ref":        KLEIN_FACE_LABEL,
             "none":             "not available",
         }.get(self.face_method, "unknown")

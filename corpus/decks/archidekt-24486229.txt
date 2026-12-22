@@ -1,7 +1,8 @@
 # Archidekt — Go-Shintai of Life's Origin
 # source: archidekt:24486229
 # fetched: 2026-07-20
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Go-Shintai of Life's Origin

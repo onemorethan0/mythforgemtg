@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import ManaCost from './ManaCost'
 import SimStrengthPanel from './SimStrengthPanel'
 import LegalityBlock from './LegalityBlock'
+import { BRACKET_TERMS } from '../glossary'
 
 const s = {
   card:     { maxWidth: 600, width: '100%', background: '#1c1917', border: '1px solid #292524', borderRadius: 16, padding: 32, marginTop: 16 },
@@ -26,14 +27,13 @@ const s = {
   btnNext:  { width: '100%', marginTop: 20, padding: '12px', background: 'linear-gradient(180deg,#eab308,#a16207)', border: 'none', borderRadius: 10, color: '#0c0a09', fontWeight: 700, fontSize: 16, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '0.05em' },
 }
 
-const BRACKETS = [
-  { n: 1, label: 'Exhibition', desc: 'Precon power. No Game Changers, extra turns, mass land destruction, or combos. Basics-heavy mana, theme-first.',
-    note: 'Heads up: the strength simulator may read a Bracket 1 build as Bracket 2 when the deck is simple and consistent. Combos are removed, but no card change makes a tidy deck play weaker, so expect Bracket 1–2.' },
-  { n: 2, label: 'Core',       desc: 'Solid casual. Good synergies, no Game Changers or fast mana. A clean, fair deck.' },
-  { n: 3, label: 'Upgraded',   desc: 'The popular bracket. Strong synergies + up to 3 Game Changers — a well-rounded competitive-casual deck.' },
-  { n: 4, label: 'Optimized',  desc: 'High-powered: fast mana, tutors, and combos allowed. A strong goodstuff/value list — add your own combo lines to fully optimize.' },
-  { n: 5, label: 'cEDH',       desc: 'Maximum power, no restrictions. A high-power goodstuff list with extra draw + interaction; a tuned tournament combo deck still needs hand-crafting.' },
-]
+// What the builder adds to the rules in BRACKET_TERMS: how it goes about building at that bracket.
+const BUILD_NOTES = {
+  1: 'Heads up: the strength simulator may read a Bracket 1 build as Bracket 2 when the deck is simple and consistent. Combos are removed, but no card change makes a tidy deck play weaker, so expect Bracket 1–2.',
+  4: 'The builder makes a strong value list. It does not add combo lines for you.',
+  5: 'The builder makes a high-power value list with extra draw and interaction. A tuned tournament combo deck still needs hand-crafting.',
+}
+const BRACKETS = Object.entries(BRACKET_TERMS).map(([n, t]) => ({ n: Number(n), ...t, note: BUILD_NOTES[n] }))
 
 const PARTNER_BLURB = {
   'partner': 'This commander has <strong>Partner</strong> — name a second commander that also has Partner.',

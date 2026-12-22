@@ -1,7 +1,8 @@
 # Archidekt — Venom/ Eddie Brock
 # source: archidekt:25699308
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Eddie Brock // Venom, Lethal Protector

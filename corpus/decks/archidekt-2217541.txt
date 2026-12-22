@@ -1,7 +1,8 @@
 # Archidekt — I'm Going To Be Honest With You, It's A Cult
 # source: archidekt:2217541
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Katilda, Dawnhart Prime

@@ -2,7 +2,8 @@
 # source: archidekt:15238546
 # fetched: 2026-11-08
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: two-card infinite combo The Tenth Doctor + Rousing Refrain; Bracket 1 allows none
+# label_audit: fails the official Bracket 1 rules: two-card combo The Tenth Doctor + Rousing Refrain; Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 The Tenth Doctor

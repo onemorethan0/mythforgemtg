@@ -1,7 +1,8 @@
 # Archidekt — BRAGO -  Bracket 4
 # source: archidekt:12451531
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Brago, King Eternal

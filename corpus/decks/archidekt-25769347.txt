@@ -1,7 +1,8 @@
 # Archidekt — Crystal Eyes
 # source: archidekt:25769347
 # fetched: 2026-08-26
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Crystal, Inhuman Princess

@@ -2,6 +2,7 @@
 # source: archidekt:4562926
 # fetched: 2026-10-02
 # bracket: 3
+# bracket_legacy: 3
 
 Commander:
 1 Yurlok of Scorch Thrash

@@ -32,7 +32,9 @@ from api.state import (
 from card_renderer import render_card
 from face_ref import get_face_paths
 from image_gen import ImageGen
+from klein import is_klein
 from services import (
+    _ensure_art_backend,
     _ensure_comfyui_ready,
     _wait_for_comfyui_unload,
     _wait_for_ollama_evict,
@@ -161,8 +163,8 @@ def _run_regen_cards(job_id: str, source_job_id: str, req: RegenCardsRequest):
 
         # ── ComfyUI pre-flight ────────────────────────────────────────────────
         # Auto-start ComfyUI if down (regen needs it — wait for it to load).
-        _ensure_comfyui_ready(job_id)
-        health = ImageGen.health_check()
+        health = _ensure_art_backend(job_id, model_speed=req.model_speed,
+                                     checkpoint=req.checkpoint, art_style=req.art_style)
         if not health["ok"]:
             raise ValueError(f"ComfyUI not available: {health['message']}")
 
@@ -175,7 +177,7 @@ def _run_regen_cards(job_id: str, source_job_id: str, req: RegenCardsRequest):
         # subsequent Ollama-eviction VRAM gate can actually pass.  With FLUX
         # still resident in ComfyUI (~12 GB) the gate never reaches 16 GB and
         # wastes the full 120-second timeout before giving up.
-        if req.checkpoint and not _is_flux(req.checkpoint):
+        if req.checkpoint and not (_is_flux(req.checkpoint) or is_klein(req.checkpoint)):
             _push(job_id, "progress", json.dumps({"step": "art", "msg": "Unloading previous ComfyUI models for VRAM headroom…"}))
             _wait_for_comfyui_unload(job_id)
 

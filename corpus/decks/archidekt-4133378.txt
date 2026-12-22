@@ -1,7 +1,8 @@
 # Archidekt — Border Patrol - Arcades, the Strategist
 # source: archidekt:4133378
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Arcades, the Strategist

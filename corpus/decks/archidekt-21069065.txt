@@ -1,7 +1,8 @@
 # Archidekt — Lavinia Lockout (not that lavinia, the other one)
 # source: archidekt:21069065
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Lavinia of the Tenth

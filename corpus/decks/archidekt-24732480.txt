@@ -1,7 +1,8 @@
 # Archidekt — (massacre) Girl of my Dreams
 # source: archidekt:24732480
 # fetched: 2026-09-10
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Massacre Girl

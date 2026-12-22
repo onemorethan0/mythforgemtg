@@ -18,6 +18,10 @@ const boxStyle = {
 // claim-budget gate is that an answer is checked against real lookups before it ships, so
 // showing WHICH lookups is the natural trust-building follow-through: the engine already
 // logs this on every turn (see the vote() comment below), it just never reached the UI.
+const COACH_TOPICS = {
+  improve: 'what to improve', weakness: 'what beats this deck', combos: 'combos',
+  howto: 'how to play it', bracket: 'bracket fit', overview: 'overview', trouble: 'your problem',
+}
 const TOOL_LABELS = {
   lookup_card: (a) => `Looked up card: ${a?.name ?? '?'}`,
   lookup_rulings: (a) => `Checked rulings: ${a?.name ?? '?'}`,
@@ -28,6 +32,7 @@ const TOOL_LABELS = {
   check_legality: (a) => `Checked legality: ${a?.name ?? '?'}`,
   card_castability: (a) => `Checked castability: ${a?.name ?? '?'}${a?.turn ? ` on turn ${a.turn}` : ''}`,
   get_card_verdicts: () => 'Measured strong and weak cards',
+  deck_coach: (a) => `Worked out advice${a?.topic ? ` (${COACH_TOPICS[a.topic] ?? a.topic})` : ''}`,
   get_scouting_report: () => 'Scouting report',
   get_bracket_estimate: () => 'Ran a bracket estimate',
   get_power_profile: (a) => (a?.compare_bracket
@@ -49,9 +54,11 @@ const toolLabel = (t) => (TOOL_LABELS[t.tool]?.(t.args) ?? `${t.tool}(${JSON.str
 // than composing one from scratch, and each of these exercises a distinct tool so a first
 // click actually shows what the mentor can do rather than just answering one thing well.
 const STARTER_PROMPTS = [
-  'What bracket is this deck?',
-  'What should I cut or add?',
-  'Why does my curve feel bad?',
+  'How can I improve this deck?',
+  'What is my deck weak against?',
+  'How do I play this deck?',
+  'What are my strongest combos?',
+  'Is this deck right for a bracket 2 table?',
   'What does this deck do well and poorly?',
   'How could I make it faster or more resilient?',
 ]

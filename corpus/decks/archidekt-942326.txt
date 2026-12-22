@@ -1,7 +1,8 @@
 # Archidekt — Pir und Toothy retired
 # source: archidekt:942326
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Pir, Imaginative Rascal

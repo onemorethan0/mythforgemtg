@@ -1,7 +1,8 @@
 # Archidekt — Teysa Karlov Bracket 3
 # source: archidekt:11599764
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Teysa Karlov

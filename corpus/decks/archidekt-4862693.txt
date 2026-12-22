@@ -1,7 +1,8 @@
 # Archidekt — Queza's Platinum Chrome Wheels
 # source: archidekt:4862693
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Queza, Augur of Agonies

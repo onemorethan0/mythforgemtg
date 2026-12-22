@@ -281,26 +281,22 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
         print(json.dumps(dataclasses.asdict(report), indent=2))
         return 0
 
-    # Combos (optional network) feed the bracket's 2-card gate, so fetch before analysis.
+    # Combos (optional network) feed the bracket's two-card rule, so fetch before analysis.
     combo_report = None
-    two_card = game_ending = 0
     if args.combos:
         names = [(c.name, n) for c, n in resolved.cards]
         try:
             combo_report = spellbook.find_combos(
                 names, [c.name for c in resolved.commanders]
             )
-            two_card = combo_report.two_card_count
-            game_ending = len(spellbook.winning_combos(combo_report))  # any size (incl. 3-card)
         except requests.RequestException as exc:
             err.print(f"[yellow]Commander Spellbook unavailable, skipping combos: {exc}[/yellow]")
 
     # One shared pipeline (also used by the API) so the surfaces can't drift.
     a = analyze_deck(
         resolved, cfg, _semantics_store(),
-        two_card_combos=two_card, game_ending_combos=game_ending,
         combo_report=combo_report,
-        combos_checked=args.combos, run_resilience=not args.no_resilience,
+        combos_checked=combo_report is not None, run_resilience=not args.no_resilience,
     )
     report = a.report
     coverage = a.coverage
@@ -471,7 +467,7 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
             console.print(f"  [bold]{kc.role}:[/bold] " + ", ".join(kc.names) + more)
 
     game_changers = a.game_changers
-    plays_up = " -> plays up toward 3 (Upgraded)" if a.bracket.plays_up else ""
+    plays_up = f" -> plays up toward {a.bracket.bracket + 1}" if a.bracket.plays_up else ""
     console.print(
         f"\n[bold]Bracket estimate:[/bold] "
         f"[bold]{a.bracket.bracket}. {a.bracket.label}{plays_up}[/bold] "
@@ -729,10 +725,12 @@ def _print_combo_summary(
         f"\n[bold]Combos (Commander Spellbook):[/bold] {n} in deck"
         f" ({two} two-card), {len(report.almost_included)} one card away"
     )
-    if two:
+    barred = spellbook.two_card_rule_combos(report)
+    if barred:
         console.print(
-            "[yellow]Two-card combos present - Brackets 1-2 disallow intentional "
-            "infinite combos; Bracket 3 allows only late-game ones.[/yellow]"
+            f"[yellow]{len(barred)} two-card combo(s) that Brackets 1-3 do not allow: "
+            + "; ".join(" + ".join(pair) for pair in barred[:3])
+            + (" ..." if len(barred) > 3 else "") + "[/yellow]"
         )
     # Grade the WINNING combos so the panel says why each matters (terminal vs needs-outlet,
     # pieces, mana, commander-dependent) instead of just listing produced features.
@@ -2472,7 +2470,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_fetch_decks.add_argument(
         "--bracket", type=int, choices=[1, 2, 3, 4, 5], default=None,
         help="archidekt: only decks the author labeled with this bracket "
-        "(labeled calibration anchors; 5 = cEDH)",
+        "(labeled calibration anchors; the source may still use the ladder from before 2026-12-14)",
     )
     p_fetch_decks.add_argument("--out", help="output dir (default: corpus/decks)")
     p_fetch_decks.add_argument(

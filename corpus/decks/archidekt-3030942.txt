@@ -1,7 +1,8 @@
 # Archidekt — Minsc & Boo, Timeless Heroes: Bombs Away
 # source: archidekt:3030942
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Minsc & Boo, Timeless Heroes

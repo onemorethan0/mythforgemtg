@@ -1,7 +1,8 @@
 # Archidekt — Atla's Carousel of Pain
 # source: archidekt:12157113
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Atla Palani, Nest Tender

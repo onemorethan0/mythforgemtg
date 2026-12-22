@@ -1,7 +1,8 @@
 # Archidekt — Kaalia of the Vast
 # source: archidekt:3926688
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Kaalia of the Vast

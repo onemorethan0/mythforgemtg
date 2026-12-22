@@ -1,7 +1,8 @@
 # Archidekt — Wurm Tribal
 # source: archidekt:5846256
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Alena, Kessig Trapper

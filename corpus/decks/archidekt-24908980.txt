@@ -1,7 +1,8 @@
 # Archidekt — With the grain
 # source: archidekt:24908980
 # fetched: 2026-08-11
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Toph, the First Metalbender

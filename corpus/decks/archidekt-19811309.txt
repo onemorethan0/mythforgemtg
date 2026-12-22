@@ -1,7 +1,8 @@
 # Archidekt — Dark Moon's Echo (Golbez Crystal Collector)
 # source: archidekt:19811309
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Golbez, Crystal Collector

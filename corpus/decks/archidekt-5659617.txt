@@ -2,7 +2,8 @@
 # source: archidekt:5659617
 # fetched: 2026-11-08
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 1 Game Changers (Enlightened Tutor); Bracket 1 allows 0; two-card infinite combo Cleric Class + Walking Ballista; Bracket 1 allows none
+# label_audit: fails the official Bracket 1 rules: 1 Game Changers (Enlightened Tutor); Bracket 1 allows none; two-card combo Cleric Class + Walking Ballista; Bracket 1 allows none; mass land denial (Restore Balance); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Mikaeus, the Lunarch

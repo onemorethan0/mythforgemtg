@@ -1,7 +1,8 @@
 # Archidekt — Snow Time
 # source: archidekt:4011966
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Jorn, God of Winter // Kaldring, the Rimestaff

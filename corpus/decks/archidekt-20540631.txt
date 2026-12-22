@@ -1,7 +1,8 @@
 # Archidekt — Esper Flipping Rhuls |  Y'shtola Night's Blessed Bracket 4 Combo
 # source: archidekt:20540631
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Y'shtola, Night's Blessed

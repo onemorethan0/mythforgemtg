@@ -2,6 +2,7 @@
 # source: archidekt:6363196
 # fetched: 2026-11-08
 # bracket: 1
+# bracket_legacy: 1
 
 Commander:
 1 Tetzin, Gnome Champion // The Golden-Gear Colossus

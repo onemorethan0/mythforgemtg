@@ -56,14 +56,15 @@ def test_analyze_returns_report_and_coverage(client):
     assert body["deck"]["unresolved"] == ["Not A Real Card"]
     assert 0 <= body["report"]["consistency_score"] <= 100
     assert body["semantics_coverage"]["rung1"] == 51
-    assert body["bracket_hint"].startswith("Brackets 1-2")
+    assert body["bracket_hint"] == "0 Game Changers: allowed in every bracket"
     assert body["tier"] == "T0"
     # Power Profile summary + Tier-1 resilience (default on)
     pp = body["power_profile"]
     assert 0 <= pp["consistency"] <= 100
     assert 0 <= pp["interaction"] <= 100
     assert 0 <= pp["ceiling"] <= 100
-    assert pp["bracket_hint"].startswith("Brackets 1-2")
+    assert pp["bracket_hint"] == "0 Game Changers: allowed in every bracket"
+    assert pp["bracket_rules_floor"] == 1 and pp["bracket_rules_date"] == "2026-12-14"
     assert 0.0 <= body["resilience"]["score"] <= 100.0
     assert body["resilience"]["wipe_turn"] >= 2
 
@@ -80,7 +81,7 @@ def test_analyze_flags_game_changers(client):
     deck = "30 Forest\n1 Rhystic Study\n"
     body = client.post("/analyze", json={"deck": deck, "runs": 50}).json()
     assert body["game_changers"] == ["Rhystic Study"]
-    assert "Bracket 3+" in body["bracket_hint"]
+    assert "Bracket 3 or higher" in body["bracket_hint"]
 
 
 def test_analyze_ownership(client):

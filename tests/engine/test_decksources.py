@@ -96,6 +96,9 @@ def test_archidekt_deck_parsing_respects_categories():
     fetched = parse_archidekt_deck(payload)
     assert fetched.bracket == 3
     assert "# bracket: 3" in fetched.text
+    # the site's own date travels along: label_audit reads which ladder the bracket is on from it
+    dated = parse_archidekt_deck(dict(payload, updatedAt="2026-06-25T19:09:56Z"))
+    assert "# labelled: 2026-06-25\n# bracket: 3" in dated.text
     deck = Deck.parse_text(fetched.text)
     assert deck.commanders == ["Kess, Dissident Mage"]
     names = [e.name for e in deck.entries]

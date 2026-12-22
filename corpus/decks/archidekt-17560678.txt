@@ -1,7 +1,8 @@
 # Archidekt — Helga's Brothel V3(Resilient Fun)
 # source: archidekt:17560678
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Helga, Skittish Seer

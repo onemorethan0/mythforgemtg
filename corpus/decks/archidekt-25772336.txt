@@ -1,7 +1,9 @@
 # Archidekt — Heliod-B2
 # source: archidekt:25772336
 # fetched: 2026-08-26
-# bracket: 2
+# bracket_claimed: 2
+# label_audit: fails the official Bracket 2 rules: 3 Game Changers (Gemstone Caverns, Mana Drain, Mox Opal); Bracket 2 allows none; 2 extra turns in the list; Bracket 2 decks should not plan to take more than 1
+# bracket_legacy: 2
 
 Commander:
 1 Heliod, the Radiant Dawn // Heliod, the Warped Eclipse

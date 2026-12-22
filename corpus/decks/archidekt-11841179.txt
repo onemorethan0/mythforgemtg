@@ -1,7 +1,8 @@
 # Archidekt — "What Are Those Neanderthals Doing? Can't They See I'm Spoiling Myself?"  Budget Squidward Draw + Spongebob stinks (7.22)
 # source: archidekt:11841179
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Grazilaxx, Illithid Scholar

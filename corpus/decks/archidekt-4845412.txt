@@ -1,7 +1,8 @@
 # Archidekt — Shadow Wizard Money Gang
 # source: archidekt:4845412
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Veyran, Voice of Duality

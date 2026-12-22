@@ -13,9 +13,11 @@ launches ComfyUI calls `reset()` so a build never acts on a stale "not running".
 """
 from __future__ import annotations
 
+import socket
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlsplit
 
 import requests
 
@@ -28,7 +30,22 @@ _lock = threading.Lock()
 _cache: dict = {"at": 0.0, "url": None, "found": False}
 
 
+def port_open(base: str) -> bool:
+    """Is anything listening there? Windows retries a refused local connect for ~2 s, so asking over
+    HTTP costs that much per stopped server; a local listener accepts at once, so 0.25 s settles it."""
+    u = urlsplit(base)
+    host = u.hostname or "127.0.0.1"
+    try:
+        with socket.create_connection((host, u.port or 80),
+                                      timeout=0.25 if host in ("127.0.0.1", "localhost") else 2):
+            return True
+    except OSError:
+        return False
+
+
 def _probe(port: int) -> bool:
+    if not port_open(f"http://127.0.0.1:{port}"):
+        return False
     try:
         r = requests.get(f"http://127.0.0.1:{port}/system_stats", timeout=2)
         if r.status_code == 200:

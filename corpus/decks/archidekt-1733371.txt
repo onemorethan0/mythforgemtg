@@ -1,7 +1,8 @@
 # Archidekt — Mogis, God of Group Hate
 # source: archidekt:1733371
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Mogis, God of Slaughter

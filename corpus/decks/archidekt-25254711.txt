@@ -1,7 +1,8 @@
 # Archidekt — Elvessssss
 # source: archidekt:25254711
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Thranduil, the Elvenking

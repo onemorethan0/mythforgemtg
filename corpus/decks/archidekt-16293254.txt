@@ -1,7 +1,8 @@
 # Archidekt — 6. Bear Necessities
 # source: archidekt:16293254
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Lumra, Bellow of the Woods

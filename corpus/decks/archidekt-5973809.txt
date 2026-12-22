@@ -1,7 +1,8 @@
 # Archidekt — Merman…MERMAN!!!
 # source: archidekt:5973809
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Hakbal of the Surging Soul

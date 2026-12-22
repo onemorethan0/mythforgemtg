@@ -1,7 +1,8 @@
 # Archidekt — CZ 683 | Chatterfang | The Best Token Commanders
 # source: archidekt:13631413
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Chatterfang, Squirrel General

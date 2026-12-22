@@ -2,7 +2,8 @@
 # source: archidekt:10466666
 # fetched: 2026-11-08
 # bracket_claimed: 3
-# label_audit: fails the official Bracket 3 gates: 4 Game Changers (Ancient Tomb, Cyclonic Rift, Fierce Guardianship, Rhystic Study); Bracket 3 allows 3; mass land denial (Harbinger of the Seas); Bracket 3 allows none
+# label_audit: fails the official Bracket 3 rules: 5 Game Changers (Ancient Tomb, Cyclonic Rift, Fierce Guardianship, Mana Drain, Rhystic Study); Bracket 3 allows 3; 1 fast-mana Game Changer (Ancient Tomb); Bracket 3 allows none; mass land denial (Harbinger of the Seas); Bracket 3 allows none
+# bracket_legacy: 3
 
 Commander:
 1 Hakbal of the Surging Soul

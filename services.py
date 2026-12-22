@@ -24,6 +24,7 @@ from typing import Callable, Optional
 
 import requests
 
+import klein
 from app_paths import app_path
 
 RENDER_DIR = app_path("renders")
@@ -316,21 +317,28 @@ def _list_comfyui_processes() -> "list[tuple[int, str]]":
     return procs
 
 
+def _main_comfyui_processes() -> "list[tuple[int, str]]":
+    """The main ComfyUI's processes only. The Klein instance (its own port) is a different
+    install that other tools share; the repair below must never judge or kill it."""
+    return [(pid, cmd) for pid, cmd in _list_comfyui_processes()
+            if f"--port {klein.KLEIN_PORT}" not in cmd.replace("=", " ")]
+
+
 def _comfyui_running_without_offload_fix() -> bool:
     """True iff a ComfyUI backend is running but at least one instance lacks
     --disable-async-offload (the unsafe state). Conservative: if we can't inspect
     the process list we return False so we never kill blindly."""
-    procs = _list_comfyui_processes()
+    procs = _main_comfyui_processes()
     if not procs:
         return False
     return any("disable-async-offload" not in cmd for _pid, cmd in procs)
 
 
 def _kill_comfyui_processes() -> None:
-    """Hard-kill every ComfyUI backend process (clears flagless + duplicate
+    """Hard-kill every main ComfyUI backend process (clears flagless + duplicate
     instances) so a clean one can be relaunched via _resolve_comfyui_cmd()."""
     killed = 0
-    for pid, _cmd in _list_comfyui_processes():
+    for pid, _cmd in _main_comfyui_processes():
         try:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
                            capture_output=True, text=True, timeout=15)
@@ -359,6 +367,8 @@ def _ensure_comfyui_ready(job_id: str = "", *, wait_timeout: float = 300.0,
     """
     import comfy_probe
     comfy_probe.reset()   # a (re)launch must not reuse a cached "not running"
+    if klein.is_up():
+        klein.free()      # one image model in VRAM at a time
     # Fast path: up AND launched with the offload fix → nothing to do.
     if _check_service("ComfyUI", "http://127.0.0.1:8188/system_stats") \
             and not _comfyui_running_without_offload_fix():
@@ -426,14 +436,50 @@ def _ensure_comfyui_ready(job_id: str = "", *, wait_timeout: float = 300.0,
         return False
 
 
+def _ensure_art_backend(job_id: str = "", *, model_speed: str = "", checkpoint: Optional[str] = None,
+                        art_style: str = "", wait_timeout: float = 300.0) -> dict:
+    """Start whichever ComfyUI this render needs and return ImageGen.health_check()'s dict for it.
+
+    Klein runs in its own ComfyUI and everything else in the main one. Both cannot hold a model at
+    once on a 24 GB card, so the one not in use is asked to unload. If Klein cannot start, the main
+    ComfyUI is prepared instead (ImageGen makes the same choice) and the user is told."""
+    from image_gen import ImageGen, get_all_presets
+
+    def _emit(msg: str, warning: bool = False) -> None:
+        if job_id:
+            _emit_progress(job_id, "progress", json.dumps(
+                {"step": "art", "msg": msg, **({"warning": True} if warning else {})}))
+        print(f"  [klein] {msg}", flush=True)
+
+    required = (get_all_presets().get(art_style) or {}).get("required_checkpoint_type") or ""
+    if klein.wants_klein(model_speed, checkpoint, required):
+        with _comfyui_start_lock:
+            hit = klein.start(wait_timeout=min(wait_timeout, 180.0), emit=_emit)
+        if hit:
+            main = "http://127.0.0.1:8188"
+            if hit["base"] != main and _check_service("ComfyUI", f"{main}/system_stats"):
+                klein.free(main)
+            return {"ok": True, "reachable": True, "has_ckpt": True, "base_url": hit["base"],
+                    "message": "FLUX 3 Klein ready.", "hint": ""}
+        _emit("⚠ FLUX 3 Klein is not available — using FLUX.1 dev for this run.", warning=True)
+    _ensure_comfyui_ready(job_id, wait_timeout=wait_timeout)
+    return ImageGen.health_check()
+
+
 def _start_comfyui() -> None:
-    """Start ComfyUI at server startup if it isn't already running.
+    """Start the default image engine at server startup if it isn't already running.
+
+    That is FLUX 3 Klein's ComfyUI where it is installed. The main ComfyUI then starts only when
+    a render, animation or 3D model asks for it.
 
     Thin wrapper over _ensure_comfyui_ready(); the heavy lifting (locating the
     install, launching, polling) lives there so builds can reuse it.
     """
     import comfy_probe
     comfy_probe.reset()   # a (re)launch must not reuse a cached "not running"
+    if klein.start(emit=lambda m: print(f"  [klein] {m}", flush=True)):
+        print("  [OK] FLUX 3 Klein ready", flush=True)
+        return
     if _ensure_comfyui_ready():
         print("  [OK] ComfyUI ready", flush=True)
 
@@ -541,14 +587,12 @@ def _wait_for_comfyui_unload(job_id: str = "") -> bool:
     Tell ComfyUI to unload all models, then wait for VRAM to actually clear.
     Returns True if VRAM freed, False if timed out or ComfyUI offline.
     """
-    try:
-        requests.post(
-            "http://127.0.0.1:8188/free",
-            json={"unload_models": True, "free_memory": True},
-            timeout=8,
-        )
-    except Exception:
+    bases = [b for b in ("http://127.0.0.1:8188", klein.KLEIN_BASE)
+             if _check_service("ComfyUI", f"{b}/system_stats")]
+    if not bases:
         return False  # ComfyUI offline — nothing to free
+    for base in bases:
+        klein.free(base)
 
     # Use the LLM-clear threshold here: after unloading FLUX we want plenty
     # of headroom for the LLM that's about to load.

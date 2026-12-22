@@ -1,7 +1,8 @@
 # Archidekt — Thick Thighs End Lives
 # source: archidekt:25777690
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 High Perfect Morcant

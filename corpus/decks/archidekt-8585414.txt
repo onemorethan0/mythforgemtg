@@ -2,6 +2,7 @@
 # source: archidekt:8585414
 # fetched: 2026-11-08
 # bracket: 1
+# bracket_legacy: 1
 
 Commander:
 1 Wick, the Whorled Mind

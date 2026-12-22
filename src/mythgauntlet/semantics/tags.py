@@ -562,6 +562,15 @@ _CAST_TREASURE_RE = re.compile(  # magecraft / cast-trigger that makes a Treasur
 _CAST_DAMAGE_RE = re.compile(rf"deals? (\d+) damage to {_PLAYER_DAMAGE}")  # Guttersnipe per cast
 _SCALING_BURN_RE = re.compile(  # Fireball / Blaze / Comet Storm finisher (must reach a player)
     rf"deals? x damage (?:to {_PLAYER_DAMAGE}|divided[^.]{{0,60}}any (?:number of )?target)")
+# The same finisher in the wordings above misses (2026-12-21: the mentor told an Exsanguinate +
+# Torment of Hailfire deck it had "0 finishers"). ROLE-ONLY: tier0 does not spend it. Read only on
+# a card with {X} in its cost, so "loses X life, where X is ..." on a trigger is not one, and
+# "each player loses X life" (Death Cloud) is symmetrical, so it is left out.
+_SCALING_DRAIN_RE = re.compile(
+    r"each opponent loses (?:(?:two|three|four|five) times |twice )?x life"
+    r"|target (?:player|opponent) loses x life"
+    r"|deals? (?:(?:two|three|four|five) times |twice )?x damage to each of (?:them|up to x targets)"
+    r"|repeat the following process x times\. each opponent loses \d+ life", re.IGNORECASE)
 _COST_REDUCE_RE = re.compile(  # your instant/sorcery spells cost {N} less
     r"(?:instant and sorcery|noncreature|instant, sorcery)[^.]{0,25}spells?[^.]{0,25}"
     r"cost \{(\d+)\} less|spells you cast cost \{(\d+)\} less")
@@ -1394,6 +1403,8 @@ def _analyze_uncached(card: Card) -> EffectVector:
         impulse_engine=impulse_engine,
         alt_win=bool(_ALT_WIN_RE.search(text)),
         extra_combat=bool(_EXTRA_COMBAT_RE.search(text)),
+        scaling_drain="{X}" in (card.mana_cost_str or "") and bool(
+            _SCALING_DRAIN_RE.search(" ".join(text.split()))),
         team_anthem=_team_anthem(text),
         impact=impact,
     )

@@ -1,7 +1,8 @@
 # Archidekt — Mono Blue Shenanigans
 # source: archidekt:24043950
 # fetched: 2026-10-01
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Urza, Lord High Artificer

@@ -1,7 +1,9 @@
 # Archidekt — Sally Sparrow, Haunted One
 # source: archidekt:24759509
 # fetched: 2026-07-28
-# bracket: 1
+# bracket_claimed: 1
+# label_audit: fails the official Bracket 1 rules: 1 Game Changers (Displacer Kitten); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Haunted One

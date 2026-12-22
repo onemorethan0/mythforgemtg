@@ -2,6 +2,7 @@
 # source: archidekt:9194875
 # fetched: 2026-11-08
 # bracket: 5
+# bracket_legacy: 5
 
 Commander:
 1 Kinnan, Bonder Prodigy

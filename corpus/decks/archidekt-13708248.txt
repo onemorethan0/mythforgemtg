@@ -1,7 +1,8 @@
 # Archidekt — Evil Omo Landfall Alt Wincons
 # source: archidekt:13708248
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Omo, Queen of Vesuva

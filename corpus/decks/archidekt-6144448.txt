@@ -1,7 +1,8 @@
 # Archidekt — Zendikar's End
 # source: archidekt:6144448
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Ulalek, Fused Atrocity

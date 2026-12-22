@@ -1,7 +1,8 @@
 # Archidekt — Idea/Intent
 # source: archidekt:4268310
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Zimone and Dina

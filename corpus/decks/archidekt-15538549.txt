@@ -1,7 +1,8 @@
 # Archidekt — Noch ein Pfefferminzblättchen
 # source: archidekt:15538549
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Wilson, Refined Grizzly

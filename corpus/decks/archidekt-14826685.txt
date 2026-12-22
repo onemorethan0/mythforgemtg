@@ -1,7 +1,8 @@
 # Archidekt — Space Abacus - Inspirit Flagship Vessel
 # source: archidekt:14826685
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Jean-Luc Picard, Luminary

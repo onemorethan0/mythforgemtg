@@ -51,10 +51,11 @@ from deck_builder import (
     compute_stats,
 )
 from image_gen import ImageGen
+from klein import DEFAULT_MODEL_SPEED
 from playstyle import PLAYSTYLES, get_slot_adjustments, resolve_themes
 from services import (
     _comfyui_vram_free_gb,
-    _ensure_comfyui_ready,
+    _ensure_art_backend,
     _wait_for_comfyui_unload,
     _wait_for_ollama_evict,
 )
@@ -108,7 +109,7 @@ def generate_list(req: GenerateListRequest):
         playstyle_label=ps_label, bracket=req.bracket, owned=owned,
         card_source=source, partner_count=len(partners),
         partner_names=[p.get("name", "") for p in partners])
-    # Bracket 1-2: keep game-ending combos out (engine-driven, degrades to a no-op if the
+    # Brackets 1-3: keep combos out (engine-driven, degrades to a no-op if the
     # strength engine is down). See bracket_repair for the measurement behind this.
     repair = bracket_repair.repair_build(builder, profile, card, partners, req.bracket)
     deck = list(builder._deck) if repair["passes"] else deck
@@ -305,7 +306,7 @@ class StyleSampleEntry(BaseModel):
 class StyleSampleRequest(BaseModel):
     samples:      List[StyleSampleEntry]
     art_style:    str = "mtg_fantasy"
-    model_speed:  str = "quality"
+    model_speed:  str = DEFAULT_MODEL_SPEED
     checkpoint:   Optional[str] = None
     llm_model:    Optional[str] = None   # which LLM to evict (it just ran the text preview)
     gen_settings: Optional[GenSettingsModel] = None
@@ -318,8 +319,10 @@ def _run_style_sample(job_id: str, req: StyleSampleRequest):
     job = _jobs[job_id]
     out_dir = _STYLE_SAMPLE_DIR / job_id
     try:
-        if not _ensure_comfyui_ready(wait_timeout=240.0):
-            job.update(status="error", error="ComfyUI is not running and could not be started.")
+        health = _ensure_art_backend(model_speed=req.model_speed, checkpoint=req.checkpoint,
+                                     art_style=req.art_style, wait_timeout=240.0)
+        if not health["ok"]:
+            job.update(status="error", error=health["message"])
             return
         from themer import OLLAMA_MODEL as _DEF
         _wait_for_ollama_evict(req.llm_model or _DEF)

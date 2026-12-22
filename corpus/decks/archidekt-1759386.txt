@@ -1,7 +1,8 @@
 # Archidekt — [B4] Abzan Lifegain
 # source: archidekt:1759386
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Ikra Shidiqi, the Usurper

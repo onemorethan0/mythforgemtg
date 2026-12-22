@@ -1,7 +1,8 @@
 # Archidekt — Henzle Kenzle Marie
 # source: archidekt:4109307
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Henzie "Toolbox" Torre

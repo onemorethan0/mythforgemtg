@@ -2,7 +2,8 @@
 # source: archidekt:2758885
 # fetched: 2026-11-08
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 1 Game Changers (Seedborn Muse); Bracket 1 allows 0
+# label_audit: fails the official Bracket 1 rules: 1 Game Changers (Seedborn Muse); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Kenrith, the Returned King

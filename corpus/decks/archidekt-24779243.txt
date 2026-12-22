@@ -2,7 +2,8 @@
 # source: archidekt:24779243
 # fetched: 2026-07-28
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: two-card infinite combo Chatterfang, Squirrel General + Pitiless Plunderer; Bracket 2 allows none
+# label_audit: fails the official Bracket 2 rules: two-card combo Chatterfang, Squirrel General + Pitiless Plunderer (and 2 more); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Witherbloom, the Balancer

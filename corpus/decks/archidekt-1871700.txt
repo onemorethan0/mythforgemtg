@@ -1,7 +1,8 @@
 # Archidekt — Mono Green Flash Stompy - Yeva, Nature's Herald
 # source: archidekt:1871700
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Yeva, Nature's Herald

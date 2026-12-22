@@ -1,7 +1,8 @@
 # Archidekt — Raffine, Crawling
 # source: archidekt:4671862
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Raffine, Scheming Seer

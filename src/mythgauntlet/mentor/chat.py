@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 
 import requests
 
+from mythgauntlet.mentor import coach
 from mythgauntlet.mentor import gate as gate_mod
 from mythgauntlet.mentor import verdicts
 from mythgauntlet.mentor.tools import MentorContext, ToolResult, TOOL_SCHEMAS, call_tool
@@ -175,6 +176,12 @@ restriction-limited. A type under not_applicable_types (spells, when the deck ha
 is never a gap and never a reason to suggest counterspells. Use its counts_by_type for any \
 count, never count list items.
 
+deck_coach gives a finished answer to a question about the whole deck (what to improve, \
+what beats it, its combos, how to play it, its bracket). It is the one source allowed to name \
+cards the player does NOT own, and only the ones it lists, always said to be not in their \
+collection. Its adds are chosen by the job they do, not simulated: never claim they were \
+measured.
+
 Tool results are NOT carried from one question to the next: a follow-up ("which cards \
 do the most work?", "why?") needs its own tool call this turn even when an earlier \
 answer in the conversation covered the same ground. Call the tool again, and never say \
@@ -293,6 +300,8 @@ def _strip(text: str) -> str:
     body = re.sub(r"[ \t\f\v]+", " ", body)
     body = re.sub(r" ?\n ?", "\n", body)
     body = re.sub(r"\n{3,}", "\n\n", body)
+    body = re.sub(r"\*\*(\S(?:[^*\n]*\S)?)\*\*", r"\1", body)      # the panel shows plain text
+    body = body.replace("noncreature_removal", "noncreature removal")
     return body.strip()
 
 
@@ -597,7 +606,8 @@ def _question_card_names(question: str, known_names) -> list[str]:
     return found
 
 
-def _prefetch_role_table(ctx, question, tool_trace, all_results, messages) -> bool:
+def _prefetch_role_table(ctx, question, tool_trace, all_results, messages,
+                         swap: bool = True) -> bool:
     """A role-count question ("what does my deck need most", "how many removal spells do I run
     vs the target") is answered from get_deck_stats' role_summary, so fetch it before the model
     writes a word. Live 2026-10-18 qwen3:14b called get_deck_stats and then answered about the
@@ -618,7 +628,8 @@ def _prefetch_role_table(ctx, question, tool_trace, all_results, messages) -> bo
         nudge = (_ROLE_NUDGE_BROAD if verdicts.is_broad_role_question(question)
                  else _ROLE_NUDGE_NARROW)
         messages.append({"role": "user", "content": nudge + gate_mod.role_summary_lines(summary)})
-        _prefetch_role_swap(ctx, question, summary, tool_trace, all_results, messages)
+        if swap:
+            _prefetch_role_swap(ctx, question, summary, tool_trace, all_results, messages)
     return True
 
 
@@ -774,6 +785,26 @@ def _synergy_absence_answer(ctx, cards: list[dict]) -> str:
     return "\n\n".join(parts)
 
 
+def _synergy_present_answer(question: str, tool_trace: list) -> str:
+    """The lens's own finding for each card a synergy question names, or "" when it has none."""
+    if not _SYNERGY_Q_RE.search(question):
+        return ""
+    q, parts = question.casefold(), []
+    for rec in tool_trace:
+        d = rec.result_data
+        syn = d.get("commander_synergy") if isinstance(d, dict) else None
+        if rec.name != "lookup_card" or not syn or not syn.get("reason") \
+                or (d.get("name") or "").casefold() not in q:
+            continue
+        who = " and ".join(c["name"] for c in d.get("commanders") or [])
+        text = (f"Yes, {d['name']} works directly with {who or 'your commander'}: "
+                f"{syn['reason'].rstrip('.')}. {d['name']} reads: "
+                f"\"{(d.get('oracle_text') or '').strip()}\"")
+        if text not in parts:
+            parts.append(text)
+    return "\n\n".join(parts)
+
+
 _VERDICT_Q_RE = re.compile(
     r"\b(?:weak(?:est)?|worst|under-?perform\w*|strongest|best cards?|mvps?|dead cards?|"
     r"what (?:should|do|would|can) i cut|cut first|weak links?)\b", re.IGNORECASE)
@@ -916,8 +947,6 @@ def _prefetch_commander_synergy(ctx, question, tool_trace, all_results, messages
                                              result_data=result.data))
             data = result.data
         syn = (data or {}).get("commander_synergy") if isinstance(data, dict) else None
-        if not syn:
-            continue
         if not syn:
             if ((data or {}).get("found") and _SYNERGY_Q_RE.search(question)
                     and name not in {c.name for c in _commanders(ctx)}):
@@ -1087,9 +1116,122 @@ def _lookup_mistyped_cards(ctx, reasons, tool_trace, all_results, messages) -> l
     return names
 
 
+def _coach_topic(ctx, question: str) -> str | None:
+    """The whole-deck topic mentor/coach.py answers for this question, or None."""
+    if gate_mod.RULE_NUM_RE.search(question or ""):
+        return None
+    cmds = {c.name for c in _commanders(ctx)}
+    named = [n for n in _question_card_names(question, ctx.all_card_names) if n not in cmds]
+    return coach.topic_for(question, names_card=bool(named))
+
+
+_COACH_NOTE = (
+    "Answer from the deck_coach brief above. It already holds the measured facts and the concrete "
+    "next steps, so keep every point and every card name in it, keep its order, and say it in your "
+    "own friendly words. Do not add cards, numbers or weaknesses of your own. If it says the player "
+    "does not own a card, say so too. If the question asks for something the brief does not cover, "
+    "say what you do not know.")
+
+
+def _prefetch_coach(ctx, topic, question, tool_trace, all_results, messages) -> dict | None:
+    """Run the coach for a whole-deck question before the model writes. Its brief is a complete
+    answer on its own, so the turn can no longer end empty: `_coached` falls back to it."""
+    args = {"topic": topic}
+    call = {"id": "auto-coach", "type": "function",
+            "function": {"name": "deck_coach", "arguments": json.dumps(args)}}
+    result = call_tool(ctx, "deck_coach", {**args, "question": question})
+    if not (result.data or {}).get("brief"):
+        return None
+    other = next((t for t in coach.topics_in(question) if t != topic), None)
+    if other and topic != coach.TROUBLE:
+        # two questions in one: both briefs, in the order they were asked
+        more = call_tool(ctx, "deck_coach", {"topic": other, "question": question})
+        if (more.data or {}).get("brief"):
+            pair = [dict(result.data), dict(more.data)]
+            if coach.IMPROVE in (topic, other):         # the improve brief says it in full
+                for p in pair:
+                    p["brief"] = p["brief"].split("\n\nWhere to start: ")[0]
+            if coach.topics_in(question)[0] == other:
+                pair.reverse()
+            merged = {k: pair[0][k] + pair[1][k] for k in ("anchors", "not_owned", "whole_names")}
+            result = dataclasses.replace(
+                result, card_names=result.card_names | more.card_names,
+                data={**result.data, **merged, "brief": pair[0]["brief"] + "\n\n" + pair[1]["brief"],
+                      "facts": [p["facts"] for p in pair]})
+    messages.append({"role": "assistant", "content": "", "tool_calls": [call]})
+    all_results.append(result)
+    tool_trace.append(ToolCallRecord(name="deck_coach", args=args, result_data=result.data))
+    messages.append({"role": "tool", "tool_call_id": call["id"], "content": result.data["brief"]})
+    messages.append({"role": "user", "content": _COACH_NOTE})
+    if topic == coach.IMPROVE:
+        # In the trace only: the panel offers "Run full swap search" from an unavailable lookup.
+        axis = _analysis_axis(ctx)
+        if axis:
+            measured = call_tool(ctx, "get_measured_swaps", {"axis": axis})
+            tool_trace.append(ToolCallRecord(name="get_measured_swaps", args={"axis": axis},
+                                             result_data=measured.data))
+    return result.data
+
+
+def _analysis_axis(ctx) -> str | None:
+    from mythgauntlet.mentor import tools as tools_mod
+    from mythgauntlet.ratings import advisor
+    try:
+        return advisor.weakest_axis(tools_mod._analysis_for(ctx))
+    except Exception:       # noqa: BLE001 - only decides whether a button is offered
+        return None
+
+
+# A question that adds a condition the brief knows nothing about still goes to the model.
+_CONDITION_RE = re.compile(
+    r"\$|\b(?:budget|cheap\w*|afford|price|cost|under|less\s+than|only|without|instead|unless|but|"
+    r"because|if|when|since|except|besides|rather|theme\w*|flavou?r|friend\w*|why|explain|compare\w*)\b",
+    re.I)
+_MONEY_RE = re.compile(r"\$|\b(?:budget|cheap\w*|afford|price|buying|spend\w*)\b", re.I)
+_PLAIN_WORDS = 16
+_NO_ANSWER_RE = re.compile(
+    r"\b(?:don'?t|do\s+not)\s+have\s+enough\b|\bnot\s+enough\s+(?:information|data)\b", re.I)
+
+
+def _ships_as_written(question: str, brief: dict) -> bool:
+    """Whether the coach's brief IS the answer. Live 2026-12-21 qwen3:14b reworded nine of them:
+    no fact gained, and three went wrong ("Smaug or Wicked Worm" for the card Smaug, Wicked Worm;
+    "Bracket 2 doesn't allow any combos"; a combo said to win on the deck's average turn)."""
+    if brief["topic"] == coach.TROUBLE:         # "...when I'm ahead", "why ..." describe the complaint
+        return not _MONEY_RE.search(question)
+    return (len(question.split()) <= _PLAIN_WORDS and not _CONDITION_RE.search(question)
+            and len(coach.topics_in(question)) <= 2)
+
+
+def _goal_help(ctx, question: str, tool_trace: list, all_results: list) -> str:
+    """For each goal no measured swap was found for, the cards that usually help with it (live
+    2026-12-21: "faster or more resilient?" took two minutes and ended at "no measured
+    improvement"). Licensed like any tool result; "" when a swap was found or nothing fits."""
+    if getattr(ctx, "resolved", None) is None:
+        return ""
+    found = _swap_data_by_axis(tool_trace)
+    empty = [ax for ax in _goal_axes(question) if not (found.get(ax) or {}).get("improving_swap_found")]
+    b = coach.axis_brief(ctx, empty) if empty else None
+    if b is None or not b.text:
+        return ""
+    all_results.append(ToolResult(data={"brief": b.text}, card_names=frozenset(b.card_names)))
+    return b.text
+
+
+def _coached(draft: str, brief: dict | None, lead: str = "") -> str:
+    """The draft when it kept the brief's substance, else the brief itself. Never both: two
+    versions of one answer read as a contradiction. `lead` (the role table, for a question that
+    also asks for counts) goes in front of the brief."""
+    if brief is None:
+        return draft
+    shaped = coach.Brief(brief["topic"], brief["brief"], whole_names=list(brief.get("whole_names") or []), anchors=list(brief.get("anchors") or []),
+                         not_owned=list(brief.get("not_owned") or []))
+    return draft if coach.covers(draft, shaped) else lead + brief["brief"]
+
+
 def _limits(tool_trace: list, max_tokens: int) -> tuple[int, int]:
     """(max_tokens, max_chars) for this turn: widened once get_power_profile has run."""
-    if any(t.name == "get_power_profile" for t in tool_trace):
+    if any(t.name in ("get_power_profile", "deck_coach") for t in tool_trace):
         return max(max_tokens, PROFILE_MAX_TOKENS), gate_mod.MAX_CHARS_PROFILE
     return max_tokens, gate_mod.MAX_CHARS
 
@@ -1146,6 +1288,30 @@ def ask(
     temperature: float = DEFAULT_TEMPERATURE,
     max_tokens: int = DEFAULT_MAX_TOKENS,
 ) -> MentorReply:
+    """`_ask`, except that a whole-deck question is still answered when the model is not running:
+    the coach's brief needs no LLM. Any other question raises `LLMUnavailable` as before."""
+    tool_trace: list[ToolCallRecord] = []
+    try:
+        return _ask(ctx, question, history, tool_trace, model=model, temperature=temperature,
+                    max_tokens=max_tokens)
+    except LLMUnavailable:
+        brief = next((t.result_data for t in tool_trace if t.name == "deck_coach"), None)
+        if brief is None:
+            raise
+        return MentorReply(text=brief["brief"], gated=True, tool_trace=tool_trace,
+                           gate_rejections=[])
+
+
+def _ask(
+    ctx: MentorContext,
+    question: str,
+    history: list[dict] | None,
+    tool_trace: list,
+    *,
+    model: str,
+    temperature: float,
+    max_tokens: int,
+) -> MentorReply:
     """Run the tool loop for one question, then gate the draft before returning it.
 
     `history` is prior turns as OpenAI-shaped messages (user/assistant only -- no tool
@@ -1158,7 +1324,6 @@ def ask(
     messages.extend(_sanitize_history(history))
     messages.append({"role": "user", "content": question})
 
-    tool_trace: list[ToolCallRecord] = []
     all_results: list[ToolResult] = []
     known_names = ctx.all_card_names
     # A card the PLAYER names is the subject of the question, so its real text is always looked
@@ -1170,12 +1335,32 @@ def ask(
     _prefetch_commander_synergy(ctx, question, tool_trace, all_results, messages)
     _prefetch_question_rules(ctx, question, tool_trace, all_results, messages)
     # the question as the role table and gate check 15 read it: "out of gas" is a draw question
+    topic = _coach_topic(ctx, question)
+    if topic == coach.OVERVIEW and _SCOUT_Q_RE.search(question) and getattr(ctx, "scout", None):
+        topic = None        # the full scouting report is cached: it says more than the overview
     role_q = ((question + " Do I run enough card draw? What should I add?")
-              if _OUT_OF_GAS_RE.search(question) else question)
-    _prefetch_role_table(ctx, role_q, tool_trace, all_results, messages)
+              if topic is None and _OUT_OF_GAS_RE.search(question) else question)
+    # the coach's brief names adds and cuts itself, so its turn skips the re-simulated role swap
+    _prefetch_role_table(ctx, role_q, tool_trace, all_results, messages, swap=topic is None)
     _prefetch_castability(ctx, question, tool_trace, all_results, messages)
-    _prefetch_card_verdicts(ctx, question, tool_trace, all_results, messages)
-    _prefetch_scouting_report(ctx, question, tool_trace, all_results, messages)
+    brief = None
+    if topic is not None:
+        # The coach covers these; the verdict list used to hijack "weak against" and "strongest
+        # combos" (live 2026-11-11: answered with the deck's weakest cards).
+        brief = _prefetch_coach(ctx, topic, question, tool_trace, all_results, messages)
+        if brief is not None and _ships_as_written(question, brief):
+            ready = _with_card_types(
+                gate_mod.ClaimBudget.from_tool_results(all_results, known_names), ctx)
+            table = (gate_mod.role_table_paragraph(ready.role_summary) + "\n\n"
+                     if ready.role_summary and verdicts.is_role_question(role_q) else "")
+            text = table + brief["brief"]
+            if not gate_mod.check(text, ready, question=role_q,
+                                  max_chars=_limits(tool_trace, max_tokens)[1]):
+                return MentorReply(text=text, gated=True, tool_trace=tool_trace,
+                                   gate_rejections=[])
+    if brief is None:
+        _prefetch_card_verdicts(ctx, question, tool_trace, all_results, messages)
+        _prefetch_scouting_report(ctx, question, tool_trace, all_results, messages)
 
     nudged = False
     swap_nudged = False
@@ -1187,7 +1372,7 @@ def ask(
         tool_calls = msg.get("tool_calls") or []
         if not tool_calls:
             draft = _strip(msg.get("content") or "")
-            owed = [] if fallback_forced else _owed_fallback_axes(question, tool_trace)
+            owed = [] if fallback_forced or brief is not None else _owed_fallback_axes(question, tool_trace)
             if owed:
                 # D2 residual (found 2026-10-01 running the bench against main): with no cached full
                 # search qwen3:14b stops at "run Advise" after get_measured_swaps says available
@@ -1210,7 +1395,7 @@ def ask(
                     messages.append({"role": "assistant", "content": draft})
                     messages.append({"role": "user", "content": _LOOKUP_NUDGE})
                     continue
-                if (not swap_nudged and _wants_a_swap(question)
+                if (not swap_nudged and brief is None and _wants_a_swap(question)
                         and not _has_swap_answer(tool_trace)):
                     swap_nudged = True
                     messages.append({"role": "assistant", "content": draft})
@@ -1279,6 +1464,9 @@ def ask(
         draft = _strip(msg.get("content") or "")
 
     tokens, chars = _limits(tool_trace, max_tokens)
+    helps = _goal_help(ctx, question, tool_trace, all_results) if brief is None else ""
+    if helps:
+        chars = max(chars, gate_mod.MAX_CHARS_PROFILE)
     budget = gate_mod.ClaimBudget.from_tool_results(all_results, known_names)
     budget = _with_card_types(budget, ctx)
     gate_rejections: list[tuple[str, list[str]]] = []
@@ -1291,9 +1479,16 @@ def ask(
     if absent and _commanders(ctx) and _NO_COMMANDER_INFO_RE.search(draft):
         draft = _synergy_absence_answer(ctx, absent)
 
+    lead = (gate_mod.role_table_paragraph(budget.role_summary) + "\n\n"
+            if budget.role_summary and verdicts.is_role_question(role_q) else "")
     for attempt in range(MAX_GATE_ATTEMPTS):
+        if helps and _NO_ANSWER_RE.search(draft):
+            draft = ""              # "I don't have enough information", over advice we do have
         draft = _complete_dual(question, tool_trace, draft)
         draft = _verdict_paragraph(question, tool_trace, draft)
+        draft = _coached(draft, brief, lead)
+        if helps and helps not in draft:
+            draft = (draft.rstrip() + "\n\n" + helps).strip()
         if absent and _commanders(ctx) and _NO_COMMANDER_INFO_RE.search(draft):
             draft = _synergy_absence_answer(ctx, absent)
         reasons = gate_mod.check(draft, budget, question=role_q, max_chars=chars)
@@ -1302,6 +1497,12 @@ def ask(
                                gate_rejections=gate_rejections)
         gate_rejections.append((draft, reasons))
         if attempt == MAX_GATE_ATTEMPTS - 1:
+            # A whole-deck question always has a true, complete answer in hand.
+            if brief is not None:
+                for text in (lead + brief["brief"], brief["brief"]):
+                    if not gate_mod.check(text, budget, question=role_q, max_chars=chars):
+                        return MentorReply(text=text, gated=True, tool_trace=tool_trace,
+                                           gate_rejections=gate_rejections)
             # Check 15 is the one rejection the turn already holds a complete, licensed cure for:
             # the role table itself. Shipping "I couldn't answer" over a table we have would be
             # worse than prepending it, so the last draft gets the table in front (same idiom
@@ -1310,6 +1511,16 @@ def ask(
                 completed = gate_mod.role_table_paragraph(budget.role_summary) + "\n\n" + draft
                 if not gate_mod.check(completed, budget, question=role_q, max_chars=chars):
                     return MentorReply(text=completed, gated=True, tool_trace=tool_trace,
+                                       gate_rejections=gate_rejections)
+            # What the tools measured, without the model's prose, beats "I couldn't answer": each of
+            # these is a templated sentence over this turn's own results, checked like any draft.
+            licensed = [_verdict_paragraph(question, tool_trace, "").strip(), lead.strip(),
+                        _synergy_present_answer(question, tool_trace)]
+            if absent and _commanders(ctx):
+                licensed.append(_synergy_absence_answer(ctx, absent))
+            for text in licensed:
+                if text and not gate_mod.check(text, budget, question=role_q, max_chars=chars):
+                    return MentorReply(text=text, gated=True, tool_trace=tool_trace,
                                        gate_rejections=gate_rejections)
             # Length is the other rejection with a complete cure in hand: when it is the ONLY
             # reason, every faithfulness check already passed, so the draft is true and just too

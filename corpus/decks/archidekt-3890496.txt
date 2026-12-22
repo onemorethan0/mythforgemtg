@@ -1,7 +1,8 @@
 # Archidekt — *Retired*Sythis, Harvest's Hand $100ish Budget Deck
 # source: archidekt:3890496
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Sythis, Harvest's Hand

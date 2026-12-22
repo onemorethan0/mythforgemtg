@@ -2,6 +2,7 @@
 # source: archidekt:4300688
 # fetched: 2026-11-08
 # bracket: 2
+# bracket_legacy: 2
 
 Commander:
 1 Zimone and Dina

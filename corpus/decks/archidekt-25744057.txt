@@ -2,7 +2,8 @@
 # source: archidekt:25744057
 # fetched: 2026-08-26
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 3 Game Changers (Enlightened Tutor, Mystical Tutor, Worldly Tutor); Bracket 1 allows 0
+# label_audit: fails the official Bracket 1 rules: 3 Game Changers (Enlightened Tutor, Mystical Tutor, Worldly Tutor); Bracket 1 allows none; two-card combo Officious Interrogation + Mechanized Production; Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Morska, Undersea Sleuth

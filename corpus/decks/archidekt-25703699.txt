@@ -1,7 +1,8 @@
 # Archidekt — You're My Boy, Blue
 # source: archidekt:25703699
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Uyo, Silent Prophet

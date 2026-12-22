@@ -1,7 +1,8 @@
 # Archidekt — Doctor Doom, King of Latveria
 # source: archidekt:19080297
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Doctor Doom, King of Latveria

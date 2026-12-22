@@ -1,7 +1,8 @@
 # Archidekt — ALICE THE DINO
 # source: archidekt:25778027
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Gishath, Sun's Avatar

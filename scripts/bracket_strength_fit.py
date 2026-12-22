@@ -1,6 +1,7 @@
 """Fit the bracket strength model (ratings/strength_model.py) to player-labelled decks.
 
     python scripts/bracket_strength_fit.py --collect          # sweep labelled decks -> cache
+    python scripts/bracket_strength_fit.py --refresh-rules    # labels + rules changed, decks did not
     python scripts/bracket_strength_fit.py                    # CV report from the cache
     python scripts/bracket_strength_fit.py --bake             # fit on all rows, write the block
     python scripts/bracket_strength_fit.py --check            # exit 1 if the baked model drifted
@@ -8,14 +9,22 @@
 COLLECT runs the live pipeline -- `analyze_deck` with the FULL compiled semantics store,
 resilience on, and the real Commander Spellbook combo lookup (cached by decklist hash) -- so
 the model is fitted on exactly the numbers the engine produces at runtime. Each row keeps the
-model's input features, the player label, and the gate inputs `_place_by_strength` needs
-(official floor, cEDH combo signal, combat kill rate), so the CV report scores the REAL
-placement rule, not a re-implementation of it.
+model's input features, the player label, and the deck's floor (`estimate_bracket`: the official
+card rules, then the combo / go-off expectations), so the CV report scores the live rule.
+
+REFRESH-RULES re-reads what a rules change moves -- the label in the deck file, the Game Changer
+count, the floor -- and keeps every simulated number, then simulates only labelled decks the
+cache lacks. A label or card-list change does not need the full sweep.
 
 FIT is ridge regression of the label on the standardised features (closed form, numpy only),
 then four cut points chosen on the training fold by coordinate ascent to maximise BALANCED
-recall (mean per-bracket recall), so the small B1 class is not swallowed by B2/B3. CV is stratified 5-fold. The label is the builder's own Archidekt bracket:
-self-reported consensus, not ground truth (see scripts/bracket_accuracy.py).
+recall (mean per-bracket recall), so a small class is not swallowed by its neighbours. CV is
+stratified 5-fold. The label is the builder's own Archidekt bracket: self-reported consensus, not
+ground truth (see scripts/bracket_accuracy.py).
+
+READ BRACKET 4 WITH CARE. No player has labelled a deck under the 2026-12-14 ladder yet: a 4 here
+is an old 3 whose cards are only legal from 4 up (`label_audit.translate`), so the floor finds
+every one of them and Bracket 4 recall is true by construction. Refit when players have relabelled.
 
 NOT CI-SAFE: needs the card store, the compiled CCM store and (first run) network for
 Spellbook. ~25 min with 12 workers.
@@ -63,7 +72,6 @@ def _row(item: tuple[str, int]) -> dict | None:
     from mythgauntlet.model.deck import Deck, resolve
     from mythgauntlet.ratings import manabase
     from mythgauntlet.ratings.analysis import analyze_deck
-    from mythgauntlet.ratings.bracket import _fast_two_card_combo
     from mythgauntlet.sim.tier0 import DEFAULT_ANALYZE_TURNS, SimConfig
     path, label = Path(item[0]), item[1]
     try:
@@ -84,10 +92,9 @@ def _row(item: tuple[str, int]) -> dict | None:
             manabase=manabase.analyze(resolved.cards, resolved.commanders).consistency,
         )
         return {"deck": path.name, "label": label, "features": feats,
-                "floor": a.bracket.floor, "speed_kill_rate": r.goldfish_kill_rate,
-                "cedh_combo": _fast_two_card_combo(0, a.combo_profile),
-                "combos_checked": combo_report is not None and not failed,
-                "shipped_bracket": a.bracket.bracket}
+                "floor": a.bracket.floor, "rules_floor": a.bracket.rules_floor,
+                "go_off": a.go_off.goes_off,
+                "combos_checked": combo_report is not None and not failed}
     except Exception as exc:  # noqa: BLE001
         return {"error": f"{path.name}: {exc}"}
 
@@ -113,6 +120,43 @@ def collect(workers: int) -> None:
     print(f"collected -> {CACHE}")
 
 
+def refresh_rules(workers: int) -> None:
+    from bracket_accuracy import labelled_decks, real_combo_lookup
+    from mythgauntlet.data.label_audit import facts_of
+    from mythgauntlet.data.spellbook import winning_combos
+    from mythgauntlet.model.deck import Deck, resolve
+    from mythgauntlet.ratings.bracket import expected_floor
+    from mythgauntlet.bracket_rules import rules_floor
+    _init()
+    cached = {r["deck"]: r for r in load_rows()}
+    rows, missing = [], []
+    for path, label in labelled_decks():
+        row = cached.get(path.name)
+        if row is None:
+            missing.append((str(path), label))
+            continue
+        resolved = resolve(Deck.parse_text(path.read_text(encoding="utf-8")), _DB)
+        report, _failed = real_combo_lookup(resolved, path.name, any_age=True)
+        facts = facts_of(resolved, report)
+        official = rules_floor(facts)
+        combos = len(winning_combos(report)) if report is not None else 0
+        row["label"], row["rules_floor"] = label, official
+        row["features"]["gc"] = float(len(facts.game_changers))
+        row["floor"] = max(official, expected_floor(
+            combos + len(facts.two_card_combos or ()), row["go_off"], row["features"]["avg_kill_turn"]))
+        rows.append(row)
+    if missing:
+        print(f"simulating {len(missing)} labelled decks the cache lacks", flush=True)
+        with ProcessPoolExecutor(max_workers=workers, initializer=_init) as ex:
+            for new in ex.map(_row, missing):
+                if new and "error" in new:
+                    print("FAILED", new["error"], flush=True)
+                elif new:
+                    rows.append(new)
+    CACHE.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    print(f"{len(rows)} rows -> {CACHE}")
+
+
 def load_rows() -> list[dict]:
     return [json.loads(line) for line in CACHE.read_text(encoding="utf-8").splitlines() if line]
 
@@ -129,15 +173,14 @@ def _matrix(rows: list[dict], means=None, scales=None) -> tuple[np.ndarray, dict
 
 
 def _place(rows: list[dict], scores: np.ndarray, cuts: list[float]) -> np.ndarray:
-    """The live rule: max(floor, cut bracket) + the bracket-4 cEDH escalation."""
-    from mythgauntlet.ratings.bracket import _CEDH_MAX_COMBAT_RELIANCE
-    out = []
-    for r, s in zip(rows, scores):
-        b = max(r["floor"], 1 + int(np.searchsorted(cuts, s, side="right")))
-        if b == 4 and r["cedh_combo"] and r["speed_kill_rate"] <= _CEDH_MAX_COMBAT_RELIANCE:
-            b = 5
-        out.append(b)
-    return np.array(out)
+    """The live rule: max(floor, cut bracket)."""
+    return np.maximum([r["floor"] for r in rows], 1 + np.searchsorted(cuts, scores, side="right"))
+
+
+def _rules_only(rows: list[dict]) -> np.ndarray:
+    """The baseline strength must beat: the floor, and the mana base for 1 vs 2."""
+    from mythgauntlet.ratings.bracket import _place_by_rules
+    return np.array([_place_by_rules(r["floor"], r["features"]["manabase"], []) for r in rows])
 
 
 def _ridge(z: np.ndarray, y: np.ndarray, keep: list[int]) -> np.ndarray:
@@ -182,9 +225,7 @@ def fit(rows: list[dict]) -> dict:
                 if lo < c < hi:
                     trial = cuts[:i] + [float(c)] + cuts[i + 1:]
                     p = _place(rows, scores, trial)
-                    # BALANCED recall: plain accuracy let the big B2/B3 classes swallow
-                    # B1 (CV recall 29% vs today's 37%); balancing kept every casual
-                    # bracket at or above today's recall for -0.8 pt of exact accuracy
+                    # BALANCED recall: plain accuracy let the big classes swallow B1
                     v = float(np.mean([(p[y == b] == b).mean() for b in range(1, 6)]))
                     if v > bv:
                         best, bv = float(c), v
@@ -235,10 +276,11 @@ def bake(rows: list[dict]) -> None:
     m = fit(rows)
     cv = cross_validate(rows)
     y = np.array([r["label"] for r in rows])
-    shipped = summarize(y, np.array([r["shipped_bracket"] for r in rows]))
+    baseline = summarize(y, _rules_only(rows))
     note = (f"fitted {time.strftime('%Y-%m-%d')} on {len(rows)} player-labelled decks (full CCM "
             f"store, real Spellbook combos, runs={RUNS}). 5-fold CV of the live rule: "
-            f"{_fmt(cv)}. Gate-banded estimator on the same decks: {_fmt(shipped)}.")
+            f"{_fmt(cv)}. Floors alone on the same decks: {_fmt(baseline)}. Labels are the old ladder "
+            "translated to 2026-12-14's; Bracket 4 recall is true by construction (see the script).")
     r4 = lambda d: {k: round(v, 4) for k, v in d.items()}
     body = (
         "# Generated by scripts/bracket_strength_fit.py. Do not edit by hand; re-run with --bake.\n"
@@ -272,12 +314,15 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--collect", action="store_true")
+    ap.add_argument("--refresh-rules", action="store_true")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--bake", action="store_true")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.collect:
         collect(args.workers)
+    if args.refresh_rules:
+        refresh_rules(args.workers)
     rows = load_rows()
     if args.check:
         return check(rows)
@@ -286,8 +331,8 @@ def main() -> int:
         return 0
     y = np.array([r["label"] for r in rows])
     print(f"{len(rows)} rows")
-    print("gate-banded (shipped):", _fmt(summarize(y, np.array([r["shipped_bracket"] for r in rows]))))
-    print("strength model, CV:   ", _fmt(cross_validate(rows)))
+    print("floors alone:      ", _fmt(summarize(y, _rules_only(rows))))
+    print("strength model, CV:", _fmt(cross_validate(rows)))
     return 0
 
 

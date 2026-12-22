@@ -1,4 +1,4 @@
-"""Bracket 1-2 combo repair (docs/DECKBUILD_REVIEW.md P1a). The engine is faked; what is under test is
+"""Bracket 1-3 combo repair (docs/DECKBUILD_REVIEW.md P1a). The engine is faked; what is under test is
 Forge's own logic: which cards get cut, that the commander never does, that the library stays exactly
 the size it was, that cut cards are not drafted back, and that every failure mode degrades to "ship the
 build unchanged"."""
@@ -138,11 +138,32 @@ def test_swap_out_never_removes_the_commander_name():
 
 # -- the loop --------------------------------------------------------------------------------------------------
 
-def test_only_brackets_1_and_2_are_repaired_and_the_engine_is_not_asked_otherwise():
-    b = _builder(["A", "B"], ["X"], bracket=3)
-    engine = _fake_engine(lambda t: _report(["A", "B"]))
-    r = br.repair_combos(b, _Profile(), COMMANDER, [], 3, analyze=engine)
-    assert r["applicable"] is False and engine.calls == [] and r["passes"] == 0
+def test_brackets_4_and_5_are_not_repaired_and_the_engine_is_not_asked():
+    for bracket in (4, 5):
+        b = _builder(["A", "B"], ["X"], bracket=bracket)
+        engine = _fake_engine(lambda t: _report(["A", "B"]))
+        r = br.repair_combos(b, _Profile(), COMMANDER, [], bracket, analyze=engine)
+        assert r["applicable"] is False and engine.calls == [] and r["passes"] == 0
+
+
+def test_bracket_3_loses_barred_pairs_and_keeps_longer_combos():
+    b = _builder(["A", "B", "C", "D", "E"], ["X", "Y"], bracket=3)
+
+    def table(text):
+        r = _report(["C", "D", "E"])
+        r["rule_two_card"] = [["A", "B"]] if "1 A" in text and "1 B" in text else []
+        return r
+
+    r = br.repair_combos(b, _Profile(), COMMANDER, [], 3, analyze=_fake_engine(table))
+    names = [c["name"] for c in b._deck]
+    assert r["combos_before"] == 1 and r["combos_after"] == 0
+    assert len(r["removed"]) == 1 and {"C", "D", "E"} <= set(names) and len(names) == 5
+
+
+def test_a_barred_pair_that_ends_no_game_is_cut_at_bracket_2_too():
+    """`items` lists game-ending combos only; an infinite-mana pair is barred all the same."""
+    report = {"items": [{"cards": ["A", "B"]}], "rule_two_card": [["B", "A"], ["C", "D"]]}
+    assert [set(c["cards"]) for c in br.unwanted_combos(report, 2)] == [{"A", "B"}, {"C", "D"}]
 
 
 def test_a_combo_is_cut_and_replaced_then_confirmed_gone():
@@ -287,7 +308,7 @@ def test_repair_build_merges_both_reports(monkeypatch):
                         estimate=lambda t, n: 2 if "Sol Ring" in t else 1)
     assert "Sol Ring" in r["removed"] and "Sol Ring" not in [c["name"] for c in b._deck]
     assert r["power"]["estimate_after"] == 1
-    r2 = br.repair_build(_builder(["A"], ["X"], bracket=3), _Profile(), COMMANDER, [], 3)
+    r2 = br.repair_build(_builder(["A"], ["X"], bracket=4), _Profile(), COMMANDER, [], 4)
     assert r2["passes"] == 0 and r2["power"]["applicable"] is False
 
 

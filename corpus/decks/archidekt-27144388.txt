@@ -1,7 +1,8 @@
 # Archidekt — Eshki Burnnnn
 # source: archidekt:27144388
 # fetched: 2026-10-15
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Eshki, Temur's Roar

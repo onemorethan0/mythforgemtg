@@ -1,7 +1,8 @@
 # Archidekt — Return of the King
 # source: archidekt:15896384
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Noctis, Prince of Lucis

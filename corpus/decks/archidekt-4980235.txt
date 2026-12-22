@@ -2,6 +2,7 @@
 # source: archidekt:4980235
 # fetched: 2026-11-08
 # bracket: 1
+# bracket_legacy: 1
 
 Commander:
 1 Thalisse, Reverent Medium

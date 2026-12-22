@@ -1,7 +1,8 @@
 # Archidekt — Kalamax Spellslinger
 # source: archidekt:20874344
 # fetched: 2026-07-31
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Kalamax, the Stormsire

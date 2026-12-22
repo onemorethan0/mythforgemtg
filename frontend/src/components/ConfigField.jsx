@@ -73,12 +73,13 @@ export default function ConfigField({ field, value, onChange }) {
 function LoraPicker({ value, onChange }) {
   const [installed, setInstalled] = useState(null)  // null = loading
   const [online, setOnline]       = useState(true)
+  const [kleinFiles, setKleinFiles] = useState([])   // LoRAs that fit FLUX 3 Klein
 
   useEffect(() => {
     let cancelled = false
     fetch('/api/comfyui/loras')
       .then(r => r.json())
-      .then(d => { if (!cancelled) { setInstalled(d.loras || []); setOnline(!!d.online) } })
+      .then(d => { if (!cancelled) { setInstalled(d.loras || []); setKleinFiles(d.klein || []); setOnline(!!d.online) } })
       .catch(() => { if (!cancelled) { setInstalled([]); setOnline(false) } })
     return () => { cancelled = true }
   }, [])
@@ -98,14 +99,14 @@ function LoraPicker({ value, onChange }) {
   }
 
   if (installed === null) return <div style={helpStyle}>Loading installed LoRAs…</div>
-  if (!online) return <div style={helpStyle}>ComfyUI offline — can't list LoRAs. Start ComfyUI to choose.</div>
+  if (!online && installed.length === 0) return <div style={helpStyle}>ComfyUI offline — can't list LoRAs. Start ComfyUI to choose.</div>
   if (installed.length === 0) return <div style={helpStyle}>No LoRAs installed.</div>
 
   return (
     <div style={{ border: '1px solid #292524', borderRadius: 6, padding: 8, maxHeight: 220, overflowY: 'auto' }}>
       {value === null && (
         <div style={{ ...helpStyle, marginTop: 0, marginBottom: 6, color: '#78716c' }}>
-          Using the art-style default. Check a LoRA to override.
+          Using the art-style default. Check a LoRA to override. FLUX 3 Klein only uses LoRAs marked KLEIN; the others skip those.
         </div>
       )}
       {installed.map(fn => (
@@ -113,6 +114,7 @@ function LoraPicker({ value, onChange }) {
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
             <input type="checkbox" checked={isSel(fn)} onChange={() => toggle(fn)} style={{ accentColor: '#eab308' }} />
             <span style={{ fontSize: 11, color: '#d6d3d1', wordBreak: 'break-all' }}>{fn}</span>
+            {kleinFiles.includes(fn) && <span style={{ fontSize: 9, color: '#22d3ee' }}>KLEIN</span>}
           </label>
           {isSel(fn) && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 24, marginTop: 2 }}>

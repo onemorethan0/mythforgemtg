@@ -1,3 +1,4 @@
+import { hasKleinModel, isKlein, styleView } from '../utils/imageModel'
 import { useEffect, useEffectEvent, useState } from 'react'
 import ManaCost from './ManaCost'
 import AdvancedPanel from './AdvancedPanel'
@@ -231,6 +232,7 @@ export default function StepTheme({
   const [hasSd35, setHasSd35]           = useState(false)
   const [hasSDXL, setHasSDXL]           = useState(false)
   const [hasKrea, setHasKrea]           = useState(false)
+  const [hasKlein, setHasKlein]         = useState(false)
   const [hasQwen, setHasQwen]           = useState(false)
   const [comfyOffline, setComfyOffline] = useState(false)
   const [stylePresets, setStylePresets] = useState([])
@@ -262,6 +264,9 @@ export default function StepTheme({
     const ckpt = checkpoints.find(c => c.filename === checkpoint)
     return (ckpt?.type || '').toUpperCase()
   })()
+
+  // Styles have different LoRAs and flavors on FLUX 3 Klein (see utils/imageModel).
+  const kleinActive = isKlein(modelSpeed, checkpoint)
 
   // ── Custom style builder state ──────────────────────────────────────────────
   const [showBuilder, setShowBuilder]   = useState(false)
@@ -382,9 +387,10 @@ export default function StepTheme({
   // Effect events: each effect below fires on its own trigger list, and reads the CURRENT
   // props through one of these instead of listing them as triggers (which would re-run it on
   // every keystroke or clobber a choice the user just made).
-  const correctStaleModelSpeed = useEffectEvent((hasDev_, hasSchnell_, hasSd35_) => {
+  const correctStaleModelSpeed = useEffectEvent((hasKlein_, hasDev_, hasSchnell_, hasSd35_) => {
     // Auto-correct stale model_speed if that checkpoint type disappeared
-    if (modelSpeed === 'quality' && !hasDev_ && hasSchnell_) onModelSpeedChange('fast')
+    if (modelSpeed === 'klein' && !hasKlein_) onModelSpeedChange(hasDev_ || !hasSchnell_ ? 'quality' : 'fast')
+    else if (modelSpeed === 'quality' && !hasDev_ && hasSchnell_) onModelSpeedChange('fast')
     else if (modelSpeed === 'fast' && !hasSchnell_ && hasDev_) onModelSpeedChange('quality')
     else if (modelSpeed === 'turbo' && !hasDev_) onModelSpeedChange(hasSchnell_ ? 'fast' : 'quality')
     else if (modelSpeed === 'sd35' && !hasSd35_) onModelSpeedChange(hasDev_ ? 'quality' : 'fast')
@@ -398,7 +404,12 @@ export default function StepTheme({
   })
   const ensureRequiredCheckpoint = useEffectEvent(() => {
     const preset = stylePresets.find(s => s.key === artStyle)
-    if (!preset?.required_checkpoint_type) return
+    if (!preset?.required_checkpoint_type) {
+      // Leaving a style that forced an SDXL checkpoint: go back to Klein. A checkpoint the user
+      // picked themselves also changes model_speed, so 'klein' here means it was automatic.
+      if (preset && modelSpeed === 'klein' && checkpoint) onCheckpointChange('')
+      return
+    }
     const required = preset.required_checkpoint_type.toUpperCase()
     // Check if current checkpoint already satisfies the requirement
     const currentCkpt = checkpoints.find(c => c.filename === checkpoint)
@@ -413,7 +424,7 @@ export default function StepTheme({
     const current = genSettings.values?.style_variant || ''
     if (!current) return
     const preset = stylePresets.find(s => s.key === artStyle)
-    const labels = (preset?.variants || []).map(v => v.label)
+    const labels = (preset ? styleView(preset, kleinActive).variants : []).map(v => v.label)
     if (!labels.includes(current)) genSettings.setField('style_variant', '')
   })
   const syncModelSpeedToCheckpoint = useEffectEvent(() => {
@@ -437,7 +448,8 @@ export default function StepTheme({
     // ComfyUI online/offline status
     fetch('/api/face-method').then(r => r.ok ? r.json() : null).then(d => {
       if (cancelled || !d) return
-      setComfyOffline(!!d.comfyui_offline)
+      // Klein's engine starts on demand, so "nothing running" is not a problem when it is installed.
+      setComfyOffline(!!d.comfyui_offline && !d.has_klein)
     }).catch(() => {})
     fetch('/api/art-styles').then(r => r.ok ? r.json() : null).then(d => {
       if (cancelled || !d) return
@@ -469,7 +481,8 @@ export default function StepTheme({
       const hasQwen_   = ckpts.some(c => (c.type||'').toUpperCase().includes('QWEN') || c.filename.toLowerCase().includes('qwen'))
       setHasDev(hasDev_); setHasSchnell(hasSchnell_); setHasSDXL(hasSDXL_); setHasSd35(hasSd35_)
       setHasKrea(hasKrea_); setHasQwen(hasQwen_)
-      correctStaleModelSpeed(hasDev_, hasSchnell_, hasSd35_)
+      setHasKlein(hasKleinModel(ckpts))
+      if (ckpts.length) correctStaleModelSpeed(hasKleinModel(ckpts), hasDev_, hasSchnell_, hasSd35_)
     }).catch(() => {})
     return () => { cancelled = true }
   }, [])
@@ -492,7 +505,7 @@ export default function StepTheme({
   // style has no matching variant label.
   useEffect(() => {
     if (stylePresets.length) clearInapplicableVariant()
-  }, [artStyle, stylePresets])
+  }, [artStyle, stylePresets, kleinActive])
 
   // ── Sync model_speed when an explicit checkpoint is chosen ───────────────
   useEffect(() => {
@@ -1077,13 +1090,13 @@ export default function StepTheme({
           </button>
           <div style={{ flex: 1 }}>
             <div style={s.toggleLabel}>
-              {isRO ? 'Generate card art with ComfyUI (Illustrious XL + RO LoRA)' : 'Generate card art with ComfyUI FLUX'}
+              {isRO ? 'Generate card art with ComfyUI (Illustrious XL + RO LoRA)' : `Generate card art with ${kleinActive ? 'FLUX 3 Klein' : 'ComfyUI FLUX'}`}
             </div>
             <div style={s.toggleSlow}>
               {generateArt && !comfyOffline
                 ? isRO
                   ? (hasSDXL ? '✓ Illustrious XL detected — RO LoRA ready' : '⚠ No SDXL checkpoint found — RO LoRA requires Illustrious XL')
-                  : (hasDev && hasSchnell ? 'Dev & Schnell detected' : hasDev ? 'FLUX Dev detected' : hasSchnell ? 'FLUX Schnell detected' : 'Checkpoint detected')
+                  : kleinActive ? 'FLUX 3 Klein ready' : (hasDev && hasSchnell ? 'Dev & Schnell detected' : hasDev ? 'FLUX Dev detected' : hasSchnell ? 'FLUX Schnell detected' : 'Checkpoint detected')
                 : generateArt && comfyOffline
                   ? '⚠ ComfyUI not running — start it before building'
                   : isRO
@@ -1110,14 +1123,16 @@ export default function StepTheme({
               </button>
             </div>
             <div style={{ fontSize: 12, color: '#57534e', marginBottom: 10 }}>
-              Each style uses a different LoRA stack. <span style={{ color: '#78716c' }}>✓ Ready</span> means all LoRAs are installed. Missing LoRAs click for download links — style still works prompt-only without them.
+              {kleinActive
+                ? <>Every style works on FLUX 3 Klein. Some look sharper with an extra LoRA: <span style={{ color: '#78716c' }}>▼</span> shows the download link.</>
+                : <>Each style uses a different LoRA stack. <span style={{ color: '#78716c' }}>✓ Ready</span> means all LoRAs are installed. Missing LoRAs click for download links — style still works prompt-only without them.</>}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
               {stylePresets.map(st => {
                 const isSelected = artStyle === st.key
                 const isCustom = !!st.custom
-                const statusColor = st.ready ? '#4ade80' : st.partial ? '#eab308' : '#78716c'
-                const statusLabel = st.ready ? '✓ Ready' : st.partial ? '~ Partial' : '○ Prompt-only'
+                const { statusColor, statusLabel, loras } = styleView(st, kleinActive)
+                const hasMissing = loras.some(l => !l.installed)
                 const reqType = (st.required_checkpoint_type || '').toUpperCase()
                 const reqColor = reqType.includes('SDXL') ? '#a78bfa' : reqType.includes('FLUX') ? '#22d3ee' : reqType.includes('SD') ? '#818cf8' : null
                 return (
@@ -1169,7 +1184,7 @@ export default function StepTheme({
                       >✕</button>
                     )}
                     {/* Download hint toggle for non-ready built-in styles */}
-                    {!st.ready && !isCustom && (
+                    {hasMissing && !isCustom && (
                       <button
                         onClick={() => setExpandedStyle(expandedStyle === st.key ? null : st.key)}
                         style={{
@@ -1205,9 +1220,10 @@ export default function StepTheme({
                 genSettings.style_variant so it round-trips into the build payload. */}
             {genSettings && (() => {
               const st = stylePresets.find(s => s.key === artStyle)
-              if (!st || !Array.isArray(st.variants) || st.variants.length === 0) return null
+              const view = st && styleView(st, kleinActive)
+              if (!view || view.variants.length === 0) return null
               const current = genSettings.values?.style_variant || ''
-              const sel = st.variants.find(v => v.label === current)
+              const sel = view.variants.find(v => v.label === current)
               return (
                 <div style={{ marginTop: 12 }}>
                   <label style={{ fontSize: 12, color: '#a8a29e', fontWeight: 700, display: 'block', marginBottom: 6 }}>
@@ -1222,8 +1238,8 @@ export default function StepTheme({
                       outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', cursor: 'pointer',
                     }}
                   >
-                    <option value="">✨ Variety mix (each card varies)</option>
-                    {st.variants.map(v => (
+                    <option value="">{view.mix ? '✨ Variety mix (each card varies)' : `Standard ${st.label}`}</option>
+                    {view.variants.map(v => (
                       <option key={v.label} value={v.label} disabled={!v.ready}>
                         {v.ready ? '✓' : '⚠'} {v.label}{v.ready ? '' : ' (LoRA missing)'}
                       </option>
@@ -1232,7 +1248,9 @@ export default function StepTheme({
                   <div style={{ fontSize: 11, color: '#57534e', marginTop: 5, lineHeight: 1.5 }}>
                     {current
                       ? (sel?.description || 'This flavor is used for every card in the deck.')
-                      : 'Each card randomly uses one installed flavor, for variety across the deck.'}
+                      : view.mix
+                        ? 'Each card randomly uses one available flavor, for variety across the deck.'
+                        : 'Pick a flavor to shift the whole deck.'}
                   </div>
                 </div>
               )
@@ -1242,12 +1260,12 @@ export default function StepTheme({
             {expandedStyle && (() => {
               const st = stylePresets.find(s => s.key === expandedStyle)
               if (!st) return null
-              const missing = st.loras.filter(l => !l.installed)
+              const missing = styleView(st, kleinActive).loras.filter(l => !l.installed)
               if (!missing.length) return null
               return (
                 <div style={{ marginTop: 8, padding: '12px 14px', background: '#0c0a09', border: '1px solid #44403c', borderRadius: 10 }}>
                   <div style={{ fontSize: 12, color: '#a8a29e', fontWeight: 700, marginBottom: 8 }}>
-                    Missing LoRAs for {st.label}:
+                    {kleinActive ? 'Optional LoRAs' : 'Missing LoRAs'} for {st.label}:
                   </div>
                   {missing.map(l => (
                     <div key={l.label} style={{ marginBottom: 8 }}>
@@ -1272,7 +1290,7 @@ export default function StepTheme({
                     </div>
                   ))}
                   <div style={{ fontSize: 11, color: '#57534e', marginTop: 4 }}>
-                    Save to: C:\Users\rvn92\Documents\ComfyUI\models\loras\
+                    Save to your ComfyUI folder, in models\loras\
                   </div>
                 </div>
               )
@@ -1539,7 +1557,8 @@ export default function StepTheme({
           }
           const selectSDXL = () => {
             const c = checkpoints.find(c => (c.type||'').toUpperCase().includes('SDXL'))
-            if (c) { onCheckpointChange(c.filename) }
+            // Leave 'klein' behind: with it set, SDXL would look like an automatic choice.
+            if (c) { onCheckpointChange(c.filename); onModelSpeedChange('quality') }
           }
           const selectSd35 = () => {
             const c = checkpoints.find(c => { const t=(c.type||'').toUpperCase(); return t.includes('SD') && !t.includes('SDXL') })
@@ -1561,7 +1580,20 @@ export default function StepTheme({
           return (
             <div style={{ marginBottom: 20 }}>
               <label style={s.label}>Image Model</label>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+
+                {/* FLUX 3 Klein — the default. No checkpoint is pinned: the backend finds its files. */}
+                {hasKlein && (
+                  <button onClick={() => { onCheckpointChange(''); onModelSpeedChange('klein') }} style={{
+                    flex: 1, padding: '10px 12px', borderRadius: 10, cursor: 'pointer',
+                    background: kleinActive ? '#081a1c' : '#0c0a09',
+                    border: `1px solid ${kleinActive ? '#22d3ee' : '#292524'}`,
+                    textAlign: 'left', fontFamily: 'inherit', transition: 'all 0.15s',
+                  }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: kleinActive ? '#67e8f9' : '#a8a29e', marginBottom: 3 }}>★ Klein</div>
+                    <div style={{ fontSize: 11, color: '#57534e' }}>FLUX 3 Klein · best look · default</div>
+                  </button>
+                )}
 
                 {/* FLUX Dev */}
                 {hasDev && (

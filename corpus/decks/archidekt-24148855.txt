@@ -2,7 +2,8 @@
 # source: archidekt:24148855
 # fetched: 2026-09-04
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: 1 Game Changers (Enlightened Tutor); Bracket 2 allows 0
+# label_audit: fails the official Bracket 2 rules: 1 Game Changers (Enlightened Tutor); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Kirri, Talented Sprout

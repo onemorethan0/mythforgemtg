@@ -2,7 +2,8 @@
 # source: archidekt:22322226
 # fetched: 2026-07-28
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 1 Game Changers (Field of the Dead); Bracket 1 allows 0
+# label_audit: fails the official Bracket 1 rules: 2 Game Changers (Field of the Dead, Gemstone Caverns); Bracket 1 allows none; mass land denial (Worldfire); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Obosh, the Preypiercer

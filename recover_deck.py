@@ -15,6 +15,8 @@ import sys
 import time
 from pathlib import Path
 
+from bracket import BRACKET_LABELS, RULES_DATE
+
 BASE = Path(__file__).parent
 RENDER_DIR = BASE / "renders"
 
@@ -163,7 +165,8 @@ def main():
         "commander_prompt": "",
         "playstyle":        "recovered",
         "bracket":          3,
-        "bracket_label":    "Upgraded",
+        "bracket_label":    BRACKET_LABELS[3],
+        "bracket_rules":    RULES_DATE,
         "built_at":         (job_dir / "set_symbol.png").stat().st_mtime
                             if (job_dir / "set_symbol.png").exists()
                             else time.time(),

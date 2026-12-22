@@ -9,6 +9,7 @@ from mythgauntlet.data.spellbook import (
     classify_combo,
     is_terminal_combo,
     parse_response,
+    two_card_rule_combos,
 )
 from mythgauntlet.ratings.bracket import estimate_bracket
 
@@ -111,7 +112,7 @@ def test_assessment_counts_and_signals():
     assert a.advantage_count == 1
     assert a.fast_terminal_two_card
     reason = a.gate_reason()
-    assert "fast 2-card terminal" in reason and "min Bracket 3" in reason
+    assert "fast 2-card terminal" in reason and "expected at Bracket 3" in reason
 
 
 def test_assessment_no_fast_signal_when_only_slow():
@@ -123,101 +124,42 @@ def test_assessment_no_fast_signal_when_only_slow():
 # --- bracket gate: graded vs counts-only ------------------------------------------------
 
 def test_graded_slow_combo_holds_floor_at_three_with_honest_reason(make_card, forest, bear):
-    """A slow, commander-dependent, advantage-only combo still gates to >=3 (per the official
-    rules a wincon is a wincon), but the REASON now says it's slow, not a flat count."""
+    """A slow, commander-dependent, advantage-only combo is still expected at 3 (no
+    rule says so; the reason must not claim one), and the REASON says it's slow, not a flat count."""
     r = _report(_variant(["Aang, the Last Airbender", "B", "C"],
                          ["Infinite creature tokens"]))
     profile = assess_combos(r, frozenset({"Aang, the Last Airbender"}))
     est = estimate_bracket(
-        [(forest, 60), (bear, 39)], [], speed_kill_rate=0.0,
+        [(forest, 60), (bear, 39)], [],
         combo_profile=profile, combos_checked=True,
     )
     assert est.bracket >= 3
     assert any("slow/needs-outlet" in x for x in est.reasons)
 
 
-def test_graded_slow_combo_does_not_escalate_to_five(make_card, forest):
-    """Even with high ceiling/speed, a slow combo must NOT trigger the 2-card cEDH escalation."""
+def test_a_combo_does_not_lift_a_bracket_4_deck_to_5(make_card, forest):
+    """Slow, fast or "strong", a combo used to be the sign that split the old Bracket 4 from cEDH.
+    Those two are one bracket now and Bracket 4 allows combos, so none of them moves the deck."""
     def gc(name):
         c = make_card(name, mana_cost="{2}", type_line="Artifact")
         c.game_changer = True
         return c
     cards = [(forest, 40)] + [(gc(f"GC {i}"), 1) for i in range(5)]
-    slow = assess_combos(_report(_variant(["A", "B", "C"], ["Infinite creature tokens"])))
-    est = estimate_bracket(
-        cards, [], speed_kill_rate=0.5, combo_profile=slow, combos_checked=True,
-    )
-    assert est.bracket == 4  # slow combo -> no fast-combo push to 5
+    oracle = ["Thassa's Oracle", "Demonic Consultation"]
+    for variant in (_variant(["A", "B", "C"], ["Infinite creature tokens"]),
+                    _variant(oracle, ["Win the game"], manaValueNeeded=2, bracketTag="R"),
+                    _variant(oracle, ["Win the game"], manaValueNeeded=3, bracketTag="R")):
+        report = _report(variant)
+        est = estimate_bracket(cards, [], rule_combos=two_card_rule_combos(report),
+                               combo_profile=assess_combos(report), combos_checked=True)
+        assert est.bracket == 4
 
 
-def test_graded_fast_combo_escalates_to_five(make_card, forest):
-    def gc(name):
-        c = make_card(name, mana_cost="{2}", type_line="Artifact")
-        c.game_changer = True
-        return c
-    cards = [(forest, 40)] + [(gc(f"GC {i}"), 1) for i in range(5)]
-    fast = assess_combos(_report(_variant(["Thassa's Oracle", "Demonic Consultation"],
-                                          ["Win the game"], manaValueNeeded=2)))
-    est = estimate_bracket(
-        cards, [], speed_kill_rate=0.5, combo_profile=fast, combos_checked=True,
-    )
-    assert est.bracket == 5
-
-
-def test_low_combat_reliance_is_the_cedh_signal_not_high(make_card, forest):
-    """REVERSED 2026-08-27 (`docs/PLAN_CLOCK.md` Sec 1.5): a real cEDH deck's clock is the
-    combo turn, not creatures connecting, so a LOW goldfish combat-kill-rate is the signal
-    that beats baseline on the labelled corpus -- not a high one, which the shipped gate
-    required until this landed. Ceiling was dropped from the gate entirely (measured
-    noise-level at two seeds), so this pins the ONLY remaining condition alongside the
-    combo check: a combo deck that ALSO reliably kills via plain combat (kill_rate above
-    the threshold) reads as a goodstuff Bracket-4 pile with an incidental combo, not cEDH.
-    """
-    def gc(name):
-        c = make_card(name, mana_cost="{2}", type_line="Artifact")
-        c.game_changer = True
-        return c
-    cards = [(forest, 40)] + [(gc(f"GC {i}"), 1) for i in range(5)]
-    fast = assess_combos(_report(_variant(["Thassa's Oracle", "Demonic Consultation"],
-                                          ["Win the game"], manaValueNeeded=2)))
-    low_combat = estimate_bracket(
-        cards, [], speed_kill_rate=0.1, combo_profile=fast, combos_checked=True,
-    )
-    assert low_combat.bracket == 5, "low combat reliance + a real combo IS the cEDH signal"
-    high_combat = estimate_bracket(
-        cards, [], speed_kill_rate=0.95, combo_profile=fast, combos_checked=True,
-    )
-    assert high_combat.bracket == 4, (
-        "a deck that reliably kills via plain combat reads as B4 goodstuff, "
-        "even holding the same real combo"
-    )
-
-
-def test_graded_strong_two_card_combo_also_escalates_to_five(make_card, forest):
-    """Widened 2026-08-26 (`docs/PLAN_CLOCK.md` Sec 1.4, measured against 252 real B3/B4/B5
-    decks with a live Spellbook lookup): a 2-card TERMINAL combo escalates even when its
-    mana cost is too high to earn the "fast-win" grade (here manaValueNeeded=3, so
-    classify_combo grades it "strong" per its own mv<=2 cutoff, not "fast-win") — because
-    requiring "fast-win" specifically left only 9 of the corpus's real B5 decks even
-    eligible for this gate, while dropping just the reliability requirement (keeping
-    terminal + <=2 pieces) more than triples that to 28. Contrast with the slow/3-piece
-    test above, which correctly still does NOT escalate — this is testing the boundary
-    the widening actually moved, not re-testing the old one.
-    """
-    def gc(name):
-        c = make_card(name, mana_cost="{2}", type_line="Artifact")
-        c.game_changer = True
-        return c
-    cards = [(forest, 40)] + [(gc(f"GC {i}"), 1) for i in range(5)]
-    strong = assess_combos(_report(_variant(["Thassa's Oracle", "Demonic Consultation"],
-                                            ["Win the game"], manaValueNeeded=3)))
-    grade = strong.grades[0]
-    assert grade.reliability == "strong" and grade.pieces == 2 and grade.terminal, (
-        "fixture drifted off the 'strong, not fast-win' precondition this test needs")
-    est = estimate_bracket(
-        cards, [], speed_kill_rate=0.5, combo_profile=strong, combos_checked=True,
-    )
-    assert est.bracket == 5
+def test_a_checked_report_beats_a_declared_count(make_card, forest, bear):
+    """Spellbook looked and found no barred pair: a caller's own count must not bar one anyway."""
+    est = estimate_bracket([(forest, 60), (bear, 39)], [], rule_combos=[], two_card_combos=1,
+                           combos_checked=True)
+    assert est.rules_floor == 1
 
 
 # --- the two surfaces must agree ---------------------------------------------------------

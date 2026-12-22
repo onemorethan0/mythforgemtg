@@ -1,7 +1,8 @@
 # Archidekt — 🌿Teval, the Balanced Scale– PRIME ENG/FR 🌿
 # source: archidekt:12492809
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Teval, the Balanced Scale

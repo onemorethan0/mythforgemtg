@@ -1,7 +1,8 @@
 # Archidekt — Affinity (Mirrodin, 2003)
 # source: archidekt:24602918
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Witherbloom, the Balancer

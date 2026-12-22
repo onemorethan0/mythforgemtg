@@ -5,15 +5,15 @@
 //
 // Kept short (one sentence, plain language) and honest about WHAT is measured and HOW —
 // no marketing copy, matching the engine's own "measures and reports, decides nothing"
-// tone. Bracket copy is reused verbatim from StepCommander.jsx's BRACKETS array rather
-// than re-authored here, so the picker and the measured-result tooltip can't disagree.
+// tone. The bracket picker, History and the measured badge all read BRACKET_TERMS. The limits are
+// Wizards' rules of December 14, 2026; the engine's copy of them is the repo root's bracket.py.
 
 export const BRACKET_TERMS = {
-  1: { label: 'Exhibition', desc: 'Precon power. No Game Changers, extra turns, mass land destruction, or combos. Basics-heavy mana, theme-first.' },
-  2: { label: 'Core', desc: 'Solid casual. Good synergies, no Game Changers or fast mana. A clean, fair deck.' },
-  3: { label: 'Upgraded', desc: 'The popular bracket. Strong synergies + up to 3 Game Changers — a well-rounded competitive-casual deck.' },
-  4: { label: 'Optimized', desc: 'High-powered: fast mana, tutors, and combos allowed. A strong goodstuff/value list — add your own combo lines to fully optimize.' },
-  5: { label: 'cEDH', desc: 'Maximum power, no restrictions. A high-power goodstuff list with extra draw + interaction; a tuned tournament combo deck still needs hand-crafting.' },
+  1: { label: 'Exhibition', desc: 'Theme over power, around nine turns. No Game Changers, no two-card combos, no mass land denial, and at most one extra-turn card.' },
+  2: { label: 'Battlecruiser', desc: 'Longer games won step by step, around eight turns. The same card limits as Bracket 1: no Game Changers, two-card combos or mass land denial.' },
+  3: { label: 'Clash', desc: 'Stronger synergy and more disruption, around seven turns. Up to 3 Game Changers, none of them fast mana. No two-card combos or mass land denial.' },
+  4: { label: 'High-Power', desc: 'Explosive, well-tuned decks, around five turns. Up to 6 Game Changers, 3 of them fast mana. Combos and extra turns are allowed; mass land denial is not.' },
+  5: { label: 'Unlimited', desc: 'No restrictions. Includes cEDH, but not every Bracket 5 deck is cEDH.' },
 }
 
 // The five simulated Power Profile axes, plus the badges/chips that sit around them.
@@ -26,7 +26,7 @@ export const TERMS = {
   pod: 'Can this deck close a real ~4-player table, not just a 1-on-1 duel? A deck can read fast and consistent above and still barely dent a full pod — this axis is what actually answers that.',
   speed: 'How many turns until an unopposed goldfish kill, and how often the deck actually lands one inside the simulated horizon.',
   semantics_coverage: "The share of this deck's cards the engine can execute at full fidelity in simulation, rather than falling back to a simplified read of the oracle text.",
-  game_changers: "Cards on Wizards' official list of the most powerful, format-defining cards in Commander — the main signal that pushes a deck past Bracket 2.",
+  game_changers: "Cards on Wizards' official list of the most powerful, format-defining cards in Commander. Brackets 1-2 allow none, Bracket 3 up to three (no fast mana), Bracket 4 up to six (three fast mana), Bracket 5 any number.",
   bracket_plays_up: "This deck sits on a bracket boundary the engine can't resolve from the card list alone (see the note below) — read the axes rather than trusting the badge alone.",
   storm_go_off: 'A detected spellslinger/storm engine that can close the game off the combat clock entirely, on a good draw.',
   overrun_alpha: 'A wide board plus a one-shot team pump that can end the game in a single combat step, on a good draw.',

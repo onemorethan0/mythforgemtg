@@ -18,28 +18,30 @@ from fastapi.testclient import TestClient
 
 import server
 from api import state
+from bracket import RULES_DATE
 
 client = TestClient(server.app)
 
 _JOB_ID = "0123456789abcdef"
 
 
-def _write_deck(render_dir, *, plays_up, job_id=_JOB_ID, bracket_estimate=2):
+def _write_deck(render_dir, *, plays_up, job_id=_JOB_ID, bracket_estimate=2, rules=RULES_DATE):
     job_dir = render_dir / job_id
     job_dir.mkdir(parents=True)
     deck = {
         "status": "done",
         "commander": {"original_name": "Test Commander"},
         "deck": [],
-        "bracket": 2,
-        "bracket_label": "Core",
+        "bracket": 4,
+        "bracket_label": "Optimized",
         "built_at": "2026-08-26T00:00:00",
         "last_measure": {
             "simulation": {
                 "power_profile": {
                     "bracket_estimate": bracket_estimate,
-                    "bracket_label": "Core",
+                    "bracket_label": "Battlecruiser",
                     "bracket_plays_up": plays_up,
+                    "bracket_rules_date": rules,
                 }
             }
         },
@@ -78,3 +80,40 @@ def test_no_measurement_yet_defaults_to_false(tmp_path, monkeypatch):
     entry = client.get("/api/decks").json()[0]
     assert entry["measured_bracket"] is None
     assert entry["measured_plays_up"] is False
+
+
+def test_a_measurement_under_the_old_rules_is_withheld_not_shown_as_current(tmp_path, monkeypatch):
+    """Bracket 4 before 2026-12-14 is Bracket 5 now; the badge asks for a new measurement."""
+    monkeypatch.setattr(state, "RENDER_DIR", tmp_path)
+    _write_deck(tmp_path, plays_up=True, rules=None)
+    entry = client.get("/api/decks").json()[0]
+    assert entry["measured_bracket"] is None and entry["measured_plays_up"] is False
+    assert entry["measured_outdated"] is True
+
+
+def test_an_old_deck_lists_its_target_on_todays_ladder(tmp_path, monkeypatch):
+    monkeypatch.setattr(state, "RENDER_DIR", tmp_path)
+    path = _write_deck(tmp_path, plays_up=False) / "deck.json"
+    entry = client.get("/api/decks").json()[0]
+    assert (entry["bracket"], entry["bracket_label"]) == (5, "Unlimited")
+    assert entry["measured_outdated"] is False
+    assert json.loads(path.read_text(encoding="utf-8"))["bracket"] == 4      # listing writes nothing
+
+
+def test_translating_a_saved_deck_runs_once_and_leaves_imports_alone():
+    from bracket import translate_saved_deck
+    deck = translate_saved_deck({"bracket": 4, "bracket_label": "Optimized", "stated_bracket": 3})
+    assert (deck["bracket"], deck["bracket_label"], deck["stated_bracket"]) == (5, "Unlimited", 3)
+    assert deck["bracket_was"] == {"bracket": 4, "label": "Optimized"}
+    new = {"bracket": 4, "bracket_label": "High-Power", "bracket_rules": RULES_DATE}
+    assert translate_saved_deck(dict(new)) == new
+    assert translate_saved_deck({"bracket": 0, "bracket_label": ""})["bracket"] == 0
+
+
+def test_setting_your_bracket_on_an_old_deck_keeps_the_number_you_picked(tmp_path, monkeypatch):
+    monkeypatch.setattr(state, "RENDER_DIR", tmp_path)
+    path = _write_deck(tmp_path, plays_up=False) / "deck.json"
+    assert client.post(f"/api/deck/{_JOB_ID}/stated-bracket", json={"stated_bracket": 4}).status_code == 200
+    saved = state._load_deck_from_disk(_JOB_ID)
+    assert (saved["stated_bracket"], saved["bracket"]) == (4, 5)
+    assert json.loads(path.read_text(encoding="utf-8"))["bracket_rules"] == RULES_DATE
