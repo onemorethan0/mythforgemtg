@@ -16,7 +16,8 @@ family check and the style table. The main ComfyUI (:8188) still does FLUX.1, SD
 
 - **Styles:** same keys and flavors as before, plus six new ones (Heroic Paperback, 80s Fantasy Film, Dark
   Fairytale, Golden Age Illustration, Clear-Line Comic, Sketchbook). All work from the prompt alone; 14
-  optional LoRAs are linked in the picker, none downloaded yet. Ragnarok styles stay on SDXL.
+  optional LoRAs are linked in the picker. Four are installed (Monet, Hammershøi, Tintin, Pastel):
+  checksums match and the app detects them, but no picture has been rendered with them yet. Ragnarok styles stay on SDXL.
 - **Faces:** the photo is passed as a reference image. It can carry some clothing over from the photo.
 - **Measured (RTX 3090):** about 6 s a picture, 12 s with a face, about 17 s for the first; 14.4 GB VRAM peak.
   Loading took free RAM from 19.6 to 10.6 GB. One card through the app, engine start included: 40 s.
