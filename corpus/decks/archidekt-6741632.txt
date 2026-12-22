@@ -1,7 +1,8 @@
 # Archidekt — Nashi: Life is a Resource
 # source: archidekt:6741632
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Nashi, Moon Sage's Scion

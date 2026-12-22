@@ -1,7 +1,8 @@
 # Archidekt — Ayara death by 1000 cuts
 # source: archidekt:2975220
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Ayara, First of Locthwain

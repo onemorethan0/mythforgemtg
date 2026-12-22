@@ -1,7 +1,8 @@
 # Archidekt — SUP Mendicant Core, Guidelight
 # source: archidekt:22115342
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Mendicant Core, Guidelight

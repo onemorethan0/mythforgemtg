@@ -2,6 +2,7 @@
 # source: archidekt:23886280
 # fetched: 2026-09-23
 # bracket: 2
+# bracket_legacy: 2
 
 Commander:
 1 General Ferrous Rokiric

@@ -2,7 +2,8 @@
 # source: archidekt:24785648
 # fetched: 2026-07-28
 # bracket_claimed: 3
-# label_audit: fails the official Bracket 3 gates: 4 Game Changers (Gaea's Cradle, Jeska's Will, The One Ring, Underworld Breach); Bracket 3 allows 3
+# label_audit: fails the official Bracket 3 rules: 4 Game Changers (Gaea's Cradle, Jeska's Will, The One Ring, Underworld Breach); Bracket 3 allows 3; 1 fast-mana Game Changer (Gaea's Cradle); Bracket 3 allows none; two-card combo Dualcaster Mage + Twinflame (and 4 more); Bracket 3 allows none
+# bracket_legacy: 3
 
 Commander:
 1 Etali, Primal Conqueror // Etali, Primal Sickness

@@ -1,7 +1,8 @@
 # Archidekt — Callaphe, Beloved of the Sea: Hopelessly Devoted to Blue
 # source: archidekt:3270238
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Callaphe, Beloved of the Sea

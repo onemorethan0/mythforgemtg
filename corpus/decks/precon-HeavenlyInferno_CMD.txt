@@ -2,6 +2,7 @@
 # source: mtgjson:HeavenlyInferno_CMD
 # fetched: 2026-11-08
 # bracket: 2
+# bracket_legacy: 2
 # label_source: Wizards places preconstructed Commander decks at Bracket 2
 
 Commander:

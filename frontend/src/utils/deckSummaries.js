@@ -9,19 +9,21 @@ function shortDate(iso) {
   return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}` : null
 }
 
-/** From a /measure result (`power_profile`): "Bracket 2 (Core)". */
+/** From a /measure result (`power_profile`): "Bracket 2 (Battlecruiser)". */
 export function bracketSummary(simulation) {
   const p = simulation?.power_profile
   if (!p || p.bracket_estimate == null) return null
   return `Bracket ${p.bracket_estimate}${p.bracket_label ? ` (${p.bracket_label})` : ''}`
 }
 
-/** From the saved `last_measure` ({ simulation, date }): "Bracket 2 (Core) · measured Nov 9". */
+/** From the saved `last_measure` ({ simulation, date }): "Bracket 2 (Battlecruiser) · measured Dec 20". */
 export function measureSummary(lastMeasure) {
   const b = bracketSummary(lastMeasure?.simulation)
   if (!b) return null
   const d = shortDate(lastMeasure?.date)
-  return d ? `${b} · measured ${d}` : b
+  // Before the 2026-12-14 rules the same number meant a different bracket
+  const old = !lastMeasure.simulation.power_profile.bracket_rules_date
+  return `${b}${old ? ' under the old rules' : ''}${d ? ` · measured ${d}` : ''}`
 }
 
 /** From the /breakdown data: which core roles the deck is under its typical card count in. */

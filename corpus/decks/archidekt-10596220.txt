@@ -2,6 +2,7 @@
 # source: archidekt:10596220
 # fetched: 2026-11-08
 # bracket: 1
+# bracket_legacy: 1
 
 Commander:
 1 Vito, Thorn of the Dusk Rose

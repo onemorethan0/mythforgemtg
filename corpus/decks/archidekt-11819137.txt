@@ -1,7 +1,8 @@
 # Archidekt — Jimmy's Etali | Extra Turns #62
 # source: archidekt:11819137
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Etali, Primal Conqueror // Etali, Primal Sickness

@@ -1,7 +1,8 @@
 # Archidekt — Earthbender Territory
 # source: archidekt:24785811
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Toph, the First Metalbender

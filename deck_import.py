@@ -39,6 +39,7 @@ from urllib.parse import urlparse
 import requests
 
 from app_paths import app_path
+from bracket import RULES_DATE, current_card, old_number_now
 
 _CACHE_DIR = app_path("cache", "imported_decks")
 _HTTP_HEADERS = {
@@ -106,15 +107,23 @@ class ImportedDeck:
             "deck": self.deck, "unresolved": self.unresolved,
             "auto_face": self.auto_face,
             "stated_bracket": self.stated_bracket,
+            "bracket_rules": RULES_DATE,
         }
 
     @classmethod
     def from_json(cls, d: dict) -> "ImportedDeck":
+        """The cache never expires, so an entry can predate the current bracket rules: its bracket
+        moves to today's ladder and its cards get today's Game Changer / ban status."""
+        stated = _bracket_or_none(d.get("stated_bracket"))
+        if stated and not d.get("bracket_rules"):
+            stated = old_number_now(stated)
+        commander = d.get("commander")
         return cls(name=d.get("name", ""), source=d.get("source", ""),
-                   commander=d.get("commander"), deck=d.get("deck", []),
-                   partners=d.get("partners", []), unresolved=d.get("unresolved", []),
-                   auto_face=bool(d.get("auto_face", False)),
-                   stated_bracket=_bracket_or_none(d.get("stated_bracket")))
+                   commander=current_card(commander) if commander else commander,
+                   deck=[current_card(c) for c in d.get("deck", [])],
+                   partners=[current_card(c) for c in d.get("partners", [])],
+                   unresolved=d.get("unresolved", []),
+                   auto_face=bool(d.get("auto_face", False)), stated_bracket=stated)
 
 
 # ── Source detection ───────────────────────────────────────────────────────────
@@ -246,9 +255,12 @@ def _parse_archidekt(data: dict) -> RawDeck:
             commander_names.append(name)
         else:
             card_entries.append((name, qty))
+    stated = _bracket_or_none(data.get("edhBracket"))
+    if stated and str(data.get("updatedAt") or RULES_DATE)[:10] < RULES_DATE:
+        stated = old_number_now(stated)      # last touched under the old ladder
     return RawDeck(name=data.get("name", "Imported deck"), source="archidekt",
                    commander_names=commander_names, card_entries=card_entries,
-                   printings=printings, stated_bracket=_bracket_or_none(data.get("edhBracket")))
+                   printings=printings, stated_bracket=stated)
 
 
 def _fetch_manabox(url: str) -> RawDeck:

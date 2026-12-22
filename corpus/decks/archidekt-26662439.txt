@@ -1,7 +1,8 @@
 # Archidekt — oh god he brought his friends.
 # source: archidekt:26662439
 # fetched: 2026-09-22
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Cloud, Ex-SOLDIER

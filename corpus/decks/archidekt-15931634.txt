@@ -1,8 +1,8 @@
 # Archidekt — Symbiote Secrets (TCC Precon Competition)
 # source: archidekt:15931634
 # fetched: 2026-11-08
-# bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: two-card infinite combo Hullbreaker Horror + Sol Ring; Bracket 2 allows none
+# bracket: 2
+# bracket_legacy: 2
 
 Commander:
 1 Symbiote Spider-Man

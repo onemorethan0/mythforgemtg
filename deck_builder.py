@@ -1029,6 +1029,9 @@ class DeckBuilder:
         victims = {n for n in names
                    if n and n != self._commander_name and n not in self._command_zone}
         before = len(self._deck)
+        # give back what the cut cards used of the bracket's limits, or a deck that swaps out a
+        # Game Changer could never draft another
+        self._bracket_filter.release([c for c in self._deck if c.get("name") in victims])
         self._deck = [c for c in self._deck if c.get("name") not in victims]
         removed = before - len(self._deck)
         if removed <= 0:
@@ -1045,6 +1048,15 @@ class DeckBuilder:
         self._deck = self._deck[:getattr(self, "_library_size", 99)]
         return [c["name"] for c in self._deck
                 if c.get("name") not in known and "basic" not in (c.get("type_line") or "").lower()]
+
+    @staticmethod
+    def _filter_for(bracket: int, profile: CommanderProfile, partner_names: list[str]) -> BracketFilter:
+        """A fresh filter with the command zone already charged: commanders count toward a deck's
+        Game Changers and extra turns (Tergrid leaves a Bracket 3 deck two more, not three)."""
+        rules = BracketFilter(bracket)
+        zone = [getattr(profile, "card", None) or {"name": profile.name}]
+        rules.count_existing(zone + [{"name": n} for n in partner_names])
+        return rules
 
     def refill(self, profile: CommanderProfile, existing: list[dict], want: int,
                bracket: int = 3, partner_names: list[str] | None = None,
@@ -1064,7 +1076,8 @@ class DeckBuilder:
         self._command_zone = {profile.name, *partner_names}
         self._library_size = 99 - len(partner_names)
         self._lifts = edhrec_lift.lift_map(profile.name)
-        self._bracket_filter = BracketFilter(bracket if bracket in BRACKET_LABELS else 3)
+        self._bracket_filter = self._filter_for(
+            bracket if bracket in BRACKET_LABELS else 3, profile, partner_names)
         # The deck's own Game Changers count against the cap (callers should supply the live
         # `game_changer` flag; without it the filter falls back to its name list).
         self._bracket_filter.count_existing(existing)
@@ -1144,7 +1157,7 @@ class DeckBuilder:
         # soft to {} (no page, no network, unofficial API changed shape), which makes
         # `_lift_sorted` a no-op — a build must never depend on EDHREC being reachable.
         self._lifts = edhrec_lift.lift_map(profile.name)
-        self._bracket_filter = BracketFilter(bracket)
+        self._bracket_filter = self._filter_for(bracket, profile, partner_names)
         self._owned = owned or set()   # collection-aware building (C4); empty = off
         self._owned_cards = self._resolve_owned_cards(profile)
         self._card_source = card_source if card_source in CARD_SOURCES else SOURCE_SCRYFALL
@@ -1260,7 +1273,7 @@ class DeckBuilder:
             ("Goodstuff fill", lambda: self._fetch_goodstuff(profile, max(0, library_size - len(self._deck)))),
         ]
 
-        # Bracket 5 (cEDH): lean heavier on draw/interaction, lighter on theme
+        # Bracket 5 (Unlimited): lean heavier on draw/interaction, lighter on theme
         if bracket == 5:
             plan["card_draw"]  = plan.get("card_draw", 10) + 4
             plan["protection"] = plan.get("protection", 3) + 3

@@ -1,7 +1,8 @@
 # Archidekt — Sauron’s Sigma Male Grindset
 # source: archidekt:5591968
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Sauron, the Dark Lord

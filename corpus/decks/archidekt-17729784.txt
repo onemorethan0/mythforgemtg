@@ -1,7 +1,8 @@
 # Archidekt — $240 Budget cEDH | Trazyn | Deck STATS: 2P/1W | S1W: 0 S2W: 0 S3W: 1 S4W: 0 Draw: 0
 # source: archidekt:17729784
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Trazyn the Infinite

@@ -1,7 +1,9 @@
 # Archidekt — Mogis, God of Slaughter - Group Slug
 # source: archidekt:59957
 # fetched: 2026-11-08
-# bracket: 2
+# bracket_claimed: 2
+# label_audit: fails the official Bracket 2 rules: two-card combo Solphim, Mayhem Dominus + Heartless Hidetsugu (and 3 more); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Mogis, God of Slaughter

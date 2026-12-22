@@ -1,7 +1,8 @@
 # Archidekt — It hurts so good
 # source: archidekt:23081852
 # fetched: 2026-10-14
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Darien, King of Kjeldor

@@ -1,7 +1,8 @@
 # Archidekt — From the Womb to the Tomb
 # source: archidekt:2003852
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Kenrith, the Returned King

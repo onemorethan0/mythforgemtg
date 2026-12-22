@@ -1,7 +1,8 @@
 # Archidekt — Strahd is gonna fuck you up, and not in the good way
 # source: archidekt:24787494
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Strefan, Maurer Progenitor

@@ -1,7 +1,8 @@
 # Archidekt — Welcome to Hell!
 # source: archidekt:109861
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Rakdos, Lord of Riots

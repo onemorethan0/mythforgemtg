@@ -35,7 +35,7 @@ from api.models import (
     _resolve_gen_settings,
 )
 from api.state import _art_lock, _finalize_job, _jobs, _mark_job_error, _push, _scryfall
-from bracket import BRACKET_LABELS
+from bracket import BRACKET_LABELS, RULES_DATE
 from card_renderer import render_card, render_deck_thumbnails
 from collection import load_owned_names, owned_count
 from commander_analysis import build_commander_profile
@@ -207,9 +207,10 @@ def _run_build(job_id: str, req: BuildRequest):
                 partner_count   = len(partners),
                 partner_names   = [p.get("name", "") for p in partners],
             )
-            # Bracket 1-2: keep game-ending combos out (see bracket_repair). A no-op when the
+            # Brackets 1-3: keep combos out (see bracket_repair). A no-op when the
             # strength engine is down or the bracket allows combos.
-            _push(job_id, "progress", json.dumps({"step": "deck", "msg": "Checking the deck for combos…"}))                 if req.bracket in bracket_repair.REPAIRED_BRACKETS else None
+            if req.bracket in bracket_repair.REPAIRED_BRACKETS:
+                _push(job_id, "progress", json.dumps({"step": "deck", "msg": "Checking the deck for combos…"}))
             repair = bracket_repair.repair_build(builder, profile, card, partners, req.bracket)
             if repair["passes"]:
                 deck = list(builder._deck)
@@ -450,6 +451,7 @@ def _run_build(job_id: str, req: BuildRequest):
             "collection":       collection_stats,   # C4: owned-card coverage (None = off)
             "bracket":          req.bracket,
             "bracket_label":    BRACKET_LABELS.get(req.bracket, str(req.bracket)),
+            "bracket_rules":    RULES_DATE,
             "art_style":        req.art_style,
             "checkpoint":       req.checkpoint or "",
             "model_speed":      req.model_speed,

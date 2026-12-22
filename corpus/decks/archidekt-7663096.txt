@@ -1,7 +1,9 @@
 # Archidekt — Town Bike 2.0
 # source: archidekt:7663096
 # fetched: 2026-11-08
-# bracket: 2
+# bracket_claimed: 2
+# label_audit: fails the official Bracket 2 rules: 2 extra turns in the list; Bracket 2 decks should not plan to take more than 1
+# bracket_legacy: 2
 
 Commander:
 1 Karona, False God

@@ -1,7 +1,9 @@
 # Archidekt — Zangief Fight Club
 # source: archidekt:5156760
 # fetched: 2026-11-08
-# bracket: 1
+# bracket_claimed: 1
+# label_audit: fails the official Bracket 1 rules: mass land denial (Worldslayer); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Maarika, Brutal Gladiator

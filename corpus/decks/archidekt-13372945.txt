@@ -1,7 +1,8 @@
 # Archidekt — Glarb in all his Glory [Bracket 4]
 # source: archidekt:13372945
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Glarb, Calamity's Augur

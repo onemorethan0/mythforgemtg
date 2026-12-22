@@ -1,8 +1,8 @@
 # Archidekt — Mind Flayersss
 # source: archidekt:2827851
 # fetched: 2026-11-08
-# bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: two-card infinite combo Hullbreaker Horror + Sol Ring; Bracket 1 allows none
+# bracket: 1
+# bracket_legacy: 1
 
 Commander:
 1 Captain N'ghathrod

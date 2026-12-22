@@ -2,7 +2,8 @@
 # source: archidekt:65004
 # fetched: 2026-07-28
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 4 Game Changers (Demonic Tutor, Force of Will, Mana Vault, Necropotence); Bracket 1 allows 0
+# label_audit: fails the official Bracket 1 rules: 4 Game Changers (Demonic Tutor, Force of Will, Mana Vault, Necropotence); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Merieke Ri Berit

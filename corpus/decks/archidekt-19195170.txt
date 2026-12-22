@@ -1,7 +1,8 @@
 # Archidekt — BDD's Ashling, The Limitless Combo - Non Budget Bracket 3
 # source: archidekt:19195170
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Ashling, the Limitless

@@ -1,7 +1,8 @@
 # Archidekt — Thalia and the Gitrog Monster - A Girl and Her Frog
 # source: archidekt:4069332
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Thalia and The Gitrog Monster

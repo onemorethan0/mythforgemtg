@@ -1,7 +1,8 @@
 # Archidekt — Persistocrats (Celes, Rune Knight)
 # source: archidekt:11896477
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Celes, Rune Knight

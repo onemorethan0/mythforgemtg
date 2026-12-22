@@ -1,7 +1,8 @@
 # Archidekt — Celes - Hope Beyond Ruin
 # source: archidekt:11998933
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Celes, Rune Knight

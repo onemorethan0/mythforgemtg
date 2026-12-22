@@ -1,7 +1,8 @@
 # Archidekt — Nine-Fingers Keene - Control / Lands Matter (Gates)
 # source: archidekt:25770454
 # fetched: 2026-08-26
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Nine-Fingers Keene

@@ -1,7 +1,8 @@
 # Archidekt — Jodah the Unifier 5-Color Legendary Human Kindred High Power EDH
 # source: archidekt:3361540
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Jodah, the Unifier

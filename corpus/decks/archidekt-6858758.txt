@@ -1,7 +1,8 @@
 # Archidekt — Ravnica Real Estate Agency
 # source: archidekt:6858758
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Reset

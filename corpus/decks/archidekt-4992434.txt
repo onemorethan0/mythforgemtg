@@ -1,7 +1,8 @@
 # Archidekt — Karlach, Fury of Avernus // Raised By Giants - 'Til You See Stars
 # source: archidekt:4992434
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Karlach, Fury of Avernus

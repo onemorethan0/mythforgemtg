@@ -2,7 +2,8 @@
 # source: archidekt:14830575
 # fetched: 2026-08-26
 # bracket_claimed: 3
-# label_audit: fails the official Bracket 3 gates: mass land denial (Magus of the Moon); Bracket 3 allows none
+# label_audit: fails the official Bracket 3 rules: mass land denial (Magus of the Moon); Bracket 3 allows none
+# bracket_legacy: 3
 
 Commander:
 1 Sephiroth, Fallen Hero

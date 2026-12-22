@@ -1,7 +1,8 @@
 # Archidekt — Balatro Balatrez?
 # source: archidekt:22261370
 # fetched: 2026-09-04
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Kefka, Court Mage // Kefka, Ruler of Ruin

@@ -1,7 +1,8 @@
 # Archidekt — Tayam's Torture Tetrahedron
 # source: archidekt:749036
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Tayam, Luminous Enigma

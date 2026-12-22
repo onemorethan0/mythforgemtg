@@ -37,6 +37,7 @@ import datetime
 import requests
 
 from app_paths import app_path
+from bracket import current_card
 
 BULK_INDEX_URL = "https://api.scryfall.com/bulk-data"
 HEADERS = {"User-Agent": "MythForge/1.0 (personal project)", "Accept": "application/json"}
@@ -116,7 +117,8 @@ def _encode(card: dict) -> bytes:
 
 
 def _decode(blob) -> dict:
-    return json.loads(zlib.decompress(blob).decode("utf-8"))
+    # the store refreshes weekly, and only while the app runs: a rules update reaches it late
+    return current_card(json.loads(zlib.decompress(blob).decode("utf-8")))
 
 
 def _build_db(records: Iterable[dict], out: Path) -> int:

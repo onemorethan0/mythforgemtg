@@ -1,7 +1,8 @@
 # Archidekt — Only Atraxa (Atraxa, Grand Unifier)
 # source: archidekt:4146508
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Atraxa, Grand Unifier

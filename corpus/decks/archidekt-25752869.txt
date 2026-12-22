@@ -2,6 +2,7 @@
 # source: archidekt:25752869
 # fetched: 2026-08-26
 # bracket: 2
+# bracket_legacy: 2
 
 Commander:
 1 Elda, Conjurer of Spectacle

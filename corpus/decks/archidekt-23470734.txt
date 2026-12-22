@@ -1,7 +1,8 @@
 # Archidekt — Scarlet Witch B4 (Turn 4-5 wins) v0.5
 # source: archidekt:23470734
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 The Scarlet Witch

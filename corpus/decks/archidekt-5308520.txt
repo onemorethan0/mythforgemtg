@@ -1,7 +1,8 @@
 # Archidekt — (retired) Tokens For Your Thoughts?
 # source: archidekt:5308520
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Ovika, Enigma Goliath

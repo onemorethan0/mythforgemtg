@@ -2,7 +2,8 @@
 # source: archidekt:6071132
 # fetched: 2026-11-08
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: 1 Game Changers (Teferi's Protection); Bracket 2 allows 0
+# label_audit: fails the official Bracket 2 rules: 1 Game Changers (Teferi's Protection); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Commander Mustard

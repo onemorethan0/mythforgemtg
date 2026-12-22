@@ -1,7 +1,8 @@
 # Archidekt — dragons
 # source: archidekt:5963228
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Morophon, the Boundless

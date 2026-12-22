@@ -2,7 +2,8 @@
 # source: archidekt:24776366
 # fetched: 2026-07-28
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: two-card infinite combo Gravecrawler + Phyrexian Altar; Bracket 2 allows none
+# label_audit: fails the official Bracket 2 rules: 1 Game Changers (Entomb); Bracket 2 allows none; two-card combo Gravecrawler + Phyrexian Altar; Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Zul Ashur, Lich Lord

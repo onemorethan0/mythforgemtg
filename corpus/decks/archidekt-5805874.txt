@@ -1,7 +1,8 @@
 # Archidekt — Daddy Markov (2023-2026)
 # source: archidekt:5805874
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Edgar Markov

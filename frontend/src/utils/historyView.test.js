@@ -3,8 +3,8 @@ import { matchesQuery, sortEntries, selectableIds } from './historyView'
 
 const D = (over) => ({ job_id: 'a'.repeat(16), status: null, ...over })
 const DECKS = [
-  D({ job_id: '1'.repeat(16), commander_name: 'Locutus of Borg', themed_name: 'Locutus of Borg', theme: 'Star Trek', built_at: 300, measured_bracket: 2, measured_label: 'Core' }),
-  D({ job_id: '2'.repeat(16), commander_name: "Y'shtola, Night's Blessed", theme: 'Final Fantasy', built_at: 500, bracket: 3, bracket_label: 'Upgraded' }),
+  D({ job_id: '1'.repeat(16), commander_name: 'Locutus of Borg', themed_name: 'Locutus of Borg', theme: 'Star Trek', built_at: 300, measured_bracket: 2, measured_label: 'Battlecruiser' }),
+  D({ job_id: '2'.repeat(16), commander_name: "Y'shtola, Night's Blessed", theme: 'Final Fantasy', built_at: 500, bracket: 3, bracket_label: 'Clash' }),
   D({ job_id: '3'.repeat(16), commander_name: 'Atraxa', built_at: 100 }),
   D({ job_id: '4'.repeat(16), commander_name: 'Zur the Enchanter', built_at: 400, status: 'building', bracket: 4 }),
 ]
@@ -25,8 +25,8 @@ describe('matchesQuery', () => {
   it('matches a bracket by number or label, measured first', () => {
     expect(matchesQuery(DECKS[0], 'b2')).toBe(true)
     expect(matchesQuery(DECKS[0], 'bracket 2')).toBe(true)
-    expect(matchesQuery(DECKS[0], 'core')).toBe(true)
-    expect(matchesQuery(DECKS[1], 'upgraded')).toBe(true)
+    expect(matchesQuery(DECKS[0], 'battlecruiser')).toBe(true)
+    expect(matchesQuery(DECKS[1], 'clash')).toBe(true)
     expect(matchesQuery(DECKS[1], 'b2')).toBe(false)
   })
   it('does not throw on a sparse entry', () => {

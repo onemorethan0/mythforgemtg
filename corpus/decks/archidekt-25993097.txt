@@ -1,7 +1,8 @@
 # Archidekt — Marcile and the winged lion
 # source: archidekt:25993097
 # fetched: 2026-09-02
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Inalla, Archmage Ritualist

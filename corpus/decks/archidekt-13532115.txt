@@ -1,7 +1,8 @@
 # Archidekt — Moonchild ~Primer~ Uyo, Silent Prophet B4
 # source: archidekt:13532115
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Uyo, Silent Prophet

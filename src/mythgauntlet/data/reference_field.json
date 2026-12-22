@@ -1,211 +1,211 @@
 {
- "generated": "2026-11-08",
+ "generated": "2026-12-21",
  "runs": 120,
  "min_cell": 3,
  "note": "B35 reference field: per bracket, the corpus deck nearest its archetype's median strength (scripts/build_reference_field.py)",
  "brackets": {
   "1": {
    "go_wide": {
-    "deck": "archidekt-10741662.txt",
-    "commander": "Voja, Jaws of the Conclave",
-    "strength_score": 2.069,
-    "cell_median": 2.069,
-    "cell_n": 109
+    "deck": "archidekt-4307454.txt",
+    "commander": "Nael, Avizoa Aeronaut",
+    "strength_score": 2.46,
+    "cell_median": 2.464,
+    "cell_n": 104
    },
    "voltron": {
-    "deck": "archidekt-12551149.txt",
-    "commander": "Kellan, the Fae-Blooded // Birthright Boon",
-    "strength_score": 2.073,
-    "cell_median": 2.073,
-    "cell_n": 47
+    "deck": "archidekt-10777627.txt",
+    "commander": "Soundwave, Sonic Spy // Soundwave, Superior Captain",
+    "strength_score": 2.458,
+    "cell_median": 2.455,
+    "cell_n": 42
    },
    "midrange": {
-    "deck": "archidekt-445804.txt",
-    "commander": "Damia, Sage of Stone",
-    "strength_score": 1.937,
-    "cell_median": 1.937,
-    "cell_n": 189
+    "deck": "archidekt-11556047.txt",
+    "commander": "Vhal, Candlekeep Researcher",
+    "strength_score": 2.247,
+    "cell_median": 2.247,
+    "cell_n": 175
    },
    "spellslinger": {
     "deck": "archidekt-20665799.txt",
     "commander": "Jeleva, Nephalia's Scourge",
-    "strength_score": 2.129,
-    "cell_median": 2.157,
+    "strength_score": 2.214,
+    "cell_median": 2.377,
     "cell_n": 6
    },
    "graveyard": {
-    "deck": "archidekt-5590813.txt",
-    "commander": "Prava of the Steel Legion",
-    "strength_score": 2.017,
-    "cell_median": 2.002,
+    "deck": "archidekt-5908450.txt",
+    "commander": "Meren of Clan Nel Toth",
+    "strength_score": 2.294,
+    "cell_median": 2.292,
     "cell_n": 38
    },
    "artifact_combo": {
-    "deck": "archidekt-24747160.txt",
-    "commander": "Yennett, Cryptic Sovereign",
-    "strength_score": 2.182,
-    "cell_median": 2.168,
+    "deck": "archidekt-14378522.txt",
+    "commander": "Xavier Sal, Infested Captain",
+    "strength_score": 2.785,
+    "cell_median": 2.805,
     "cell_n": 8
    },
    "control": {
-    "deck": "archidekt-8844749.txt",
-    "commander": "Archelos, Lagoon Mystic",
-    "strength_score": 2.118,
-    "cell_median": 2.118,
+    "deck": "archidekt-8198525.txt",
+    "commander": "Omnath, Locus of Creation",
+    "strength_score": 2.334,
+    "cell_median": 2.334,
     "cell_n": 11
    }
   },
   "2": {
    "go_wide": {
-    "deck": "archidekt-25775388.txt",
-    "commander": "Evereth, Viceroy of Plunder",
-    "strength_score": 2.205,
-    "cell_median": 2.205,
-    "cell_n": 126
+    "deck": "archidekt-15167790.txt",
+    "commander": "The Scarab God",
+    "strength_score": 2.6,
+    "cell_median": 2.6,
+    "cell_n": 122
    },
    "voltron": {
-    "deck": "archidekt-25775351.txt",
-    "commander": "Vaevictis Asmadi, the Dire",
-    "strength_score": 2.138,
-    "cell_median": 2.138,
-    "cell_n": 63
+    "deck": "archidekt-25951262.txt",
+    "commander": "Kenrith, the Returned King",
+    "strength_score": 2.604,
+    "cell_median": 2.604,
+    "cell_n": 57
    },
    "midrange": {
-    "deck": "archidekt-17001993.txt",
-    "commander": "Kadena, Slinking Sorcerer",
-    "strength_score": 2.154,
-    "cell_median": 2.154,
-    "cell_n": 164
+    "deck": "archidekt-5005670.txt",
+    "commander": "Malcolm, Keen-Eyed Navigator",
+    "strength_score": 2.488,
+    "cell_median": 2.49,
+    "cell_n": 158
    },
    "spellslinger": {
-    "deck": "archidekt-24087824.txt",
-    "commander": "Kuja, Genome Sorcerer // Trance Kuja, Fate Defied",
-    "strength_score": 2.178,
-    "cell_median": 2.189,
+    "deck": "archidekt-25770234.txt",
+    "commander": "Eshki Dragonclaw",
+    "strength_score": 2.597,
+    "cell_median": 2.621,
     "cell_n": 14
    },
    "graveyard": {
-    "deck": "archidekt-25770315.txt",
-    "commander": "Doctor Doom, King of Latveria",
-    "strength_score": 2.077,
-    "cell_median": 2.077,
-    "cell_n": 43
+    "deck": "precon-DesertBloom_OTC.txt",
+    "commander": "Yuma, Proud Protector",
+    "strength_score": 2.39,
+    "cell_median": 2.403,
+    "cell_n": 38
    },
    "artifact_combo": {
-    "deck": "archidekt-24691738.txt",
-    "commander": "Thrasios, Triton Hero",
-    "strength_score": 2.373,
-    "cell_median": 2.402,
-    "cell_n": 32
+    "deck": "archidekt-13097550.txt",
+    "commander": "Tataru Taru",
+    "strength_score": 3.091,
+    "cell_median": 3.091,
+    "cell_n": 25
    },
    "control": {
-    "deck": "archidekt-5276327.txt",
-    "commander": "Hylda of the Icy Crown",
-    "strength_score": 2.183,
-    "cell_median": 2.201,
-    "cell_n": 12
+    "deck": "archidekt-26689211.txt",
+    "commander": "Vren, the Relentless",
+    "strength_score": 2.399,
+    "cell_median": 2.399,
+    "cell_n": 11
    }
   },
   "3": {
    "go_wide": {
-    "deck": "archidekt-14372474.txt",
-    "commander": "Ragost, Deft Gastronaut",
-    "strength_score": 2.445,
-    "cell_median": 2.445,
-    "cell_n": 63
+    "deck": "archidekt-14521604.txt",
+    "commander": "Jenova, Ancient Calamity",
+    "strength_score": 2.705,
+    "cell_median": 2.705,
+    "cell_n": 46
    },
    "voltron": {
-    "deck": "archidekt-4491335.txt",
-    "commander": "Zhulodok, Void Gorger",
-    "strength_score": 2.434,
-    "cell_median": 2.431,
-    "cell_n": 52
+    "deck": "archidekt-13695796.txt",
+    "commander": "Brudiclad, Telchor Engineer",
+    "strength_score": 2.75,
+    "cell_median": 2.766,
+    "cell_n": 28
    },
    "midrange": {
-    "deck": "archidekt-25056110.txt",
-    "commander": "Muddle, the Ever-Changing",
-    "strength_score": 2.361,
-    "cell_median": 2.361,
-    "cell_n": 84
+    "deck": "archidekt-7638805.txt",
+    "commander": "Obeka, Splitter of Seconds",
+    "strength_score": 2.576,
+    "cell_median": 2.576,
+    "cell_n": 59
    },
    "spellslinger": {
-    "deck": "archidekt-23615366.txt",
-    "commander": "Saruman, the White Hand",
-    "strength_score": 2.405,
-    "cell_median": 2.405,
-    "cell_n": 15
+    "deck": "archidekt-27588954.txt",
+    "commander": "Gwen Stacy // Ghost-Spider",
+    "strength_score": 3.051,
+    "cell_median": 3.051,
+    "cell_n": 9
    },
    "graveyard": {
-    "deck": "archidekt-25769863.txt",
-    "commander": "Grist, the Hunger Tide",
-    "strength_score": 2.398,
-    "cell_median": 2.415,
-    "cell_n": 42
+    "deck": "archidekt-15590943.txt",
+    "commander": "Hashaton, Scarab's Fist",
+    "strength_score": 2.618,
+    "cell_median": 2.658,
+    "cell_n": 30
    },
    "artifact_combo": {
-    "deck": "archidekt-11599764.txt",
-    "commander": "Teysa Karlov",
-    "strength_score": 2.656,
-    "cell_median": 2.645,
-    "cell_n": 78
+    "deck": "archidekt-8653478.txt",
+    "commander": "Wick, the Whorled Mind",
+    "strength_score": 3.261,
+    "cell_median": 3.261,
+    "cell_n": 25
    },
    "control": {
-    "deck": "archidekt-2659039.txt",
-    "commander": "Rhoda, Geist Avenger",
-    "strength_score": 2.394,
-    "cell_median": 2.394,
-    "cell_n": 9
+    "deck": "archidekt-13530021.txt",
+    "commander": "Jhoira, Ageless Innovator",
+    "strength_score": 2.675,
+    "cell_median": 2.554,
+    "cell_n": 4
    }
   },
   "4": {
    "go_wide": {
-    "deck": "archidekt-10813471.txt",
-    "commander": "Teysa Karlov",
-    "strength_score": 2.856,
-    "cell_median": 2.861,
-    "cell_n": 48
+    "deck": "archidekt-21648920.txt",
+    "commander": "Galadriel, Light of Valinor",
+    "strength_score": 3.114,
+    "cell_median": 3.114,
+    "cell_n": 17
    },
    "voltron": {
-    "deck": "archidekt-3049528.txt",
-    "commander": "Sliver Overlord",
-    "strength_score": 3.147,
-    "cell_median": 3.147,
-    "cell_n": 81
+    "deck": "archidekt-6741632.txt",
+    "commander": "Nashi, Moon Sage's Scion",
+    "strength_score": 2.922,
+    "cell_median": 2.939,
+    "cell_n": 24
    },
    "midrange": {
-    "deck": "archidekt-3423446.txt",
-    "commander": "Henzie \"Toolbox\" Torre",
-    "strength_score": 2.726,
-    "cell_median": 2.72,
-    "cell_n": 52
+    "deck": "archidekt-4490500.txt",
+    "commander": "Delina, Wild Mage",
+    "strength_score": 2.843,
+    "cell_median": 2.845,
+    "cell_n": 24
    },
    "spellslinger": {
-    "deck": "archidekt-64968.txt",
-    "commander": "Mizzix of the Izmagnus",
-    "strength_score": 3.091,
-    "cell_median": 3.091,
-    "cell_n": 15
+    "deck": "archidekt-22767437.txt",
+    "commander": "Ral, Monsoon Mage // Ral, Leyline Prodigy",
+    "strength_score": 3.351,
+    "cell_median": 3.202,
+    "cell_n": 6
    },
    "graveyard": {
-    "deck": "archidekt-11321742.txt",
-    "commander": "Glarb, Calamity's Augur",
-    "strength_score": 3.232,
-    "cell_median": 3.232,
-    "cell_n": 35
+    "deck": "archidekt-25781067.txt",
+    "commander": "Teval, the Balanced Scale",
+    "strength_score": 2.912,
+    "cell_median": 3.016,
+    "cell_n": 12
    },
    "artifact_combo": {
-    "deck": "archidekt-77178.txt",
-    "commander": "Karador, Ghost Chieftain",
-    "strength_score": 3.216,
-    "cell_median": 3.216,
-    "cell_n": 213
+    "deck": "archidekt-24785396.txt",
+    "commander": "Radha, Heir to Keld",
+    "strength_score": 3.294,
+    "cell_median": 3.294,
+    "cell_n": 53
    },
    "control": {
-    "deck": "archidekt-25775315.txt",
-    "commander": "Y'shtola, Night's Blessed",
-    "strength_score": 3.169,
-    "cell_median": 3.157,
-    "cell_n": 18
+    "deck": "archidekt-1605459.txt",
+    "commander": "Esior, Wardwing Familiar",
+    "strength_score": 2.796,
+    "cell_median": 2.796,
+    "cell_n": 5
    }
   }
  }

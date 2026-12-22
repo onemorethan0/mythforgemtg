@@ -1,7 +1,8 @@
 # Archidekt — Urza, Magic's True Villain - Sort By Tag
 # source: archidekt:2070976
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Urza, Lord High Artificer

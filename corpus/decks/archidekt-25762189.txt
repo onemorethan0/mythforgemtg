@@ -2,7 +2,8 @@
 # source: archidekt:25762189
 # fetched: 2026-08-26
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 5 Game Changers (Crop Rotation, Fierce Guardianship, Rhystic Study, Serra's Sanctum, Smothering Tithe); Bracket 1 allows 0
+# label_audit: fails the official Bracket 1 rules: 6 Game Changers (Crop Rotation, Fierce Guardianship, Mana Drain, Rhystic Study, Serra's Sanctum...); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Terra, Magical Adept // Esper Terra

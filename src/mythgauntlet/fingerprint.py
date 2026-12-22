@@ -18,7 +18,8 @@ from pathlib import Path
 SCORING_PACKAGES = ("agents", "data", "model", "ratings", "semantics", "sim")
 
 
-def compute(package_dir: Path) -> str:
+def compute(package_dir: Path, extra: tuple[Path, ...] = ()) -> str:
+    """`extra`: scoring files outside those packages (the shared bracket rules)."""
     h = hashlib.sha1()
     for sub in SCORING_PACKAGES:
         root = package_dir / sub
@@ -28,9 +29,13 @@ def compute(package_dir: Path) -> str:
             h.update(path.relative_to(package_dir).as_posix().encode())
             h.update(b"\0")
             h.update(path.read_bytes())
+    for path in extra:
+        h.update(path.name.encode() + b"\0" + path.read_bytes())
     return h.hexdigest()[:12]
 
 
 @lru_cache(maxsize=1)
 def model_fingerprint() -> str:
-    return compute(Path(__file__).resolve().parent)
+    from mythgauntlet import bracket_rules
+    package = Path(__file__).resolve().parent
+    return compute(package, (Path(bracket_rules.__file__), bracket_rules.RULES_FILE))

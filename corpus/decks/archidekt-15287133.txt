@@ -2,6 +2,7 @@
 # source: archidekt:15287133
 # fetched: 2026-11-08
 # bracket: 1
+# bracket_legacy: 1
 
 Commander:
 1 Kynaios and Tiro of Meletis

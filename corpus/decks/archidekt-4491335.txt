@@ -1,7 +1,8 @@
 # Archidekt — Zhulodok, Void Gorger
 # source: archidekt:4491335
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Zhulodok, Void Gorger

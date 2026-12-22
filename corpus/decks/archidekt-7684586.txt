@@ -1,7 +1,8 @@
 # Archidekt — Malcolm & Francisco /// $90 High Power Deck
 # source: archidekt:7684586
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Francisco, Fowl Marauder

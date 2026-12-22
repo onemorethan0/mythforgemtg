@@ -1,7 +1,8 @@
 # Archidekt — Wilhelt, the Rotcleaver Bracket 4 Optimized Zombie Tribal Deck - Arthas Mijo [Primer]
 # source: archidekt:5072301
 # fetched: 2026-07-17
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Wilhelt, the Rotcleaver

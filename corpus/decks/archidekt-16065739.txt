@@ -1,7 +1,8 @@
 # Archidekt — The "No-No" Man (Mister Negative)
 # source: archidekt:16065739
 # fetched: 2026-10-06
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Mister Negative

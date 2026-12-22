@@ -2,7 +2,8 @@
 # source: archidekt:18292598
 # fetched: 2026-10-02
 # bracket_claimed: 3
-# label_audit: fails the official Bracket 3 gates: 4 Game Changers (Demonic Tutor, Farewell, Mystical Tutor, Vampiric Tutor); Bracket 3 allows 3
+# label_audit: fails the official Bracket 3 rules: 6 Game Changers (Demonic Tutor, Farewell, Gemstone Caverns, Mana Drain, Mystical Tutor...); Bracket 3 allows 3; 1 fast-mana Game Changer (Gemstone Caverns); Bracket 3 allows none; two-card combo Kalamax, the Stormsire + Reiterate; Bracket 3 allows none
+# bracket_legacy: 3
 
 Commander:
 1 Avatar Aang // Aang, Master of Elements

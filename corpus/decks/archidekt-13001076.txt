@@ -1,7 +1,8 @@
 # Archidekt — Bracket 4 Sephiroth
 # source: archidekt:13001076
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel

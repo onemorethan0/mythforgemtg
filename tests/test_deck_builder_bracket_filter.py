@@ -41,12 +41,17 @@ def test_live_game_changer_field_true_counts_toward_quota():
 def test_live_game_changer_field_false_overrides_the_fallback_list():
     """A card whose live field says False must not be gated as a Game Changer even if a
     stale fallback name entry would have said otherwise -- the live field is authoritative
-    whenever it's present. Rhystic Study is unambiguously a real Game Changer, so use a
-    fallback-list name with an explicit False to prove the override direction."""
+    whenever it's present (but for the names the 2026-12-14 update changed, see
+    `test_a_stale_record_does_not_hide_a_new_game_changer`)."""
     f = BracketFilter(1)  # max 0 -- would reject a real Game Changer outright
-    name = next(iter(GAME_CHANGERS))
-    assert f.allows(_card(name, game_changer=False))
+    assert f.allows(_card("Rhystic Study", game_changer=False))
     assert f.gc_used == 0
+
+
+def test_a_stale_record_does_not_hide_a_new_game_changer():
+    """Card caches outlive a rules update: a record saved before 2026-12-14 says False for these."""
+    assert not BracketFilter(1).allows(_card("Mox Opal", game_changer=False))
+    assert BracketFilter(1).allows(_card("Consecrated Sphinx", game_changer=True))
 
 
 def test_missing_field_falls_back_to_the_name_list():
@@ -100,5 +105,8 @@ def test_mld_catches_sacrifice_scaling_without_the_literal_phrase():
 # ── Extra turns: widened to match the engine's pattern ─────────────────────────────────
 
 def test_extra_turn_after_this_one_phrasing_now_caught():
+    """One extra-turn card is within the rule below Bracket 4, a second is not."""
+    text = "Target player takes an extra turn after this one."
     f = BracketFilter(1)
-    assert not f.allows(_card("New Nexus", "Target player takes an extra turn after this one."))
+    assert f.allows(_card("New Nexus", text))
+    assert not f.allows(_card("Newer Nexus", text))

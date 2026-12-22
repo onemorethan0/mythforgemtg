@@ -1,7 +1,8 @@
 # Archidekt — 1. Life is a Scry-way
 # source: archidekt:4279849
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Trelasarra, Moon Dancer

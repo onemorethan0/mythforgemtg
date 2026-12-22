@@ -1,7 +1,8 @@
 # Archidekt — Sanar's (Not so) Improvised Time Trick
 # source: archidekt:24036884
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Sanar, Unfinished Genius // Wild Idea

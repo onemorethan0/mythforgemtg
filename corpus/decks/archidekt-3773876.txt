@@ -1,7 +1,8 @@
 # Archidekt — Ashaya, The King of Infinite Mana. -Combo
 # source: archidekt:3773876
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Ashaya, Soul of the Wild

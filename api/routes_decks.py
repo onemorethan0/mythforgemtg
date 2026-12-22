@@ -40,6 +40,7 @@ from api.state import (
     _scryfall,
     _serializable_job,
 )
+from bracket import RULES_DATE, translate_saved_deck
 from deck_builder import compute_stats
 from exporter import build_pdf, build_video_zip, build_zip
 from model3d import Model3DGen, generate_commander_3d
@@ -188,6 +189,7 @@ def import_save(req: ImportSaveRequest):
         "theme":             "",
         "bracket":           0,
         "bracket_label":     "",
+        "bracket_rules":     RULES_DATE,
         "art_style":         "",
         "model_speed":       "quality",
         "frame_style":       "builtin",
@@ -283,6 +285,7 @@ async def list_decks():
             # deck worth showing in history.
             if status not in ("done", "rendering", "cancelled"):
                 continue
+            translate_saved_deck(data)
             cmd    = data.get("commander", {})
             # Thumbnail: prefer rendered commander art, fall back to scryfall
             thumb = None
@@ -294,6 +297,11 @@ async def list_decks():
             # Cached MythGauntlet measurement (POST /api/deck/{id}/measure) -> badge
             lm_pp = (((data.get("last_measure") or {}).get("simulation") or {})
                      .get("power_profile") or {})
+            # A number measured under older bracket rules is on another ladder: say "measure
+            # again" rather than show it as if it were today's.
+            outdated = bool(lm_pp) and lm_pp.get("bracket_rules_date") != RULES_DATE
+            if outdated:
+                lm_pp = {}
             results.append({
                 "job_id":           job_id,
                 "commander_name":   cmd.get("original_name", ""),
@@ -333,8 +341,9 @@ async def list_decks():
                 "has_bible":        bool((data.get("world_bible") or {}).get("world")),
                 "measured_bracket": lm_pp.get("bracket_estimate"),
                 "measured_label":   lm_pp.get("bracket_label", ""),
+                "measured_outdated": outdated,
                 # PLAN_CLOCK Phase 4: the engine's own honesty flag for a bracket estimate
-                # sitting on the Core/Upgraded (or Exhibition/Core) boundary it can't resolve
+                # sitting on the line to the next bracket, a boundary it can't resolve
                 # from the card list alone (see SimStrengthPanel.jsx's `bracket_plays_up`
                 # banner). It was already fetched and cached here (`lm_pp` is the whole
                 # persisted power_profile) but silently dropped on the way into this compact
@@ -373,6 +382,7 @@ def set_stated_bracket(job_id: str, req: StatedBracketRequest):
         raise HTTPException(404, "Job not found")
     if path.exists():
         disk = json.loads(path.read_text(encoding="utf-8"))
+        translate_saved_deck(disk)         # the new number is on today's ladder; so is the rest
         disk["stated_bracket"] = req.stated_bracket
         path.write_text(json.dumps(disk), encoding="utf-8")
     if job_id in _jobs:

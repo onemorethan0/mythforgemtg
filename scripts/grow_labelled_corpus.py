@@ -1,16 +1,17 @@
 """Grow the bracket-labelled corpus from the sources most likely to be labelled right, then
-audit every label against the official hard gates (`mythgauntlet.data.label_audit`).
+audit every label against the official card rules (`mythgauntlet.data.label_audit`).
 
     python scripts/grow_labelled_corpus.py precons              # WotC Commander precons -> Bracket 2
     python scripts/grow_labelled_corpus.py archidekt --pages 5  # self-labelled, most-viewed first
-    python scripts/grow_labelled_corpus.py audit                # demote labels the gates forbid
+    python scripts/grow_labelled_corpus.py audit                # translate old labels, demote what the rules forbid
     python scripts/grow_labelled_corpus.py audit --dry-run
 
 SOURCES, strongest first:
   * Official Commander precons (MTGJSON deck files, one per product; reprint/collector editions
-    with an identical list are written once). Wizards' own bracket announcement places
-    preconstructed decks at Bracket 2; the audit then removes any precon whose list the
-    Bracket 2 gates forbid (a precon with a Game Changer is not counted as a Bracket 2 anchor).
+    with an identical list are written once), labelled Bracket 2. The 2026-12-14 rules no longer
+    define Bracket 2 as "preconstructed level", but a precon with no Game Changer or combo is
+    still the kind of incremental deck it describes; the audit removes any precon the Bracket 2
+    rules forbid.
   * Archidekt decks whose builder set `edhBracket`, most-viewed first -- a popular list has had
     the most eyes on its label. Each label still has to survive the audit.
   * Not used: the cEDH Decklist Database (every list links to Moxfield, whose API needs a
@@ -18,7 +19,8 @@ SOURCES, strongest first:
     deck anyone labelled).
 
 NETWORK: MTGJSON, Archidekt (throttled, unauthenticated, as `fetch-decks`), and Commander
-Spellbook for the audit's two-card-combo gate (cached by decklist). No LLM, no GPU.
+Spellbook for the audit's two-card-combo rule (cached by decklist; `--cached-combos` accepts an old
+answer instead of refetching). No LLM, no GPU.
 """
 
 from __future__ import annotations
@@ -96,7 +98,7 @@ def precon_text(deck: dict) -> tuple[str, list[str], list[tuple[str, int]]]:
     title = f"WotC precon — {deck['name']} ({deck.get('code', '')}, {deck.get('releaseDate', '')})"
     body = [f"# {title}", f"# source: mtgjson:{deck['fileName']}",
             f"# fetched: {date.today().isoformat()}", "# bracket: 2",
-            "# label_source: Wizards places preconstructed Commander decks at Bracket 2", "",
+            "# label_source: preconstructed Commander deck, placed at Bracket 2", "",
             "Commander:", *[f"1 {n}" for n in commanders], "", "Deck:",
             *[f"{n} {name}" for name, n in sorted(entries.items())], ""]
     return "\n".join(body), commanders, sorted(entries.items())
@@ -184,25 +186,30 @@ def cmd_audit(args) -> int:
     kept: Counter = Counter()
     dropped: Counter = Counter()
     why: Counter = Counter()
+    moved: Counter = Counter()
     unchecked = 0
     for path in sorted(out.glob("*.txt")):
         original = path.read_text(encoding="utf-8")
-        text = label_audit.unmark(original)      # re-judge earlier verdicts under today's rules
-        m = label_audit.LABEL_RE.search(text)
-        if not m:
+        if not label_audit.LABEL_RE.search(label_audit.unmark(original)):
             continue
-        label = int(m.group(1))
         try:
-            resolved = resolve(Deck.parse_text(text), db)
+            resolved = resolve(Deck.parse_text(original), db)
         except Exception as exc:   # noqa: BLE001 - one bad file must not stop the audit
             print(f"  {path.name}: unresolvable ({exc})", flush=True)
             continue
-        report, failed = real_combo_lookup(resolved, path.name)
+        report, failed = real_combo_lookup(resolved, path.name, any_age=args.cached_combos)
         unchecked += failed
-        result = label_audit.audit_resolved(resolved, label, report)
+        facts = label_audit.facts_of(resolved, report)
+        # old numbers first, then re-judge earlier verdicts under today's rules
+        text = label_audit.unmark(label_audit.translate_text(original, facts))
+        label = int(label_audit.LABEL_RE.search(text).group(1))
+        legacy = label_audit.LEGACY_RE.search(text)
+        if legacy and label_audit.is_old_label(original):
+            moved[f"{legacy.group(1)}->{label}"] += 1
+        result = label_audit.audit(label, facts)
         (kept if result.ok else dropped)[label] += 1
         for r in result.reasons:
-            kind = next((k for k in ("Game Changers", "two-card", "mass land denial") if k in r), "other")
+            kind = next((k for k in ("fast-mana", "Game Changer", "two-card", "extra turns", "mass land denial") if k in r), "other")
             why[f"B{label}: {kind}"] += 1
         if args.verbose and not result.ok:
             print(f"  {path.name} [B{label}]: " + "; ".join(result.reasons), flush=True)
@@ -214,6 +221,8 @@ def cmd_audit(args) -> int:
         if entry is not None:
             entry.pop("bracket_claimed", None)
             entry.pop("label_audit", None)
+            if legacy:
+                entry["bracket_legacy"] = int(legacy.group(1))
             if result.ok:
                 entry["bracket"] = label
             else:
@@ -225,6 +234,8 @@ def cmd_audit(args) -> int:
         _save_manifest(out, manifest)
     print(f"{'(dry run) ' if args.dry_run else ''}kept per bracket {dict(sorted(kept.items()))}; "
           f"demoted {dict(sorted(dropped.items()))}; combo lookup failed for {unchecked}")
+    if moved:
+        print(f"old labels translated: {dict(sorted(moved.items()))}")
     for k, v in why.most_common():
         print(f"  {v:4}  {k}")
     return 0
@@ -247,6 +258,8 @@ def main() -> int:
     p = sub.add_parser("audit")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--verbose", action="store_true")
+    p.add_argument("--cached-combos", action="store_true",
+                   help="use cached Spellbook answers of any age")
     p.set_defaults(func=cmd_audit)
     args = ap.parse_args()
     return args.func(args)

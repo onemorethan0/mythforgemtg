@@ -2,7 +2,8 @@
 # source: archidekt:9316571
 # fetched: 2026-11-08
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: two-card infinite combo Secret Arcade // Dusty Parlor + Ghostly Dancers; Bracket 1 allows none
+# label_audit: fails the official Bracket 1 rules: two-card combo Secret Arcade // Dusty Parlor + Ghostly Dancers (and 1 more); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Marina Vendrell

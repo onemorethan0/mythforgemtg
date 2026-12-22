@@ -1,7 +1,8 @@
 # Archidekt — Yuriko EDH (165€ Budget - Bracket 3)
 # source: archidekt:8429572
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Yuriko, the Tiger's Shadow

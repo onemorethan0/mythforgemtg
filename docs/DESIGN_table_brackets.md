@@ -2,6 +2,9 @@
 
 Status: design proposal, 2026-11-08; section 6 is the build order. D1-D5 are done and D6 has been run (see the table).
 
+> **2026-12-21:** the rules changed on December 14, 2026 (see `STATUS.md` 0a). Bracket names and
+> percentages below are from the older ladder. The dials are unchanged.
+
 ## 1. The problem, in our own data
 
 The official system (Exhibition, Core, Upgraded, Optimized, cEDH) is a card-list contract: the

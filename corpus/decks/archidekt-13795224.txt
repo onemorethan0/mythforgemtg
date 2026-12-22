@@ -1,7 +1,8 @@
 # Archidekt — Y'shtola Flings Some Spells (cEDHish)
 # source: archidekt:13795224
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Y'shtola, Night's Blessed

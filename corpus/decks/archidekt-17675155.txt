@@ -1,7 +1,8 @@
 # Archidekt — Therapy is NOT a Win Condition
 # source: archidekt:17675155
 # fetched: 2026-10-15
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Fire Lord Azula

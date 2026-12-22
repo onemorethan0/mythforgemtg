@@ -32,6 +32,7 @@ from collections import OrderedDict
 from collections.abc import Sequence
 from dataclasses import dataclass, field, fields, is_dataclass
 
+from mythgauntlet.bracket_rules import BRACKET_DESCRIPTIONS, RULES_DATE
 from mythgauntlet.config import suite_collection_path
 from mythgauntlet.mentor import deckview, diagnose as diagnose_mod, removal, verdicts
 from mythgauntlet.data import rulings as rulings_data
@@ -571,7 +572,7 @@ def tool_get_deck_stats(ctx: MentorContext) -> ToolResult:
 
 
 def tool_get_bracket_estimate(ctx: MentorContext) -> ToolResult:
-    """The official-rules Commander Bracket estimate (1-5, WotC Feb 2026 system) -- the
+    """The official-rules Commander Bracket estimate (1-5, Wizards' rules of 2026-12-14) -- the
     SAME pipeline `mythgauntlet analyze` and Forge's Analyze panel already show
     (`ratings.analysis.analyze_deck` -> `ratings.bracket.estimate_bracket`), run here
     in-process rather than re-derived, matching the domain-A doctrine this whole tool
@@ -602,6 +603,9 @@ def tool_get_bracket_estimate(ctx: MentorContext) -> ToolResult:
     # its own top-level response key for exactly this reason, and this tool mirrors that
     # convention rather than letting the model infer scope from what's absent.
     data["combos_checked"] = False
+    # the names and limits changed on 2026-12-14; a local model's memory has the old ones
+    data["official_rules"] = {"date": RULES_DATE,
+                              "this_bracket": BRACKET_DESCRIPTIONS[analysis.bracket.bracket]}
     return ToolResult(data=data, card_names=frozenset(analysis.game_changers))
 
 
@@ -1651,8 +1655,9 @@ TOOL_SCHEMAS: list[dict] = [
             "description": "Get the Commander Bracket estimate (1-5) for this deck, via a "
                             "real (bounded) simulation. Placed by MEASURED speed and strength "
                             "(strength_score, calibrated to brackets real players assigned); the "
-                            "official rules (Game Changers, in-deck combos, mass land denial, "
-                            "chained extra turns) only set its minimum ('floor'). Its "
+                            "official rules (Game Changers, fast mana, two-card combos, mass land "
+                            "denial, more than one extra turn) only set its minimum ('rules_floor'; "
+                            "'floor' adds what longer combos are expected to play like). Its "
                             "'reasons' say which signals moved it. Use this for ANY question of the "
                             "form 'what bracket is this', 'is this deck too strong/weak for "
                             "my pod', or 'is this deck fun/on-level for casual play'. Slower "

@@ -1,7 +1,8 @@
 # Archidekt — B3 Chatterfang Go-Wide
 # source: archidekt:6853640
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Chatterfang, Squirrel General

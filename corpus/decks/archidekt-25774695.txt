@@ -2,7 +2,8 @@
 # source: archidekt:25774695
 # fetched: 2026-08-26
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: 3 Game Changers (Consecrated Sphinx, Cyclonic Rift, Rhystic Study); Bracket 2 allows 0; two-card infinite combo Jace, Wielder of Mysteries + Enter the Infinite; Bracket 2 allows none
+# label_audit: fails the official Bracket 2 rules: 3 Game Changers (Cyclonic Rift, Mana Drain, Rhystic Study); Bracket 2 allows none; two-card combo Jace, Wielder of Mysteries + Enter the Infinite (and 1 more); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Keiga, the Tide Star

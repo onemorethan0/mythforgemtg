@@ -2,6 +2,7 @@
 # source: archidekt:4567200
 # fetched: 2026-11-08
 # bracket: 3
+# bracket_legacy: 3
 
 Commander:
 1 Pia Nalaar, Consul of Revival

@@ -1,7 +1,8 @@
 # Archidekt — MYR_Urtet
 # source: archidekt:4492434
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Urtet, Remnant of Memnarch

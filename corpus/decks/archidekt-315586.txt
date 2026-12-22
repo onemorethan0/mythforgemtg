@@ -1,7 +1,8 @@
 # Archidekt — PwLvL 8.0 Avacyn - Welcome to the Black Parade (Aristocrats)
 # source: archidekt:315586
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Avacyn, Angel of Horror

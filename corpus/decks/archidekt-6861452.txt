@@ -1,7 +1,8 @@
 # Archidekt — Light-Paws /// $30 High Power + (funny combos explained)
 # source: archidekt:6861452
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Light-Paws, Emperor's Voice

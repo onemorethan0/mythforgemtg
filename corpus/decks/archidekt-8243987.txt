@@ -1,7 +1,9 @@
 # Archidekt — Skoa
 # source: archidekt:8243987
 # fetched: 2026-11-08
-# bracket: 2
+# bracket_claimed: 2
+# label_audit: fails the official Bracket 2 rules: two-card combo Rionya, Fire Dancer + Terror of the Peaks; Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Skoa, Embermage

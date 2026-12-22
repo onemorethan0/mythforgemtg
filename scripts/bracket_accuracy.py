@@ -90,7 +90,7 @@ def labelled_decks(limit: int | None = None) -> list[tuple[Path, int]]:
     return out
 
 
-def real_combo_lookup(resolved, label: str, *, throttle: float = 0.2):
+def real_combo_lookup(resolved, label: str, *, throttle: float = 0.2, any_age: bool = False):
     """The REAL per-deck Commander Spellbook lookup, the same call /analyze makes live
     (spellbook.find_combos) -- cached by decklist hash, so a re-run is free. Only
     throttled when the lookup is NOT already cached: find_combos has no throttle of
@@ -101,6 +101,8 @@ def real_combo_lookup(resolved, label: str, *, throttle: float = 0.2):
     whole loop with no throttle at all; sharing it here means that gap can't reopen in
     a third script.
 
+    `any_age` accepts a cached answer older than the live engine would (no refetch).
+
     Returns `(combo_report, failed)`; `combo_report` is None on a failed lookup, in
     which case the caller should analyze without it (`combos_checked=False`) rather
     than treat one bad deck as fatal to the whole sweep.
@@ -109,11 +111,12 @@ def real_combo_lookup(resolved, label: str, *, throttle: float = 0.2):
     import requests
     names = [(c.name, n) for c, n in resolved.cards]
     commanders = [c.name for c in resolved.commanders]
-    cached = spellbook.is_cached(names, commanders)
+    max_age = None if any_age else spellbook.MAX_AGE_DAYS
+    cached = spellbook.is_cached(names, commanders, max_age)
     combo_report = None
     failed = False
     try:
-        combo_report = spellbook.find_combos(names, commanders)
+        combo_report = spellbook.find_combos(names, commanders, max_age_days=max_age)
     except requests.RequestException as exc:
         failed = True
         print(f"  {label}: combo lookup failed ({exc}), analyzing without it", flush=True)

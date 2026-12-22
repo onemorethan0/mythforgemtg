@@ -1,7 +1,8 @@
 # Archidekt — Falco Spara, Pactweaver
 # source: archidekt:3237378
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Falco Spara, Pactweaver

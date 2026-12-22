@@ -1,7 +1,9 @@
 # Archidekt — Birdwatching
 # source: archidekt:3194305
 # fetched: 2026-11-08
-# bracket: 1
+# bracket_claimed: 1
+# label_audit: fails the official Bracket 1 rules: 3 extra turns in the list; Bracket 1 decks should not plan to take more than 1
+# bracket_legacy: 1
 
 Commander:
 1 Inspiring Leader

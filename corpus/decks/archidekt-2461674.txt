@@ -1,7 +1,8 @@
 # Archidekt — Aeve, Devoted to Slime - ARCHIVED
 # source: archidekt:2461674
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Aeve, Progenitor Ooze

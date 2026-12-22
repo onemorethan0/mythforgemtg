@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { bracketSummary, measureSummary, breakdownSummary, statsSummary } from './deckSummaries'
 
 describe('bracketSummary / measureSummary', () => {
-  const sim = { power_profile: { bracket_estimate: 2, bracket_label: 'Core' } }
+  const sim = { power_profile: { bracket_estimate: 2, bracket_label: 'Battlecruiser', bracket_rules_date: '2026-12-14' } }
   it('names the bracket', () => {
-    expect(bracketSummary(sim)).toBe('Bracket 2 (Core)')
+    expect(bracketSummary(sim)).toBe('Bracket 2 (Battlecruiser)')
     expect(bracketSummary({ power_profile: { bracket_estimate: 3 } })).toBe('Bracket 3')
   })
   it('says nothing when there is no measurement', () => {
@@ -14,9 +14,13 @@ describe('bracketSummary / measureSummary', () => {
     expect(measureSummary(undefined)).toBeNull()
   })
   it('adds when it was measured', () => {
-    expect(measureSummary({ simulation: sim, date: '2026-11-09T13:48:37' })).toBe('Bracket 2 (Core) · measured Nov 9')
-    expect(measureSummary({ simulation: sim })).toBe('Bracket 2 (Core)')
-    expect(measureSummary({ simulation: sim, date: 'garbage' })).toBe('Bracket 2 (Core)')
+    expect(measureSummary({ simulation: sim, date: '2026-11-09T13:48:37' })).toBe('Bracket 2 (Battlecruiser) · measured Nov 9')
+    expect(measureSummary({ simulation: sim })).toBe('Bracket 2 (Battlecruiser)')
+    expect(measureSummary({ simulation: sim, date: 'garbage' })).toBe('Bracket 2 (Battlecruiser)')
+  })
+  it('says so when the number is from the old bracket rules', () => {
+    const old = { power_profile: { bracket_estimate: 4, bracket_label: 'Optimized' } }
+    expect(measureSummary({ simulation: old, date: '2026-11-09' })).toBe('Bracket 4 (Optimized) under the old rules · measured Nov 9')
   })
 })
 

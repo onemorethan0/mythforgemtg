@@ -1,7 +1,8 @@
 # Archidekt — Life Mill Tsunami
 # source: archidekt:13506595
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Hope Estheim

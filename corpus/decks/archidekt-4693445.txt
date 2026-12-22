@@ -1,7 +1,8 @@
 # Archidekt — 15 Merry and Pippin - Food 'N Dood
 # source: archidekt:4693445
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Merry, Warden of Isengard

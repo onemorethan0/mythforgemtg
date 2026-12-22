@@ -1,7 +1,8 @@
 # Archidekt — Radha - Extra Combats
 # source: archidekt:10329382
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Grand Warlord Radha

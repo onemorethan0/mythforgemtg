@@ -2,7 +2,8 @@
 # source: archidekt:4747444
 # fetched: 2026-07-28
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: 2 Game Changers (Orcish Bowmasters, The One Ring); Bracket 2 allows 0
+# label_audit: fails the official Bracket 2 rules: 2 Game Changers (Orcish Bowmasters, The One Ring); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Lord of the Nazgûl

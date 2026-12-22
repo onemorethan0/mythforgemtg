@@ -1,7 +1,8 @@
 # Archidekt — Oops! All Stax
 # source: archidekt:25767924
 # fetched: 2026-08-26
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Grand Arbiter Augustin IV

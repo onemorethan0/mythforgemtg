@@ -7,13 +7,14 @@ they say what the pod should hear before shuffling up ("Bracket 2 - Denial High 
 DENIAL (D2's roles). Points: a lock piece or a mass-land-denial card 3, each counterspell,
 lasting theft card or extra-turn card 1. Medium from 4, High from 8: eight counterspells alone
 is High, one lock and one counterspell is Medium. Calibrated 2026-11-08 on the 2,112 audited
-labelled corpus decks: High is 5% of Bracket 1, 2% of Bracket 2, 7% of Bracket 3, 25% of
+labelled corpus decks (bracket numbers here and below are the ones of that date; the old 4 and 5
+are both 5 now): High is 5% of Bracket 1, 2% of Bracket 2, 7% of Bracket 3, 25% of
 Bracket 4 and 61% of Bracket 5 -- at casual brackets it names the outliers.
 
 PACE (B32/B33). Shares of games in which the deck has killed one unopposed opponent -- by
 damage or, when the combo clock ran, by a combo, whichever comes first. Fast: a quarter of games
-or more end by turn 6, breaking Wizards' Bracket 3 promise of "at least six turns before you win
-or lose" often enough for a table to feel it. Long: fewer than half end by turn 10. A median
+or more end by turn 6, a turn or more ahead of Wizards' Bracket 3 expectation of "around seven
+turns" (2026-12-14) often enough for a table to feel it. Long: fewer than half end by turn 10. A median
 would not do: even a deck whose combo comes first in 75% of games has a combined median near T8.
 
 INEVITABILITY (B33). How predictably the deck wins the same way. High: a combo wins before damage
@@ -25,8 +26,8 @@ tutors. Low otherwise. Without the combo lookup the dial says so and reads tutor
 KNOWN LIMIT (2026-11-08 sample, 40 decks a bracket). The goldfish under-times cEDH: Bracket 5
 decks end by T6 in a median 7% of games and their combo comes first in a median 0% (no mana
 colour check, no fast-mana sequencing, assumption-carrying combos not counted as kills). So Pace
-reads Fast for only 20% of Bracket 5 decks. The rules are tied to the game (Bracket 3's six
-turns), not fitted to the labels; a faster clock will move the dial, not a moved threshold.
+reads Fast for only 20% of Bracket 5 decks. The rules are tied to the game (Bracket 3's turn
+count), not fitted to the labels; a faster clock will move the dial, not a moved threshold.
 """
 
 from __future__ import annotations
@@ -93,7 +94,7 @@ def pace_dial(kill_speed, combo_clock) -> Dial:
     how = "by damage or combo" if combo_clock is not None else "by damage"
     reasons = [f"ends {by6:.0%} of games by T6 and {by10:.0%} by T10 ({how}, unopposed)"]
     if by6 >= PACE_FAST_SHARE_BY_T6:
-        return Dial("Fast", reasons + ["often inside the six turns Bracket 3 promises a table"], by6)
+        return Dial("Fast", reasons + ["often well before the seven or so turns Bracket 3 expects"], by6)
     if by10 < PACE_LONG_SHARE_BY_T10:
         return Dial("Long", reasons, by10)
     return Dial("Typical", reasons, by10)

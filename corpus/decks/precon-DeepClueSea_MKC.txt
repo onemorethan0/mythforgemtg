@@ -2,7 +2,8 @@
 # source: mtgjson:DeepClueSea_MKC
 # fetched: 2026-11-08
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: 1 Game Changers (Farewell); Bracket 2 allows 0
+# label_audit: fails the official Bracket 2 rules: 1 Game Changers (Farewell); Bracket 2 allows none
+# bracket_legacy: 2
 # label_source: Wizards places preconstructed Commander decks at Bracket 2
 
 Commander:

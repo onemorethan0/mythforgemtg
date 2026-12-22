@@ -351,6 +351,8 @@ _PROVENANCE_KEYS = (
     "face_assignments", "partners",
     # the player's own bracket for the list; a retheme/rebuild keeps the same cards
     "stated_bracket",
+    # which rules its bracket numbers follow (bracket.translate_saved_deck)
+    "bracket_rules", "bracket_was",
     # A single custom card IS a "deck of one", and `mode` is the only thing that
     # says so. Losing it across a rebuild/retheme turned the user's card into a
     # deck with zero cards: the result screen showed deck stats, type filters and

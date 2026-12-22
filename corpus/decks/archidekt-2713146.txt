@@ -1,7 +1,8 @@
 # Archidekt — Dromoka, the Eternal: Count on Dragons
 # source: archidekt:2713146
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Dromoka, the Eternal

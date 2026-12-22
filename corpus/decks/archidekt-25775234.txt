@@ -1,7 +1,8 @@
 # Archidekt — too many tribals
 # source: archidekt:25775234
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Morophon, the Boundless

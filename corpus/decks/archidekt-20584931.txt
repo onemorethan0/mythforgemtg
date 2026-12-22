@@ -2,6 +2,7 @@
 # source: archidekt:20584931
 # fetched: 2026-08-07
 # bracket: 3
+# bracket_legacy: 3
 
 Commander:
 1 Belbe, Corrupted Observer

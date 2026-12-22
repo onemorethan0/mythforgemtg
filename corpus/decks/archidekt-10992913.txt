@@ -1,7 +1,8 @@
 # Archidekt — Vnwxt, Verbose Host - The Weenie Wheeler and Dealer
 # source: archidekt:10992913
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Vnwxt, Verbose Host

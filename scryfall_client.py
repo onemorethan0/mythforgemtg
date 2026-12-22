@@ -9,6 +9,7 @@ import requests
 
 from app_paths import app_path
 import scryfall_bulk
+from bracket import current_card
 
 BASE_URL = "https://api.scryfall.com"
 
@@ -90,7 +91,9 @@ def price_key(name: str, set_code: str = "", cn: str = "") -> str:
 
 
 def _normalize_card(card: dict) -> dict:
-    """Promote front-face fields to the top level for double-faced cards."""
+    """Promote front-face fields to the top level for double-faced cards (and bring a cached
+    record's Game Changer / ban status up to the current rules)."""
+    card = current_card(card)
     if card.get("image_uris"):
         return card  # single-faced — nothing to do
     faces = card.get("card_faces")
@@ -165,7 +168,7 @@ class ScryfallClient:
             if card is not None and not _cached_name_matches(key, card.get("name", "")):
                 self._card_cache.pop(key, None)
                 return None
-            return card
+            return current_card(card) if card is not None else None
 
     def _cache_put(self, names, card: dict, save: bool = True) -> None:
         """Store a card under one or more lookup names (input + canonical)."""

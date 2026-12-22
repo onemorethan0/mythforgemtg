@@ -1,7 +1,8 @@
 # Archidekt — Heavy Metal Toph
 # source: archidekt:15296372
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Toph, the First Metalbender

@@ -1,5 +1,9 @@
 """Sweep the B4-vs-B5 combo gate against the labelled corpus, with real Spellbook data.
 
+HISTORICAL since 2026-12-21: the gate tuned here is gone. It told the old Bracket 4 from the old
+Bracket 5, and the 2026-12-14 rules made both Bracket 5. Labels in the corpus are now the new
+ladder's, so a re-run would not reproduce these numbers.
+
 `ratings.bracket.estimate_bracket`'s only path to Bracket 5 without a gauntlet meta_rating is
 
     fast_terminal_two_card(combo_profile) and ceiling >= 40 and speed_kill_rate >= 0.4

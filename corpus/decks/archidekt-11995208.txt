@@ -1,7 +1,8 @@
 # Archidekt — Frodo/Sam Tokens Deck
 # source: archidekt:11995208
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Sam, Loyal Attendant

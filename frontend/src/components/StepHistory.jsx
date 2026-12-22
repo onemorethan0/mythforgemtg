@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { notify } from '../utils/toast'
 import { EXPORT_FORMATS } from '../utils/exportFormats'
+import { BRACKET_TERMS } from '../glossary'
 import { SORT_MODES, matchesQuery, sortEntries, selectableIds } from '../utils/historyView'
 
 const BRACKET_COLORS = {
@@ -10,13 +11,7 @@ const BRACKET_COLORS = {
   4: '#f97316',
   5: '#ef4444',
 }
-const BRACKET_LABELS = {
-  1: 'Exhibition',
-  2: 'Core',
-  3: 'Upgraded',
-  4: 'Optimized',
-  5: 'cEDH',
-}
+const OUTDATED_NOTE = 'Measured before the December 14, 2026 bracket rules, which renumbered the brackets. Open the deck and measure it again.'
 
 function fmt_date(ts) {
   if (!ts) return '—'
@@ -111,7 +106,7 @@ function DeckCard({ entry, onLoad, onResume, onDuplicated, onDeleted, selectMode
   const isBuilding = entry.status === 'building'
 
   const bColor = BRACKET_COLORS[entry.bracket] || '#78716c'
-  const bLabel = BRACKET_LABELS[entry.bracket] || `B${entry.bracket}`
+  const bLabel = BRACKET_TERMS[entry.bracket]?.label || `B${entry.bracket}`
 
   async function handleLoad() {
     if (selectMode) {
@@ -293,6 +288,11 @@ function DeckCard({ entry, onLoad, onResume, onDuplicated, onDeleted, selectMode
                   >
                     ⚡ B{entry.measured_bracket}
                     {entry.measured_plays_up && <span style={{ color: '#fde047' }}>↗</span>}
+                  </span>
+                )}
+                {entry.measured_outdated && (
+                  <span title={OUTDATED_NOTE} style={{ ...s.bracket, color: '#78716c', border: '1px dashed #57534e' }}>
+                    ⚡ measure again
                   </span>
                 )}
                 <span style={s.count}>{entry.card_count} cards</span>

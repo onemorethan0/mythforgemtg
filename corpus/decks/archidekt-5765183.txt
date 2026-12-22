@@ -1,7 +1,8 @@
 # Archidekt — Player delete Vampires
 # source: archidekt:5765183
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Edgar Markov

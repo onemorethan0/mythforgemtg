@@ -1,7 +1,8 @@
 # Archidekt — Black Walt n°3 B4 VDEF
 # source: archidekt:27354512
 # fetched: 2026-10-15
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Black Waltz No. 3

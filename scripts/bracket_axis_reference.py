@@ -159,9 +159,11 @@ def check(table) -> int:
     return 1
 
 def cached_rows(cache_path: Path, runs: int) -> list[dict]:
-    """Cache rows for this run size whose deck is still a labelled corpus deck."""
-    names = {p.name for p, _ in labelled_decks()}
-    return [r for (deck, n), r in load_cache(cache_path).items() if n == runs and deck in names]
+    """Cache rows for this run size whose deck is still a labelled corpus deck, under the label its
+    file carries NOW (a re-audit or a translated ladder moves labels, never the measurements)."""
+    labels = {p.name: b for p, b in labelled_decks()}
+    return [dict(r, label=labels[deck]) for (deck, n), r in load_cache(cache_path).items()
+            if n == runs and deck in labels]
 
 
 def sweep(args) -> list[dict]:
@@ -204,7 +206,8 @@ def sweep(args) -> list[dict]:
                 print(f"  {i}/{total} (elapsed {elapsed:.0f}s)", flush=True)
         except Exception as exc:
             print(f"  [{i}] {deck_name}: FAILED {exc}", flush=True)
-    return [row for (deck, runs), row in cache.items() if runs == args.runs and deck in {p.name for p, _ in decks}]
+    names = {p.name for p, _ in decks}
+    return [r for r in cached_rows(args.cache, args.runs) if r["deck"] in names]
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace") if hasattr(sys.stdout, "reconfigure") else None

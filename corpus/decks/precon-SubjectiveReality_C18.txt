@@ -1,7 +1,9 @@
 # WotC precon — Subjective Reality (C18, 2018-08-10)
 # source: mtgjson:SubjectiveReality_C18
 # fetched: 2026-11-08
-# bracket: 2
+# bracket_claimed: 2
+# label_audit: fails the official Bracket 2 rules: mass land denial (Magus of the Balance); Bracket 2 allows none
+# bracket_legacy: 2
 # label_source: Wizards places preconstructed Commander decks at Bracket 2
 
 Commander:

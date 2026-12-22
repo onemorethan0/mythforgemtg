@@ -1,7 +1,8 @@
 # Archidekt — Storm, Force of Nature
 # source: archidekt:9937590
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Storm, Force of Nature

@@ -1,7 +1,8 @@
 # Archidekt — Kefka, Court Mage (Clear Pink Box)
 # source: archidekt:966818
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Kefka, Court Mage // Kefka, Ruler of Ruin

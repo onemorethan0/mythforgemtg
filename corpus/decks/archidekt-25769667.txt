@@ -1,7 +1,8 @@
 # Archidekt — Chief of the Wilds
 # source: archidekt:25769667
 # fetched: 2026-08-26
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Chief of the Wilds

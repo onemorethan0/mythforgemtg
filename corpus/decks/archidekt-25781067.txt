@@ -1,7 +1,8 @@
 # Archidekt — zombie horde
 # source: archidekt:25781067
 # fetched: 2026-10-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Teval, the Balanced Scale

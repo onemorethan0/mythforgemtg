@@ -2,7 +2,8 @@
 # source: archidekt:24747772
 # fetched: 2026-07-28
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 1 Game Changers (Farewell); Bracket 1 allows 0
+# label_audit: fails the official Bracket 1 rules: 1 Game Changers (Farewell); Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Giada, Font of Hope

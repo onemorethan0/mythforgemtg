@@ -2,7 +2,8 @@
 # source: archidekt:13075644
 # fetched: 2026-11-08
 # bracket_claimed: 3
-# label_audit: fails the official Bracket 3 gates: 4 Game Changers (Farewell, Rhystic Study, Smothering Tithe, Teferi's Protection); Bracket 3 allows 3
+# label_audit: fails the official Bracket 3 rules: 5 Game Changers (Displacer Kitten, Farewell, Rhystic Study, Smothering Tithe, Teferi's Protection); Bracket 3 allows 3
+# bracket_legacy: 3
 
 Commander:
 1 Tivit, Seller of Secrets

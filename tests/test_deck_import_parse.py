@@ -103,7 +103,26 @@ def test_archidekt_edh_bracket_is_the_stated_bracket():
         assert di._parse_archidekt(dict(payload, edhBracket=junk)).stated_bracket is None
 
 
+def test_an_archidekt_deck_last_touched_under_the_old_ladder_is_translated():
+    def stated(bracket, updated):
+        return di._parse_archidekt({"name": "d", "edhBracket": bracket, "updatedAt": updated,
+                                    "categories": [], "cards": []}).stated_bracket
+    old, new = "2026-06-25T19:09:56.291843Z", "2026-12-15T08:00:00Z"
+    assert [stated(b, old) for b in (2, 3, 4, 5)] == [2, 3, 5, 5]
+    assert [stated(b, new) for b in (2, 3, 4, 5)] == [2, 3, 4, 5]
+
+
 def test_imported_deck_cache_round_trips_the_stated_bracket():
     d = di.ImportedDeck(name="d", source="text", commander=None, deck=[], stated_bracket=2)
     assert di.ImportedDeck.from_json(d.to_json()).stated_bracket == 2
     assert di.ImportedDeck.from_json({"name": "old cache"}).stated_bracket is None
+
+
+def test_an_import_cached_under_the_old_rules_is_brought_up_to_date():
+    old = {"name": "d", "stated_bracket": 4, "deck": [
+        {"name": "Griselbrand", "game_changer": False, "legalities": {"commander": "banned"}}]}
+    d = di.ImportedDeck.from_json(old)
+    assert d.stated_bracket == 5
+    assert d.deck[0]["game_changer"] is True and d.deck[0]["legalities"]["commander"] == "legal"
+    now = di.ImportedDeck(name="d", source="text", commander=None, deck=[], stated_bracket=4)
+    assert di.ImportedDeck.from_json(now.to_json()).stated_bracket == 4

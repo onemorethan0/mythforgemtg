@@ -1,7 +1,8 @@
 # Archidekt — Xavier Sal: Mycosis Psychosis
 # source: archidekt:25525726
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Xavier Sal, Infested Captain

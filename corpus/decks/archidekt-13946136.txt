@@ -1,7 +1,8 @@
 # Archidekt — In Latin, JENOVA begins with an "I"
 # source: archidekt:13946136
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Jenova, Ancient Calamity

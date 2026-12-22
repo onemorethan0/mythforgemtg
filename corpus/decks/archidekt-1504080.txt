@@ -1,7 +1,8 @@
 # Archidekt — Samut's tRamp Zoo - Naya
 # source: archidekt:1504080
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Samut, Voice of Dissent

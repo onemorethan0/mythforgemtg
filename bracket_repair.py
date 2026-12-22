@@ -1,16 +1,20 @@
-"""Keep game-ending combos out of Bracket 1-2 builds (docs/DECKBUILD_REVIEW.md, P1a).
+"""Keep combos out of Bracket 1-3 builds (docs/DECKBUILD_REVIEW.md, P1a).
 
 Measured 2026-11-06 (docs/bench/brackets-2026-11-06.json): the builder never looks for combos, and
-four of six commanders' Bracket 1-2 builds held an in-deck game-ending combo, which the official gate
-treats as "at least Bracket 3". Game Changers were already 0 there; combos were what leaked.
+four of six commanders' Bracket 1-2 builds held an in-deck game-ending combo. Game Changers were
+already 0 there; combos were what leaked.
+
+What is cut depends on the bracket (rules of 2026-12-14):
+  * Brackets 1-3: every two-card combo the official rules bar.
+  * Brackets 1-2, also: game-ending combos of three or more cards. No rule bars those, but the
+    engine expects a deck that has one at Bracket 3, so leaving it in would miss the request.
+Brackets 4-5 allow combos and are left alone.
 
 The combo table lives in the strength engine (Commander Spellbook, graded), a separate process, so
 this asks it rather than duplicating it. The loop is: analyse the finished library, pick the cards
 that break the most combos (greedy hitting set, never the commander), have the builder swap them out
 and refill, and re-check. Bounded, and it degrades to today's behaviour: if the engine is down the
 build ships unchanged and the report says why.
-
-Bracket 3 is NOT repaired: P0 measured it 6/6 on target, and combos are allowed there.
 """
 from __future__ import annotations
 
@@ -21,7 +25,8 @@ from typing import Callable, Optional
 import requests
 
 ENGINE_URL = os.getenv("MYTHGAUNTLET_URL", "http://127.0.0.1:8020").rstrip("/")
-REPAIRED_BRACKETS = (1, 2)
+REPAIRED_BRACKETS = (1, 2, 3)
+ALL_COMBOS_CUT = (1, 2)      # here even a three-card game-ending combo goes
 MAX_PASSES = 3
 MAX_CUTS_PER_PASS = 6
 MAX_CUTS_TOTAL = 12
@@ -133,6 +138,15 @@ def repair_power(builder, profile, commander: dict, partners: list[dict], bracke
     return rep
 
 
+def unwanted_combos(report: dict, bracket: int) -> list[dict]:
+    """The combos in an engine report that do not belong at `bracket`, as `{"cards": [...]}`."""
+    out = [{"cards": list(pair)} for pair in report.get("rule_two_card") or []]
+    if bracket in ALL_COMBOS_CUT:
+        seen = {frozenset(c["cards"]) for c in out}
+        out += [i for i in report.get("items") or [] if frozenset(i.get("cards") or ()) not in seen]
+    return out
+
+
 def pick_cuts(items: list[dict], protected: set[str], deck_order: list[str], limit: int) -> list[str]:
     """Cards whose removal breaks the most combos: a greedy hitting set.
 
@@ -172,14 +186,15 @@ def repair_combos(builder, profile, commander: dict, partners: list[dict], brack
             report["skipped"] = "strength engine unreachable" if report["passes"] == 0 \
                 else "strength engine stopped answering mid-repair"
             return report
-        total = int(combos.get("total") or 0)
+        unwanted = unwanted_combos(combos, bracket)
+        total = len(unwanted)
         if report["combos_before"] is None:
             report["combos_before"] = total
         report["combos_after"] = total
         if total == 0 or report["passes"] >= MAX_PASSES or len(report["removed"]) >= MAX_CUTS_TOTAL:
             return report
         room = min(MAX_CUTS_PER_PASS, MAX_CUTS_TOTAL - len(report["removed"]))
-        cuts = pick_cuts(combos.get("items") or [], protected,
+        cuts = pick_cuts(unwanted, protected,
                          [c.get("name") for c in builder._deck], room)
         if not cuts:
             report["skipped"] = "remaining combos are made only of the commander(s)"
@@ -194,7 +209,7 @@ def repair_combos(builder, profile, commander: dict, partners: list[dict], brack
 def repair_build(builder, profile, commander: dict, partners: list[dict], bracket: int,
                  analyze: Callable[[str, str], Optional[dict]] = engine_combos,
                  estimate: Callable[[str, str], Optional[int]] = engine_estimate) -> dict:
-    """The one entry point the build paths call: combo repair (B1-2), then power trim (B1).
+    """The one entry point the build paths call: combo repair (B1-3), then power trim (B1).
 
     The combo report's keys are unchanged; `power` holds the trim report and `passes`/`removed`/`added`
     cover both so callers need only test `passes`."""

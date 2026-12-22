@@ -1,7 +1,8 @@
 # Archidekt — Jaheira, Friend of the Forest + Agent of the Iron Throne: Spawning Scions
 # source: archidekt:2886541
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Jaheira, Friend of the Forest

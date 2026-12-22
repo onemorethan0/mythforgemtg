@@ -1,7 +1,8 @@
 # Archidekt — Yshtola Bracket 4
 # source: archidekt:25036610
 # fetched: 2026-08-07
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Y'shtola, Night's Blessed

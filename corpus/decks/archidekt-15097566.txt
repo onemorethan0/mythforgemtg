@@ -1,7 +1,8 @@
 # Archidekt — Betor - LIFEGAIN REANIMATOR
 # source: archidekt:15097566
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Betor, Ancestor's Voice

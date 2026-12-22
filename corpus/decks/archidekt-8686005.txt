@@ -1,7 +1,8 @@
 # Archidekt — Flubs, Impulsive Traveler
 # source: archidekt:8686005
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Flubs, the Fool

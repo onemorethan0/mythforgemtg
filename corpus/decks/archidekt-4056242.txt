@@ -1,7 +1,8 @@
 # Archidekt — Nothing is Certain but Death and Taxes - Liesa
 # source: archidekt:4056242
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Liesa, Shroud of Dusk

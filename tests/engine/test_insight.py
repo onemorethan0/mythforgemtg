@@ -26,7 +26,7 @@ def _analysis(**over):
                             via_finisher=False, score=45.0),
         resilience=SimpleNamespace(resilience_score=80.0),
         wipe_turn=5,
-        bracket=SimpleNamespace(bracket=2, label="Core", plays_up=False),
+        bracket=SimpleNamespace(bracket=2, label="Battlecruiser", plays_up=False),
     )
     base.update(over)
     return SimpleNamespace(**base)
@@ -237,33 +237,33 @@ def test_insight_is_deterministic(make_card, forest):
 # --- pod fit (casual placement) ----------------------------------------------------------
 
 
-def test_pod_read_core(make_card, forest):
+def test_pod_read_battlecruiser(make_card, forest):
     ins = build_insight(_resolved([(forest, 40)]), _analysis())  # bracket 2, no plays_up
-    assert "Bracket 2" in ins.pod_read and "Core" in ins.pod_read
-    assert "leaning Upgraded" not in ins.pod_read
+    assert "Bracket 2" in ins.pod_read and "Battlecruiser" in ins.pod_read
+    assert "Clash" not in ins.pod_read
 
 
-def test_pod_read_core_playing_up(make_card, forest):
-    a = _analysis(bracket=SimpleNamespace(bracket=2, label="Core", plays_up=True))
+def test_pod_read_battlecruiser_playing_up(make_card, forest):
+    a = _analysis(bracket=SimpleNamespace(bracket=2, label="Battlecruiser", plays_up=True))
     ins = build_insight(_resolved([(forest, 40)]), a)
-    assert "Bracket 2-3" in ins.pod_read and "leaning Upgraded" in ins.pod_read
+    assert "Battlecruiser (Bracket 2), close to Clash" in ins.pod_read and "Bracket 3" in ins.pod_read
 
 
 def test_pod_read_exhibition_playing_up(make_card, forest):
     """plays_up = the strength score sits just under the next bracket's cut (since
-    2026-10-18): a Bracket-1 deck that plays up is at the CORE line, and must not read as
+    2026-10-18): a Bracket-1 deck that plays up is at the Bracket 2 line, and must not read as
     flatly "casual and unoptimized" when the engine itself flagged the ambiguity."""
     a = _analysis(bracket=SimpleNamespace(bracket=1, label="Exhibition", plays_up=True))
     ins = build_insight(_resolved([(forest, 40)]), a)
     assert "Bracket 1" in ins.pod_read
     assert "casual and unoptimized" not in ins.pod_read
-    assert "Core" in ins.pod_read
+    assert "Battlecruiser" in ins.pod_read
 
 
-def test_pod_read_upgraded_playing_up_names_the_optimized_line(make_card, forest):
-    a = _analysis(bracket=SimpleNamespace(bracket=3, label="Upgraded", plays_up=True))
+def test_pod_read_clash_playing_up_names_the_high_power_line(make_card, forest):
+    a = _analysis(bracket=SimpleNamespace(bracket=3, label="Clash", plays_up=True))
     ins = build_insight(_resolved([(forest, 40)]), a)
-    assert "Bracket 3-4" in ins.pod_read and "Optimized" in ins.pod_read
+    assert "Clash (Bracket 3), close to High-Power" in ins.pod_read and "Bracket 4" in ins.pod_read
 
 
 def test_pod_read_scales_with_bracket(make_card, forest):

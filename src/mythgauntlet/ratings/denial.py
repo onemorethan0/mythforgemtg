@@ -115,7 +115,7 @@ def _is_permanent(card: Card) -> bool:
 
 def lock_of(card: Card) -> Lock | None:
     """The card's lock, or None. Permanents only: a one-turn effect is not a lock."""
-    from mythgauntlet.ratings.bracket import _gate_text   # planeswalker ultimates stripped
+    from mythgauntlet.bracket_rules import gate_text   # planeswalker ultimates stripped
 
     listed = LOCK_LIST.get(card.name)
     if listed:
@@ -124,7 +124,7 @@ def lock_of(card: Card) -> Lock | None:
         return None
     if _PAY_TO_UNTAP_RE.search(card.oracle_text or ""):   # Dream Tides: a tax in its own sentence
         return None
-    for sentence_block in _gate_text(card.oracle_text).split("\n"):
+    for sentence_block in gate_text(card.oracle_text).split("\n"):
         for kind, rx in _LOCK_RES:
             m = rx.search(sentence_block)
             if m and not _ESCAPE_RE.search(_sentence_at(sentence_block, m.start())):

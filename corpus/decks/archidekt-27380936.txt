@@ -1,7 +1,8 @@
 # Archidekt — bumbledih
 # source: archidekt:27380936
 # fetched: 2026-10-13
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Ms. Bumbleflower

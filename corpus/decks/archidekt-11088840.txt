@@ -1,7 +1,8 @@
 # Archidekt — Sefris -- Dungeons of Death -- Upgraded V5
 # source: archidekt:11088840
 # fetched: 2026-07-28
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Sefris of the Hidden Ways

@@ -1,7 +1,8 @@
 # Archidekt — Sokka B4
 # source: archidekt:26011042
 # fetched: 2026-09-03
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Sokka, Tenacious Tactician

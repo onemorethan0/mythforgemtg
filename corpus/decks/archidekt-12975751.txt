@@ -1,7 +1,8 @@
 # Archidekt — 50€ Azami Control
 # source: archidekt:12975751
 # fetched: 2026-10-06
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Azami, Lady of Scrolls

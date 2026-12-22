@@ -2,6 +2,7 @@
 # source: archidekt:2907226
 # fetched: 2026-07-28
 # bracket: 1
+# bracket_legacy: 1
 
 Commander:
 1 Saskia the Unyielding

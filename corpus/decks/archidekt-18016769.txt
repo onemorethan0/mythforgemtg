@@ -1,7 +1,8 @@
 # Archidekt — Capitoline Triad  (Artifacts battleship)
 # source: archidekt:18016769
 # fetched: 2026-08-26
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 The Capitoline Triad

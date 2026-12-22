@@ -2,7 +2,8 @@
 # source: archidekt:25772140
 # fetched: 2026-08-26
 # bracket_claimed: 2
-# label_audit: fails the official Bracket 2 gates: two-card infinite combo Drogskol Reaver + Queza, Augur of Agonies; Bracket 2 allows none
+# label_audit: fails the official Bracket 2 rules: two-card combo Drogskol Reaver + Queza, Augur of Agonies; Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Marneus Calgar

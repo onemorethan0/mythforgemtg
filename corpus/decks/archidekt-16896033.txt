@@ -1,7 +1,8 @@
 # Archidekt — Talrand the Slinger
 # source: archidekt:16896033
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Talrand, Sky Summoner

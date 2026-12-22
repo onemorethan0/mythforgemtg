@@ -1,7 +1,8 @@
 # Archidekt — Tergrid B3
 # source: archidekt:27322401
 # fetched: 2026-10-13
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Tergrid, God of Fright // Tergrid's Lantern

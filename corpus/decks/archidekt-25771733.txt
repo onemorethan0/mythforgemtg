@@ -1,7 +1,9 @@
 # Archidekt — Greven, Predator (Complimentary) Captain
 # source: archidekt:25771733
 # fetched: 2026-08-26
-# bracket: 2
+# bracket_claimed: 2
+# label_audit: fails the official Bracket 2 rules: two-card combo Greven, Predator Captain + Wall of Blood (and 4 more); Bracket 2 allows none
+# bracket_legacy: 2
 
 Commander:
 1 Greven, Predator Captain

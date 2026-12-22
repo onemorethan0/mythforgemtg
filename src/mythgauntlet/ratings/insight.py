@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from mythgauntlet.bracket_rules import BRACKET_LABELS
 from mythgauntlet.model.card import Card
 from mythgauntlet.model.deck import ResolvedDeck
 from mythgauntlet.ratings import redundancy
@@ -258,31 +259,31 @@ def _pod_read(a) -> str:
     the deck's headline casual takeaway; the bracket number + gate reasons print separately.
     """
     b = a.bracket
-    if b.bracket == 1:
-        if b.plays_up:
-            return ("Exhibition leaning Core (Bracket 1-2) -- casual, but its measured "
-                    "strength sits right at the precon line; it may hold its own at a Bracket 2 "
-                    "table (see the axes).")
-        return ("Exhibition (Bracket 1) -- casual and unoptimized; ideal for relaxed or "
-                "new-player tables.")
-    if b.bracket == 2:
-        if b.plays_up:
-            return ("Core leaning Upgraded (Bracket 2-3) -- a tuned, above-precon build. It "
-                    "holds its own in a Bracket 3 pod and may feel a step ahead of a precon "
-                    "table; the Core/Upgraded line is a judgment call (see the axes).")
-        return ("Core (Bracket 2) -- roughly precon-level power; a fair fit for a casual "
-                "Bracket 2 pod.")
-    if b.bracket == 3:
-        if b.plays_up:
-            return ("Upgraded leaning Optimized (Bracket 3-4) -- strong for a Bracket 3 pod; "
-                    "its measured strength sits at the Optimized line, so tell the table "
-                    "before you sit down at a Bracket 3 game.")
-        return ("Upgraded (Bracket 3) -- beyond precon power. Belongs in a Bracket 3 pod and "
-                "can pubstomp casual Bracket 2 tables.")
-    if b.bracket == 4:
-        return ("Optimized (Bracket 4) -- high-power. Bring it to a Bracket 4 pod; it will "
-                "overwhelm casual tables.")
-    return ("cEDH (Bracket 5) -- built to win fast and disrupt. cEDH tables only.")
+    name = f"{BRACKET_LABELS[b.bracket]} (Bracket {b.bracket})"
+    if b.plays_up:
+        up = b.bracket + 1
+        return (f"{name}, close to {BRACKET_LABELS[up]} -- its measured strength sits right at the "
+                f"Bracket {up} line, so {_PLAYS_UP[b.bracket]}")
+    return f"{name} -- {_POD_READ[b.bracket]}"
+
+
+_POD_READ = {
+    1: "casual and unoptimized; ideal for relaxed or new-player tables.",
+    2: "a fair fit for a Bracket 2 pod that likes longer games won step by step.",
+    3: "tuned, with some disruption. Belongs in a Bracket 3 pod and can overwhelm "
+       "Bracket 2 tables.",
+    4: "explosive and well-tuned. Bring it to a Bracket 4 pod; it will overwhelm "
+       "casual tables.",
+    5: "no restrictions apply. For tables that agreed to play anything; cEDH decks "
+       "sit here too, but Bracket 5 does not mean cEDH.",
+}
+_PLAYS_UP = {
+    1: "it may hold its own at a Bracket 2 table (see the axes).",
+    2: "it can hold its own in a Bracket 3 pod and may feel a step ahead of a Bracket 2 table; "
+       "that line is a judgment call (see the axes).",
+    3: "tell the table before you sit down at a Bracket 3 game.",
+    4: "tell the table before you sit down at a Bracket 4 game.",
+}
 
 
 def _salty_names(tf, k: int = 3) -> str:

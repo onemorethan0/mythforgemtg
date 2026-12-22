@@ -13,7 +13,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
-from mythgauntlet.data.spellbook import Combo, ComboAssessment, ComboReport, assess_combos
+from mythgauntlet.data.spellbook import Combo, ComboAssessment, ComboReport, assess_combos, two_card_rule_combos
 from mythgauntlet.model.card import Card, normalize_name
 from mythgauntlet.model.deck import ResolvedDeck
 from mythgauntlet.ratings import manabase, metrics
@@ -84,8 +84,8 @@ def analyze_deck(
     cfg: SimConfig,
     store: SemanticsStore,
     *,
-    two_card_combos: int = 0,
-    game_ending_combos: int = 0,  # in-deck game-ending combos of any size (>= two_card_combos)
+    two_card_combos: int = 0,  # a declared count, only for callers without a combo_report
+    game_ending_combos: int = 0,  # in-deck game-ending combos of any size
     combo_report: ComboReport | None = None,  # full Spellbook report -> graded combo gate
     combos_checked: bool = False,
     run_resilience: bool = True,
@@ -153,9 +153,9 @@ def analyze_deck(
         all_cards, mana_by_turn, nut_power, nut_creatures, cfg.turns,
         commander_names=frozenset(c.name for c in resolved.commanders),
     )
-    # Grade the combos (metadata) + judge determinism (rules/errata) so the bracket gate and
+    # Grade the combos (metadata) + judge determinism (rules/errata) so the bracket reasons and
     # explanation can tell a fast terminal wincon from a slow durdle or a chance-based loop,
-    # instead of "any combo -> min Bracket 3".
+    # instead of just counting them.
     #
     # Graded BEFORE compute_ceiling AND the pod score, because both need it. The two callers
     # supply combo evidence in different shapes: the CLI counts combos itself and passes
@@ -225,11 +225,9 @@ def analyze_deck(
     )
     bracket = estimate_bracket(
         resolved.cards, resolved.commanders,
-        speed_kill_rate=report.goldfish_kill_rate,
-        consistency=report.consistency_score, interaction=interaction.score,
         avg_kill_turn=report.avg_kill_turn,
-        # Mana-base consistency decides B1 vs B2 (measured; see bracket.estimate_bracket).
         manabase_consistency=manabase_p,
+        rule_combos=two_card_rule_combos(combo_report) if combo_report is not None else None,
         two_card_combos=two_card_combos, combo_count=game_ending_combos,
         combo_profile=combo_profile,
         can_go_off=go_off.goes_off,

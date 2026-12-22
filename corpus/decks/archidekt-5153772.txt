@@ -1,7 +1,8 @@
 # Archidekt — Raggadragga and the Mana Chads (157)
 # source: archidekt:5153772
 # fetched: 2026-11-08
-# bracket: 4
+# bracket: 5
+# bracket_legacy: 4
 
 Commander:
 1 Raggadragga, Goreguts Boss

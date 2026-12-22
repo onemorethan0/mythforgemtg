@@ -2,7 +2,8 @@
 # source: archidekt:6246277
 # fetched: 2026-11-08
 # bracket_claimed: 1
-# label_audit: fails the official Bracket 1 gates: 5 Game Changers (Crop Rotation, Cyclonic Rift, Demonic Tutor, Farewell, Teferi's Protection); Bracket 1 allows 0; two-card infinite combo Kairi, the Swirling Sky + Approach of the Second Sun; Bracket 1 allows none
+# label_audit: fails the official Bracket 1 rules: 6 Game Changers (Crop Rotation, Cyclonic Rift, Demonic Tutor, Farewell, Tainted Pact...); Bracket 1 allows none; two-card combo Kairi, the Swirling Sky + Approach of the Second Sun; Bracket 1 allows none
+# bracket_legacy: 1
 
 Commander:
 1 Kyodai, Soul of Kamigawa

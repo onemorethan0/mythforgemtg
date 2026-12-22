@@ -1,7 +1,8 @@
 # Archidekt — Athreos, Shroud-Veiled: Down with the Sickness
 # source: archidekt:554186
 # fetched: 2026-11-08
-# bracket: 3
+# bracket: 4
+# bracket_legacy: 3
 
 Commander:
 1 Athreos, Shroud-Veiled
